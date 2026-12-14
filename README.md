@@ -20,6 +20,8 @@ Las dos series se tomaron en momentos distintos y con carga compartida. Las cifr
 
 En 191 mediciones de generación del principal se registraron 101.496 tokens. El promedio ponderado fue de 55,71 tokens/s y el máximo de 85,03. Ninguna muestra alcanzó el objetivo de 100 tokens/s. Estas cifras excluyen el procesamiento de la entrada.
 
+En una ejecución simultánea de 512 tokens por motor, la ruta principal generó 44,16 tokens/s y la candidata 50,48. Ambas comparten recursos. Esta muestra breve sirve para verificar la concurrencia. El nuevo reparto de capas permitió recuperar el auxiliar manteniendo el contexto del principal. Los once servicios respondieron al completar la recuperación.
+
 ## Arquitectura
 
 1. **Entrada.** Open WebUI y el Gateway reciben las solicitudes. El Gateway conserva la identidad de sesión y las decisiones de autorización.
@@ -55,6 +57,8 @@ En diez ejercicios de secuencias, la elección automática de herramienta produj
 ### Imágenes y vídeo
 
 Wan completó una vista previa H.264 de nueve fotogramas a 320 × 192 en una ventana de mantenimiento. La codificación del texto tardó 55,99 s, la difusión 15,63 s y la decodificación 4,84 s. Esta prueba de tres pasos verifica el flujo técnico. Quedan por medir la calidad visual y el impacto de compartir memoria con la inferencia.
+
+Qwen-Image generó un PNG de 256 × 256 en 141,65 segundos, incluida la carga del modelo. LTX completó un trabajo de nueve fotogramas a 320 × 192 en 19,36 segundos de extremo a extremo. La presión de memoria durante la carga de LTX provocó la salida preventiva del auxiliar. Se añadió un único reintento condicionado a que se estabilicen los recursos y se libere la reserva.
 
 ## Protocolo de la evaluación final
 
