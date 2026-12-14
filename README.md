@@ -67,3 +67,7 @@ Wan completó una vista previa H.264 de nueve fotogramas a 320 × 192 en una ven
 ## Alcance de la publicación
 
 Este documento resume el proyecto y sus mediciones. Las conversaciones, credenciales, direcciones internas, configuraciones de los equipos, pesos y registros detallados permanecen en el laboratorio.
+
+## Licencia
+
+El contenido original de este repositorio se distribuye bajo la [licencia MIT](LICENSE). Los modelos, pesos, conjuntos de datos y programas de terceros mencionados conservan sus propias licencias.
