@@ -1,0 +1,8 @@
+.runtime/
+.env
+.env.*
+__pycache__/
+*.pyc
+*.gguf
+*.sqlite*
+*.log

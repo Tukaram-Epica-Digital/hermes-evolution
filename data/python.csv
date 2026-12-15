@@ -1,0 +1,387 @@
+package,version,environments,index,github_metadata
+accelerate,1.16.0,multimedia,https://pypi.org/project/accelerate/,https://github.com/huggingface/accelerate
+agent-client-protocol,0.9.0,Hermes,https://pypi.org/project/agent-client-protocol/,https://github.com/agentclientprotocol/python-sdk
+agent-detector,2.0.0,vllm-gb10,https://pypi.org/project/agent-detector/,https://github.com/patrick91/agent-detector
+aiohappyeyeballs,2.7.1,Hermes audio referencia vllm-gb10,https://pypi.org/project/aiohappyeyeballs/,https://github.com/aio-libs/aiohappyeyeballs
+aiohttp,3.14.5,Hermes audio referencia vllm-gb10,https://pypi.org/project/aiohttp/,https://github.com/aio-libs/aiohttp
+aiosignal,1.4.0,Hermes audio referencia vllm-gb10,https://pypi.org/project/aiosignal/,https://github.com/aio-libs/aiosignal
+annotated-doc,0.0.5,Hermes referencia,https://pypi.org/project/annotated-doc/,https://github.com/fastapi/annotated-doc
+annotated-doc,0.0.7,vllm-gb10,https://pypi.org/project/annotated-doc/,https://github.com/fastapi/annotated-doc
+annotated-types,0.8.0,Hermes Serena referencia vllm-gb10,https://pypi.org/project/annotated-types/,https://github.com/annotated-types/annotated-types
+anthropic,0.117.0,Serena,https://pypi.org/project/anthropic/,https://github.com/anthropics/anthropic-sdk-python
+anthropic,2.20.0,vllm-gb10,https://pypi.org/project/anthropic/,https://github.com/anthropics/anthropic-sdk-python
+anyio,4.16.0,Serena multimedia vllm-gb10,https://pypi.org/project/anyio/,https://github.com/agronholm/anyio
+anyio,4.15.1,Hermes referencia,https://pypi.org/project/anyio/,https://github.com/agronholm/anyio
+apache-tvm-ffi,0.1.11,vllm-gb10,https://pypi.org/project/apache-tvm-ffi/,https://github.com/apache/tvm-ffi
+astor,0.8.1,vllm-gb10,https://pypi.org/project/astor/,https://github.com/berkerpeksag/astor
+attrs,26.1.0,Hermes Serena audio multimedia referencia vllm-gb10,https://pypi.org/project/attrs/,https://github.com/python-attrs/attrs
+av,19.0.2,multimedia,https://pypi.org/project/av/,https://github.com/PyAV-Org/PyAV
+beautifulsoup4,4.14.2,Serena,https://pypi.org/project/beautifulsoup4/,
+blake3,1.0.12,vllm-gb10,https://pypi.org/project/blake3/,https://github.com/oconnor663/blake3-py
+blinker,1.9.0,Serena,https://pypi.org/project/blinker/,https://github.com/pallets-eco/blinker
+bottle,0.13.5,Serena,https://pypi.org/project/bottle/,https://github.com/bottlepy/bottle
+browser-harness,0.1.13,Hermes referencia,https://pypi.org/project/browser-harness/,https://github.com/browser-use/browser-harness
+cachetools,8.0.5,vllm-gb10,https://pypi.org/project/cachetools/,https://github.com/tkem/cachetools
+cairocffi,1.7.1,multimedia,https://pypi.org/project/cairocffi/,https://github.com/Kozea/cairocffi
+CairoSVG,2.9.1,multimedia,https://pypi.org/project/CairoSVG/,https://github.com/Kozea/CairoSVG
+cattrs,26.2.1,Serena,https://pypi.org/project/cattrs/,https://github.com/python-attrs/cattrs
+cbor2,6.3.0,vllm-gb10,https://pypi.org/project/cbor2/,https://github.com/agronholm/cbor2
+cdp-use,1.4.5,Hermes referencia,https://pypi.org/project/cdp-use/,https://github.com/browser-use/cdp-use
+certifi,2026.11.20,Serena audio multimedia vllm-gb10,https://pypi.org/project/certifi/,https://github.com/certifi/python-certifi
+certifi,2026.10.19,Hermes referencia,https://pypi.org/project/certifi/,https://github.com/certifi/python-certifi
+cffi,2.1.1,Hermes Serena multimedia referencia vllm-gb10,https://pypi.org/project/cffi/,https://github.com/python-cffi/cffi
+charset-normalizer,3.5.3,Serena multimedia vllm-gb10,https://pypi.org/project/charset-normalizer/,https://github.com/jawah/charset_normalizer
+charset-normalizer,3.5.2,Hermes referencia,https://pypi.org/project/charset-normalizer/,https://github.com/jawah/charset_normalizer
+click,8.3.1,Serena,https://pypi.org/project/click/,https://github.com/pallets/click
+click,8.5.0,Hermes referencia,https://pypi.org/project/click/,https://github.com/pallets/click
+click,8.5.1,multimedia vllm-gb10,https://pypi.org/project/click/,https://github.com/pallets/click
+cloudpickle,3.1.3,multimedia vllm-gb10,https://pypi.org/project/cloudpickle/,https://github.com/cloudpipe/cloudpickle
+compressed-tensors,0.20.1,vllm-gb10,https://pypi.org/project/compressed-tensors/,https://github.com/vllm-project/compressed-tensors
+contourpy,1.4.0,multimedia,https://pypi.org/project/contourpy/,https://github.com/contourpy/contourpy
+croniter,6.2.4,Hermes referencia,https://pypi.org/project/croniter/,https://github.com/pallets-eco/croniter
+cryptography,50.0.0,Serena,https://pypi.org/project/cryptography/,https://github.com/pyca/cryptography
+cryptography,50.0.2,Hermes referencia,https://pypi.org/project/cryptography/,https://github.com/pyca/cryptography
+cryptography,51.0.1,vllm-gb10,https://pypi.org/project/cryptography/,https://github.com/pyca/cryptography
+cssselect2,0.10.1,multimedia,https://pypi.org/project/cssselect2/,https://github.com/Kozea/cssselect2
+ctranslate2,4.9.2,multimedia,https://pypi.org/project/ctranslate2/,https://github.com/OpenNMT/CTranslate2
+cuda-bindings,13.5.1,multimedia vllm-gb10,https://pypi.org/project/cuda-bindings/,https://github.com/NVIDIA/cuda-python
+cuda-core,1.3.1,vllm-gb10,https://pypi.org/project/cuda-core/,https://github.com/NVIDIA/cuda-python
+cuda-pathfinder,1.9.1,multimedia vllm-gb10,https://pypi.org/project/cuda-pathfinder/,https://github.com/NVIDIA/cuda-python
+cuda-python,13.5.1,vllm-gb10,https://pypi.org/project/cuda-python/,https://github.com/NVIDIA/cuda-python
+cuda-tile,1.8.1,vllm-gb10,https://pypi.org/project/cuda-tile/,https://github.com/nvidia/cutile-python
+cuda-toolkit,13.2.1,vllm-gb10,https://pypi.org/project/cuda-toolkit/,
+cuda-toolkit,13.2.2,multimedia,https://pypi.org/project/cuda-toolkit/,
+cycler,0.12.1,multimedia,https://pypi.org/project/cycler/,https://github.com/matplotlib/cycler
+decorator,5.3.2,multimedia,https://pypi.org/project/decorator/,https://github.com/micheles/decorator
+defusedxml,0.7.1,Hermes multimedia,https://pypi.org/project/defusedxml/,https://github.com/tiran/defusedxml
+depyf,0.20.0,vllm-gb10,https://pypi.org/project/depyf/,https://github.com/thuml/depyf
+detect-installer,0.2.1,vllm-gb10,https://pypi.org/project/detect-installer/,
+diffusers,0.43.0,multimedia,https://pypi.org/project/diffusers/,https://github.com/huggingface/diffusers
+dill,0.4.1,vllm-gb10,https://pypi.org/project/dill/,https://github.com/uqfoundation/dill
+distro,1.9.0,Hermes Serena referencia,https://pypi.org/project/distro/,https://github.com/python-distro/distro
+dnspython,2.9.2,vllm-gb10,https://pypi.org/project/dnspython/,https://github.com/rthalley/dnspython
+docstring_parser,0.17.0,Serena,https://pypi.org/project/docstring_parser/,https://github.com/rr-/docstring_parser
+docstring_parser,0.18.0,vllm-gb10,https://pypi.org/project/docstring_parser/,https://github.com/rr-/docstring_parser
+edge-tts,7.4.2,audio,https://pypi.org/project/edge-tts/,https://github.com/rany2/edge-tts
+einops,0.8.2,vllm-gb10,https://pypi.org/project/einops/,https://github.com/arogozhnikov/einops
+email-validator,2.4.0,vllm-gb10,https://pypi.org/project/email-validator/,https://github.com/JoshData/python-email-validator
+fastapi,0.133.1,Hermes referencia,https://pypi.org/project/fastapi/,https://github.com/fastapi/fastapi
+fastapi,0.136.3,vllm-gb10,https://pypi.org/project/fastapi/,https://github.com/fastapi/fastapi
+fastapi-cli,0.0.34,vllm-gb10,https://pypi.org/project/fastapi-cli/,https://github.com/fastapi/fastapi-cli
+fastapi-cloud-cli,0.29.2,vllm-gb10,https://pypi.org/project/fastapi-cloud-cli/,https://github.com/fastapilabs/fastapi-cloud-cli
+fastar,0.12.0,vllm-gb10,https://pypi.org/project/fastar/,https://github.com/DoctorJohn/fastar
+faster-whisper,1.2.1,multimedia,https://pypi.org/project/faster-whisper/,https://github.com/SYSTRAN/faster-whisper
+fastsafetensors,0.5.0,vllm-gb10,https://pypi.org/project/fastsafetensors/,https://github.com/foundation-model-stack/fastsafetensors
+fetch-use,0.4.0,Hermes referencia,https://pypi.org/project/fetch-use/,https://github.com/browser-use/fetch-use
+filelock,3.25.2,Serena,https://pypi.org/project/filelock/,https://github.com/tox-dev/py-filelock
+filelock,4.5.3,vllm-gb10,https://pypi.org/project/filelock/,https://github.com/tox-dev/filelock
+filelock,4.3.3,multimedia,https://pypi.org/project/filelock/,https://github.com/tox-dev/filelock
+fire,0.7.1,Hermes referencia,https://pypi.org/project/fire/,https://github.com/google/python-fire
+firecrawl-anydoc,0.2.4,Hermes referencia,https://pypi.org/project/firecrawl-anydoc/,https://github.com/firecrawl/anydoc
+flashinfer-python,0.7.6.post1,vllm-gb10,https://pypi.org/project/flashinfer-python/,https://github.com/flashinfer-ai/flashinfer
+Flask,3.1.3,Serena,https://pypi.org/project/Flask/,https://github.com/pallets/flask
+flatbuffers,25.12.19,multimedia,https://pypi.org/project/flatbuffers/,https://github.com/google/flatbuffers
+fonttools,4.69.1,multimedia,https://pypi.org/project/fonttools/,
+frozenlist,1.8.0,Hermes audio referencia vllm-gb10,https://pypi.org/project/frozenlist/,https://github.com/aio-libs/frozenlist
+fsspec,2026.9.0,multimedia vllm-gb10,https://pypi.org/project/fsspec/,https://github.com/fsspec/filesystem_spec
+google-api-core,2.42.0,Hermes,https://pypi.org/project/google-api-core/,https://github.com/googleapis/google-cloud-python
+google-api-python-client,2.201.0,Hermes,https://pypi.org/project/google-api-python-client/,https://github.com/googleapis/google-api-python-client
+google-auth,2.62.0,Hermes,https://pypi.org/project/google-auth/,https://github.com/googleapis/google-cloud-python
+google-auth-httplib2,0.4.4,Hermes,https://pypi.org/project/google-auth-httplib2/,https://github.com/googleapis/google-cloud-python
+google-auth-oauthlib,1.5.0,Hermes,https://pypi.org/project/google-auth-oauthlib/,https://github.com/googleapis/google-cloud-python
+googleapis-common-protos,1.75.5,Hermes,https://pypi.org/project/googleapis-common-protos/,https://github.com/googleapis/google-cloud-python
+googleapis-common-protos,1.76.0,vllm-gb10,https://pypi.org/project/googleapis-common-protos/,https://github.com/googleapis/google-cloud-python
+grpcio,1.86.0,vllm-gb10,https://pypi.org/project/grpcio/,https://github.com/grpc/grpc
+h11,0.16.0,Hermes Serena multimedia referencia vllm-gb10,https://pypi.org/project/h11/,https://github.com/python-hyper/h11
+hf-xet,1.8.2,multimedia vllm-gb10,https://pypi.org/project/hf-xet/,https://github.com/huggingface/xet-core
+httpcore,1.0.9,Hermes Serena referencia vllm-gb10,https://pypi.org/project/httpcore/,https://github.com/encode/httpcore
+httpcore2,2.18.1,Serena multimedia vllm-gb10,https://pypi.org/project/httpcore2/,https://github.com/pydantic/httpx2
+httpcore2,2.15.1,Hermes,https://pypi.org/project/httpcore2/,https://github.com/pydantic/httpx2
+httplib2,0.32.0,Hermes,https://pypi.org/project/httplib2/,https://github.com/httplib2/httplib2
+httptools,0.8.0,Hermes referencia,https://pypi.org/project/httptools/,https://github.com/MagicStack/httptools
+httptools,0.9.0,vllm-gb10,https://pypi.org/project/httptools/,https://github.com/MagicStack/httptools
+httpx,0.29.0,Serena vllm-gb10,https://pypi.org/project/httpx/,https://github.com/encode/httpx
+httpx,0.28.1,Hermes referencia,https://pypi.org/project/httpx/,https://github.com/encode/httpx
+httpx2,2.18.1,Serena multimedia vllm-gb10,https://pypi.org/project/httpx2/,https://github.com/pydantic/httpx2
+httpx2,2.15.1,Hermes,https://pypi.org/project/httpx2/,https://github.com/pydantic/httpx2
+huggingface_hub,2.7.0,vllm-gb10,https://pypi.org/project/huggingface_hub/,https://github.com/huggingface/huggingface_hub
+huggingface_hub,2.6.0,multimedia,https://pypi.org/project/huggingface_hub/,https://github.com/huggingface/huggingface_hub
+humming-kernels,0.1.20,vllm-gb10,https://pypi.org/project/humming-kernels/,https://github.com/vllm-project/humming
+idna,3.21,Serena audio multimedia,https://pypi.org/project/idna/,https://github.com/kjd/idna
+idna,3.20,Hermes referencia,https://pypi.org/project/idna/,https://github.com/kjd/idna
+idna,3.22,vllm-gb10,https://pypi.org/project/idna/,https://github.com/kjd/idna
+ijson,3.6.0,vllm-gb10,https://pypi.org/project/ijson/,https://github.com/ICRAR/ijson
+ImageIO,2.38.2,multimedia,https://pypi.org/project/ImageIO/,https://github.com/imageio/imageio
+importlib_metadata,10.2.0,multimedia,https://pypi.org/project/importlib_metadata/,https://github.com/python/importlib_metadata
+instanttensor,0.2.3,vllm-gb10,https://pypi.org/project/instanttensor/,
+itsdangerous,2.2.0,Serena,https://pypi.org/project/itsdangerous/,https://github.com/pallets/itsdangerous
+Jinja2,3.1.6,Hermes Serena multimedia referencia vllm-gb10,https://pypi.org/project/Jinja2/,https://github.com/pallets/jinja
+jiter,0.19.0,Serena vllm-gb10,https://pypi.org/project/jiter/,https://github.com/pydantic/jiter
+jiter,0.17.0,Hermes referencia,https://pypi.org/project/jiter/,https://github.com/pydantic/jiter
+jmespath,1.1.0,vllm-gb10,https://pypi.org/project/jmespath/,https://github.com/jmespath/jmespath.py
+joblib,1.5.1,Serena,https://pypi.org/project/joblib/,https://github.com/joblib/joblib
+joblib,1.6.0,multimedia,https://pypi.org/project/joblib/,https://github.com/joblib/joblib
+jsonschema,4.26.0,Hermes Serena multimedia vllm-gb10,https://pypi.org/project/jsonschema/,https://github.com/python-jsonschema/jsonschema
+jsonschema-specifications,2025.9.1,Hermes Serena multimedia vllm-gb10,https://pypi.org/project/jsonschema-specifications/,https://github.com/python-jsonschema/jsonschema-specifications
+kernels,0.19.1,vllm-gb10,https://pypi.org/project/kernels/,https://github.com/huggingface/kernels
+kiwisolver,1.5.1,multimedia,https://pypi.org/project/kiwisolver/,https://github.com/nucleic/kiwi
+lark,1.2.2,vllm-gb10,https://pypi.org/project/lark/,https://github.com/lark-parser/lark
+lazy-importer,0.1.0,multimedia,https://pypi.org/project/lazy-importer/,
+lazy-loader,0.6,multimedia,https://pypi.org/project/lazy-loader/,https://github.com/scientific-python/lazy-loader
+librosa,1.0.1,multimedia,https://pypi.org/project/librosa/,https://github.com/librosa/librosa
+llguidance,1.7.6,vllm-gb10,https://pypi.org/project/llguidance/,https://github.com/microsoft/llguidance
+llvmlite,0.47.0,vllm-gb10,https://pypi.org/project/llvmlite/,https://github.com/numba/llvmlite
+llvmlite,0.50.0,multimedia,https://pypi.org/project/llvmlite/,https://github.com/numba/llvmlite
+loguru,0.8.0,vllm-gb10,https://pypi.org/project/loguru/,https://github.com/Delgan/loguru
+lsprotocol,2025.0.0,Serena,https://pypi.org/project/lsprotocol/,https://github.com/microsoft/lsprotocol
+lxml,6.2.1,multimedia,https://pypi.org/project/lxml/,https://github.com/lxml/lxml
+Markdown,3.11.2,Hermes referencia,https://pypi.org/project/Markdown/,https://github.com/Python-Markdown/markdown
+markdown-it-py,4.2.0,Hermes referencia,https://pypi.org/project/markdown-it-py/,https://github.com/executablebooks/markdown-it-py
+markdown-it-py,4.3.0,vllm-gb10,https://pypi.org/project/markdown-it-py/,https://github.com/executablebooks/markdown-it-py
+MarkupSafe,3.0.4,Hermes Serena multimedia referencia vllm-gb10,https://pypi.org/project/MarkupSafe/,https://github.com/pallets/markupsafe
+matplotlib,3.11.2,multimedia,https://pypi.org/project/matplotlib/,https://github.com/matplotlib/matplotlib
+mcp,2.2.0,Serena,https://pypi.org/project/mcp/,https://github.com/modelcontextprotocol/python-sdk
+mcp,2.3.0,Hermes vllm-gb10,https://pypi.org/project/mcp/,https://github.com/modelcontextprotocol/python-sdk
+mcp-types,2.2.0,Serena,https://pypi.org/project/mcp-types/,https://github.com/modelcontextprotocol/python-sdk
+mcp-types,2.3.0,Hermes vllm-gb10,https://pypi.org/project/mcp-types/,https://github.com/modelcontextprotocol/python-sdk
+mdurl,0.1.2,Hermes referencia vllm-gb10,https://pypi.org/project/mdurl/,https://github.com/executablebooks/mdurl
+mistral_common,1.13.1,vllm-gb10,https://pypi.org/project/mistral_common/,
+ml_dtypes,0.7.0,vllm-gb10,https://pypi.org/project/ml_dtypes/,https://github.com/jax-ml/ml_dtypes
+model-hosting-container-standards,0.1.17,vllm-gb10,https://pypi.org/project/model-hosting-container-standards/,
+mpmath,1.3.0,multimedia vllm-gb10,https://pypi.org/project/mpmath/,https://github.com/fredrik-johansson/mpmath
+msgpack,1.2.4,multimedia,https://pypi.org/project/msgpack/,https://github.com/msgpack/msgpack-python
+msgspec,0.23.0,vllm-gb10,https://pypi.org/project/msgspec/,https://github.com/msgspec/msgspec
+mslex,1.3.0,Serena,https://pypi.org/project/mslex/,https://github.com/smoofra/mslex
+multidict,6.9.1,Hermes referencia,https://pypi.org/project/multidict/,https://github.com/aio-libs/multidict
+multidict,7.2.1,audio vllm-gb10,https://pypi.org/project/multidict/,https://github.com/aio-libs/multidict
+narwhals,2.31.0,multimedia,https://pypi.org/project/narwhals/,https://github.com/narwhals-dev/narwhals
+nccl-extensions,0.3.0,vllm-gb10,https://pypi.org/project/nccl-extensions/,https://github.com/NVIDIA/nccl-extensions
+nccl4py,0.7.0,vllm-gb10,https://pypi.org/project/nccl4py/,https://github.com/NVIDIA/nccl
+nemo-relay,0.11.0,Hermes referencia,https://pypi.org/project/nemo-relay/,https://github.com/NVIDIA/NeMo-Relay
+networkx,3.7,multimedia vllm-gb10,https://pypi.org/project/networkx/,https://github.com/networkx/networkx
+ninja,1.13.2,vllm-gb10,https://pypi.org/project/ninja/,https://github.com/scikit-build/ninja-python-distributions
+numba,0.65.0,vllm-gb10,https://pypi.org/project/numba/,
+numba,0.68.1,multimedia,https://pypi.org/project/numba/,
+numpy,2.3.5,vllm-gb10,https://pypi.org/project/numpy/,https://github.com/numpy/numpy
+numpy,2.5.5,multimedia,https://pypi.org/project/numpy/,https://github.com/numpy/numpy
+nvidia-cublas,13.4.0.1,vllm-gb10,https://pypi.org/project/nvidia-cublas/,
+nvidia-cublas,13.4.1.3,multimedia,https://pypi.org/project/nvidia-cublas/,
+nvidia-cuda-cccl,13.2.75,vllm-gb10,https://pypi.org/project/nvidia-cuda-cccl/,
+nvidia-cuda-cccl,13.3.5.0.6,multimedia,https://pypi.org/project/nvidia-cuda-cccl/,
+nvidia-cuda-crt,13.2.78,vllm-gb10,https://pypi.org/project/nvidia-cuda-crt/,
+nvidia-cuda-cupti,13.2.75,vllm-gb10,https://pypi.org/project/nvidia-cuda-cupti/,
+nvidia-cuda-cupti,13.2.86,multimedia,https://pypi.org/project/nvidia-cuda-cupti/,
+nvidia-cuda-nvcc,13.2.78,vllm-gb10,https://pypi.org/project/nvidia-cuda-nvcc/,
+nvidia-cuda-nvrtc,13.2.78,vllm-gb10,https://pypi.org/project/nvidia-cuda-nvrtc/,
+nvidia-cuda-nvrtc,13.2.86,multimedia,https://pypi.org/project/nvidia-cuda-nvrtc/,
+nvidia-cuda-runtime,13.2.75,vllm-gb10,https://pypi.org/project/nvidia-cuda-runtime/,
+nvidia-cuda-runtime,13.2.86,multimedia,https://pypi.org/project/nvidia-cuda-runtime/,
+nvidia-cudnn-cu13,9.24.0.43,vllm-gb10,https://pypi.org/project/nvidia-cudnn-cu13/,
+nvidia-cudnn-cu13,9.26.0.51,multimedia,https://pypi.org/project/nvidia-cudnn-cu13/,
+nvidia-cudnn-frontend,1.35.1,vllm-gb10,https://pypi.org/project/nvidia-cudnn-frontend/,https://github.com/NVIDIA/cudnn-frontend
+nvidia-cufft,12.2.0.46,vllm-gb10,https://pypi.org/project/nvidia-cufft/,
+nvidia-cufft,12.2.0.57,multimedia,https://pypi.org/project/nvidia-cufft/,
+nvidia-cufile,1.17.1.22,multimedia vllm-gb10,https://pypi.org/project/nvidia-cufile/,
+nvidia-curand,10.4.2.55,vllm-gb10,https://pypi.org/project/nvidia-curand/,
+nvidia-cusolver,12.2.0.1,vllm-gb10,https://pypi.org/project/nvidia-cusolver/,
+nvidia-cusolver,12.2.0.11,multimedia,https://pypi.org/project/nvidia-cusolver/,
+nvidia-cusparse,12.7.10.1,vllm-gb10,https://pypi.org/project/nvidia-cusparse/,
+nvidia-cusparse,12.7.10.12,multimedia,https://pypi.org/project/nvidia-cusparse/,
+nvidia-cusparselt-cu13,0.8.1,multimedia vllm-gb10,https://pypi.org/project/nvidia-cusparselt-cu13/,
+nvidia-cutlass-dsl,4.8.0,vllm-gb10,https://pypi.org/project/nvidia-cutlass-dsl/,https://github.com/NVIDIA/cutlass
+nvidia-cutlass-dsl-libs-base,4.8.0,vllm-gb10,https://pypi.org/project/nvidia-cutlass-dsl-libs-base/,https://github.com/NVIDIA/cutlass
+nvidia-cutlass-dsl-libs-core,4.8.0,vllm-gb10,https://pypi.org/project/nvidia-cutlass-dsl-libs-core/,https://github.com/NVIDIA/cutlass
+nvidia-cutlass-dsl-libs-cu12,4.8.0,vllm-gb10,https://pypi.org/project/nvidia-cutlass-dsl-libs-cu12/,https://github.com/NVIDIA/cutlass
+nvidia-cutlass-dsl-libs-cu13,4.8.0,vllm-gb10,https://pypi.org/project/nvidia-cutlass-dsl-libs-cu13/,https://github.com/NVIDIA/cutlass
+nvidia-ml-py,13.620.70,vllm-gb10,https://pypi.org/project/nvidia-ml-py/,
+nvidia-nccl-cu13,2.30.7,multimedia vllm-gb10,https://pypi.org/project/nvidia-nccl-cu13/,
+nvidia-nvjitlink,13.5.79,multimedia vllm-gb10,https://pypi.org/project/nvidia-nvjitlink/,
+nvidia-nvshmem-cu13,3.4.5,vllm-gb10,https://pypi.org/project/nvidia-nvshmem-cu13/,
+nvidia-nvshmem-cu13,3.7.2,multimedia,https://pypi.org/project/nvidia-nvshmem-cu13/,
+nvidia-nvtx,13.2.75,vllm-gb10,https://pypi.org/project/nvidia-nvtx/,
+nvidia-nvtx,13.2.86,multimedia,https://pypi.org/project/nvidia-nvtx/,
+nvidia-nvvm,13.2.78,vllm-gb10,https://pypi.org/project/nvidia-nvvm/,
+nvtx,0.2.15,vllm-gb10,https://pypi.org/project/nvtx/,https://github.com/NVIDIA/NVTX
+oauthlib,4.0.1,Hermes,https://pypi.org/project/oauthlib/,https://github.com/oauthlib/oauthlib
+onnxruntime,1.32.0,multimedia,https://pypi.org/project/onnxruntime/,
+openai,2.54.0,Hermes referencia,https://pypi.org/project/openai/,https://github.com/openai/openai-python
+openai,3.68.0,vllm-gb10,https://pypi.org/project/openai/,https://github.com/openai/openai-python
+opencv-python-headless,5.1.0.95,multimedia vllm-gb10,https://pypi.org/project/opencv-python-headless/,https://github.com/opencv/opencv-python
+opentelemetry-api,1.46.1,Serena vllm-gb10,https://pypi.org/project/opentelemetry-api/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-api,1.45.2,Hermes,https://pypi.org/project/opentelemetry-api/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-exporter-http-transport,0.67b1,vllm-gb10,https://pypi.org/project/opentelemetry-exporter-http-transport/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-exporter-otlp,1.46.1,vllm-gb10,https://pypi.org/project/opentelemetry-exporter-otlp/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-exporter-otlp-common,0.67b1,vllm-gb10,https://pypi.org/project/opentelemetry-exporter-otlp-common/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-exporter-otlp-proto-common,1.46.1,vllm-gb10,https://pypi.org/project/opentelemetry-exporter-otlp-proto-common/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-exporter-otlp-proto-grpc,1.46.1,vllm-gb10,https://pypi.org/project/opentelemetry-exporter-otlp-proto-grpc/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-exporter-otlp-proto-http,1.46.1,vllm-gb10,https://pypi.org/project/opentelemetry-exporter-otlp-proto-http/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-proto,1.46.1,vllm-gb10,https://pypi.org/project/opentelemetry-proto/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-sdk,1.46.1,vllm-gb10,https://pypi.org/project/opentelemetry-sdk/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-semantic-conventions,0.67b1,vllm-gb10,https://pypi.org/project/opentelemetry-semantic-conventions/,https://github.com/open-telemetry/opentelemetry-python
+opentelemetry-semantic-conventions-ai,0.5.1,vllm-gb10,https://pypi.org/project/opentelemetry-semantic-conventions-ai/,
+orjson,3.13.0,vllm-gb10,https://pypi.org/project/orjson/,https://github.com/ijl/orjson
+oslex,2.0.0,Serena,https://pypi.org/project/oslex/,https://github.com/petamas/oslex
+oss-harmony,0.0.12,vllm-gb10,https://pypi.org/project/oss-harmony/,
+outlines_core,0.2.14,vllm-gb10,https://pypi.org/project/outlines_core/,https://github.com/dottxt-ai/outlines-core
+overrides,7.7.0,Serena,https://pypi.org/project/overrides/,https://github.com/mkorpela/overrides
+packaging,26.3,Hermes referencia,https://pypi.org/project/packaging/,https://github.com/pypa/packaging
+packaging,26.4,multimedia vllm-gb10,https://pypi.org/project/packaging/,https://github.com/pypa/packaging
+partial-json-parser,0.2.1.1.post7,vllm-gb10,https://pypi.org/project/partial-json-parser/,https://github.com/promplate/partial-json-parser
+pathspec,0.12.1,Serena,https://pypi.org/project/pathspec/,https://github.com/cpburnz/python-pathspec
+pathspec,1.1.1,Hermes referencia,https://pypi.org/project/pathspec/,https://github.com/cpburnz/python-pathspec
+pathvalidate,3.3.1,multimedia,https://pypi.org/project/pathvalidate/,https://github.com/thombashi/pathvalidate
+pillow,13.0.0,Hermes Serena multimedia referencia vllm-gb10,https://pypi.org/project/pillow/,https://github.com/python-pillow/Pillow
+pillow_heif,1.8.1,Hermes referencia,https://pypi.org/project/pillow_heif/,https://github.com/bigcat88/pillow_heif
+pip,24.0,vllm-gb10,https://pypi.org/project/pip/,https://github.com/pypa/pip
+pip,26.2.2,vllm,https://pypi.org/project/pip/,https://github.com/pypa/pip
+piper-tts,1.9.0,multimedia,https://pypi.org/project/piper-tts/,
+platformdirs,4.14.9,multimedia,https://pypi.org/project/platformdirs/,https://github.com/tox-dev/platformdirs
+pooch,1.9.0,multimedia,https://pypi.org/project/pooch/,https://github.com/fatiando/pooch
+portalocker,4.4.2,vllm-gb10,https://pypi.org/project/portalocker/,https://github.com/wolph/portalocker
+prometheus-fastapi-instrumentator,8.1.1,vllm-gb10,https://pypi.org/project/prometheus-fastapi-instrumentator/,https://github.com/trallnag/prometheus-fastapi-instrumentator
+prometheus_client,0.26.0,vllm-gb10,https://pypi.org/project/prometheus_client/,https://github.com/prometheus/client_python
+prompt_toolkit,3.0.53,Hermes referencia,https://pypi.org/project/prompt_toolkit/,https://github.com/prompt-toolkit/python-prompt-toolkit
+propcache,0.5.4,Hermes audio referencia vllm-gb10,https://pypi.org/project/propcache/,https://github.com/aio-libs/propcache
+proto-plus,1.29.0,Hermes,https://pypi.org/project/proto-plus/,https://github.com/googleapis/google-cloud-python
+protobuf,6.33.6,Hermes,https://pypi.org/project/protobuf/,
+protobuf,7.37.0,vllm-gb10,https://pypi.org/project/protobuf/,
+protobuf,7.36.2,multimedia,https://pypi.org/project/protobuf/,
+proxy_tools,0.1.0,Serena,https://pypi.org/project/proxy_tools/,
+psutil,7.0.0,Serena,https://pypi.org/project/psutil/,https://github.com/giampaolo/psutil
+psutil,7.2.2,Hermes multimedia referencia vllm-gb10,https://pypi.org/project/psutil/,https://github.com/giampaolo/psutil
+ptyprocess,0.7.0,Hermes referencia,https://pypi.org/project/ptyprocess/,https://github.com/pexpect/ptyprocess
+py-cpuinfo,9.0.0,vllm-gb10,https://pypi.org/project/py-cpuinfo/,https://github.com/workhorsy/py-cpuinfo
+pyasn1,0.6.5,Hermes,https://pypi.org/project/pyasn1/,https://github.com/pyasn1/pyasn1
+pyasn1_modules,0.4.2,Hermes,https://pypi.org/project/pyasn1_modules/,https://github.com/pyasn1/pyasn1-modules
+pybase64,1.5.3,vllm-gb10,https://pypi.org/project/pybase64/,https://github.com/mayeut/pybase64
+pycountry,26.2.16,vllm-gb10,https://pypi.org/project/pycountry/,https://github.com/pycountry/pycountry
+pycparser,3.12,Serena multimedia vllm-gb10,https://pypi.org/project/pycparser/,https://github.com/eliben/pycparser
+pycparser,3.11,Hermes referencia,https://pypi.org/project/pycparser/,https://github.com/eliben/pycparser
+pydantic,2.12.5,Serena,https://pypi.org/project/pydantic/,https://github.com/pydantic/pydantic
+pydantic,2.14.1,Hermes referencia,https://pypi.org/project/pydantic/,https://github.com/pydantic/pydantic
+pydantic,2.14.4,vllm-gb10,https://pypi.org/project/pydantic/,https://github.com/pydantic/pydantic
+pydantic-extra-types,2.11.1,vllm-gb10,https://pypi.org/project/pydantic-extra-types/,https://github.com/pydantic/pydantic-extra-types
+pydantic-settings,2.16.4,vllm-gb10,https://pypi.org/project/pydantic-settings/,https://github.com/pydantic/pydantic-settings
+pydantic_core,2.41.5,Serena,https://pypi.org/project/pydantic_core/,https://github.com/pydantic/pydantic-core
+pydantic_core,2.50.1,Hermes referencia,https://pypi.org/project/pydantic_core/,https://github.com/pydantic/pydantic
+pydantic_core,2.50.5,vllm-gb10,https://pypi.org/project/pydantic_core/,https://github.com/pydantic/pydantic
+pygls,2.1.1,Serena,https://pypi.org/project/pygls/,
+Pygments,2.21.0,Hermes referencia vllm-gb10,https://pypi.org/project/Pygments/,https://github.com/pygments/pygments
+PyJWT,2.15.1,Hermes Serena referencia vllm-gb10,https://pypi.org/project/PyJWT/,https://github.com/jpadilla/pyjwt
+PyMatting,1.1.16,multimedia,https://pypi.org/project/PyMatting/,https://github.com/pymatting/pymatting
+pynvvideocodec,3.0.0,vllm-gb10,https://pypi.org/project/pynvvideocodec/,
+pyparsing,3.3.3,Hermes multimedia,https://pypi.org/project/pyparsing/,https://github.com/pyparsing/pyparsing
+pypng,0.20220715.0,Hermes referencia,https://pypi.org/project/pypng/,
+pystray,0.19.5,Serena,https://pypi.org/project/pystray/,https://github.com/moses-palmer/pystray
+python-dateutil,2.9.0.post0,Hermes referencia,https://pypi.org/project/python-dateutil/,https://github.com/dateutil/dateutil
+python-dateutil,4.0.0,multimedia,https://pypi.org/project/python-dateutil/,https://github.com/dateutil/dateutil
+python-dotenv,1.2.2,Serena,https://pypi.org/project/python-dotenv/,https://github.com/theskumar/python-dotenv
+python-dotenv,1.2.4,Hermes referencia vllm-gb10,https://pypi.org/project/python-dotenv/,https://github.com/theskumar/python-dotenv
+python-json-logger,4.2.0,vllm-gb10,https://pypi.org/project/python-json-logger/,https://github.com/nhairs/python-json-logger
+python-multipart,0.0.31,Serena,https://pypi.org/project/python-multipart/,https://github.com/Kludex/python-multipart
+python-multipart,0.0.32,Hermes referencia,https://pypi.org/project/python-multipart/,https://github.com/Kludex/python-multipart
+python-multipart,0.0.34,vllm-gb10,https://pypi.org/project/python-multipart/,https://github.com/Kludex/python-multipart
+python-pptx,1.0.2,multimedia,https://pypi.org/project/python-pptx/,https://github.com/scanny/python-pptx
+python-xlib,0.33,Serena,https://pypi.org/project/python-xlib/,https://github.com/python-xlib/python-xlib
+pywebview,6.2,Serena,https://pypi.org/project/pywebview/,https://github.com/r0x0r/pywebview
+PyYAML,6.0.2,Serena,https://pypi.org/project/PyYAML/,https://github.com/yaml/pyyaml
+PyYAML,6.0.4,multimedia vllm-gb10,https://pypi.org/project/PyYAML/,https://github.com/yaml/pyyaml
+pyzmq,27.3.0,vllm-gb10,https://pypi.org/project/pyzmq/,https://github.com/zeromq/pyzmq
+qrcode,7.4.2,Hermes referencia,https://pypi.org/project/qrcode/,https://github.com/lincolnloop/python-qrcode
+quack-kernels,0.6.5,vllm-gb10,https://pypi.org/project/quack-kernels/,
+qwen4-dflash-plugin,0.1.0,vllm-gb10,https://pypi.org/project/qwen4-dflash-plugin/,
+referencing,0.37.0,Hermes Serena multimedia vllm-gb10,https://pypi.org/project/referencing/,https://github.com/python-jsonschema/referencing
+regex,2026.2.28,Serena,https://pypi.org/project/regex/,https://github.com/mrabarnett/mrab-regex
+regex,2026.12.10,vllm-gb10,https://pypi.org/project/regex/,https://github.com/mrabarnett/mrab-regex
+regex,2026.12.8,multimedia,https://pypi.org/project/regex/,https://github.com/mrabarnett/mrab-regex
+rembg,2.0.89,multimedia,https://pypi.org/project/rembg/,https://github.com/danielgatis/rembg
+requests,2.33.0,Serena,https://pypi.org/project/requests/,https://github.com/psf/requests
+requests,2.34.2,Hermes multimedia referencia vllm-gb10,https://pypi.org/project/requests/,https://github.com/psf/requests
+requests-oauthlib,2.0.0,Hermes,https://pypi.org/project/requests-oauthlib/,https://github.com/requests/requests-oauthlib
+resvg_py,0.5.0,Hermes referencia,https://pypi.org/project/resvg_py/,https://github.com/baseplate-admin/resvg-py
+rich,14.3.4,Hermes referencia,https://pypi.org/project/rich/,https://github.com/Textualize/rich
+rich,15.0.0,vllm-gb10,https://pypi.org/project/rich/,https://github.com/Textualize/rich
+rich-toolkit,0.20.6,vllm-gb10,https://pypi.org/project/rich-toolkit/,
+rignore,0.8.1,vllm-gb10,https://pypi.org/project/rignore/,
+rpds-py,2026.9.1,Hermes Serena multimedia vllm-gb10,https://pypi.org/project/rpds-py/,https://github.com/sponsors/Julian
+ruamel.yaml,0.18.14,Serena,https://pypi.org/project/ruamel.yaml/,
+ruamel.yaml,0.18.16,Hermes referencia,https://pypi.org/project/ruamel.yaml/,
+ruamel.yaml.clib,0.2.15,Hermes Serena referencia,https://pypi.org/project/ruamel.yaml.clib/,
+safetensors,0.8.0,multimedia vllm-gb10,https://pypi.org/project/safetensors/,https://github.com/huggingface/safetensors
+scikit-image,0.26.0,multimedia,https://pypi.org/project/scikit-image/,https://github.com/scikit-image/scikit-image
+scikit-learn,1.9.1,multimedia,https://pypi.org/project/scikit-learn/,https://github.com/scikit-learn/scikit-learn
+scipy,1.18.1,multimedia,https://pypi.org/project/scipy/,https://github.com/scipy/scipy
+sensai-utils,1.5.0,Serena,https://pypi.org/project/sensai-utils/,https://github.com/opcode81/sensAI-utils
+sentencepiece,0.2.3,vllm-gb10,https://pypi.org/project/sentencepiece/,https://github.com/google/sentencepiece
+sentry-sdk,3.1.0,vllm-gb10,https://pypi.org/project/sentry-sdk/,https://github.com/getsentry/sentry-python
+serena-agent,2.1.0,Serena,https://pypi.org/project/serena-agent/,https://github.com/oraios/serena
+setproctitle,1.3.8,vllm-gb10,https://pypi.org/project/setproctitle/,https://github.com/dvarrazzo/py-setproctitle
+setuptools,80.10.2,vllm-gb10,https://pypi.org/project/setuptools/,https://github.com/pypa/setuptools
+setuptools,84.2.1,multimedia,https://pypi.org/project/setuptools/,https://github.com/pypa/setuptools
+shellingham,1.5.4,vllm-gb10,https://pypi.org/project/shellingham/,https://github.com/sarugaku/shellingham
+six,1.17.0,Hermes Serena referencia vllm-gb10,https://pypi.org/project/six/,https://github.com/benjaminp/six
+sniffio,1.3.1,Hermes Serena referencia vllm-gb10,https://pypi.org/project/sniffio/,https://github.com/python-trio/sniffio
+snowballstemmer,3.1.1,Hermes referencia,https://pypi.org/project/snowballstemmer/,https://github.com/snowballstem/snowball
+socksio,1.0.0,Hermes referencia,https://pypi.org/project/socksio/,https://github.com/sethmlarson/socksio
+soundfile,0.14.0,multimedia,https://pypi.org/project/soundfile/,https://github.com/bastibe/python-soundfile
+soupsieve,4.1.4,Serena,https://pypi.org/project/soupsieve/,https://github.com/facelessuser/soupsieve
+soxr,1.2.0,multimedia,https://pypi.org/project/soxr/,https://github.com/dofuuz/python-soxr
+sse-starlette,3.7.1,Serena,https://pypi.org/project/sse-starlette/,https://github.com/sysid/sse-starlette
+sse-starlette,3.5.0,Hermes,https://pypi.org/project/sse-starlette/,https://github.com/sysid/sse-starlette
+sse-starlette,3.7.3,vllm-gb10,https://pypi.org/project/sse-starlette/,https://github.com/sysid/sse-starlette
+starlette,1.3.1,Serena,https://pypi.org/project/starlette/,https://github.com/Kludex/starlette
+starlette,1.9.0,Hermes referencia,https://pypi.org/project/starlette/,https://github.com/Kludex/starlette
+starlette,1.10.0,vllm-gb10,https://pypi.org/project/starlette/,https://github.com/Kludex/starlette
+supervisor,4.3.0,vllm-gb10,https://pypi.org/project/supervisor/,https://github.com/Supervisor/supervisor
+svgwrite,1.4.3,multimedia,https://pypi.org/project/svgwrite/,
+sympy,1.14.0,multimedia vllm-gb10,https://pypi.org/project/sympy/,https://github.com/sympy/sympy
+tabulate,0.10.0,audio vllm-gb10,https://pypi.org/project/tabulate/,https://github.com/astanin/python-tabulate
+termcolor,3.3.0,Hermes referencia,https://pypi.org/project/termcolor/,https://github.com/termcolor/termcolor
+threadpoolctl,3.8.0,multimedia,https://pypi.org/project/threadpoolctl/,https://github.com/joblib/threadpoolctl
+tifffile,2026.11.26,multimedia,https://pypi.org/project/tifffile/,https://github.com/cgohlke/tifffile
+tiktoken,0.12.0,Serena,https://pypi.org/project/tiktoken/,https://github.com/openai/tiktoken
+tiktoken,0.14.0,vllm-gb10,https://pypi.org/project/tiktoken/,https://github.com/openai/tiktoken
+tilelang,0.1.12,vllm-gb10,https://pypi.org/project/tilelang/,
+tinycss2,1.5.1,multimedia,https://pypi.org/project/tinycss2/,https://github.com/Kozea/tinycss2
+tokenizers,0.23.3,multimedia vllm-gb10,https://pypi.org/project/tokenizers/,https://github.com/huggingface/tokenizers
+tokenspeed-mla,2.0.3,vllm-gb10,https://pypi.org/project/tokenspeed-mla/,https://github.com/lightseekorg/tokenspeed
+tokenspeed-triton,3.9.10.post20261028,vllm-gb10,https://pypi.org/project/tokenspeed-triton/,https://github.com/triton-lang/triton
+tomli_w,1.2.0,Hermes referencia,https://pypi.org/project/tomli_w/,https://github.com/hukkin/tomli-w
+tomlkit,0.15.3,vllm-gb10,https://pypi.org/project/tomlkit/,https://github.com/python-poetry/tomlkit
+torch,2.14.0+cu132,vllm-gb10,https://pypi.org/project/torch/,https://github.com/pytorch/pytorch
+torch,2.15.0,multimedia,https://pypi.org/project/torch/,https://github.com/pytorch/pytorch
+torch_c_dlpack_ext,0.1.5,vllm-gb10,https://pypi.org/project/torch_c_dlpack_ext/,
+torchaudio,2.11.1+cu132,vllm-gb10,https://pypi.org/project/torchaudio/,https://github.com/pytorch/audio
+torchcodec,1.0.0+cu132,vllm-gb10,https://pypi.org/project/torchcodec/,https://github.com/pytorch/torchcodec
+torchvision,0.29.2+cu132,vllm-gb10,https://pypi.org/project/torchvision/,https://github.com/pytorch/vision
+tqdm,4.67.1,Serena,https://pypi.org/project/tqdm/,https://github.com/tqdm/tqdm
+tqdm,4.70.1,Hermes multimedia referencia vllm-gb10,https://pypi.org/project/tqdm/,https://github.com/tqdm/tqdm
+transformers,5.25.1,vllm-gb10,https://pypi.org/project/transformers/,https://github.com/huggingface/transformers
+triton,3.8.0,vllm-gb10,https://pypi.org/project/triton/,https://github.com/triton-lang/triton
+triton,3.9.0,multimedia,https://pypi.org/project/triton/,https://github.com/triton-lang/triton
+truststore,0.10.5,Hermes Serena multimedia referencia vllm-gb10,https://pypi.org/project/truststore/,https://github.com/sethmlarson/truststore
+typer,0.29.3,vllm-gb10,https://pypi.org/project/typer/,https://github.com/fastapi/typer
+types-PyYAML,6.0.12.20250516,Serena,https://pypi.org/project/types-PyYAML/,https://github.com/python/typeshed
+typing-inspection,0.4.5,Serena vllm-gb10,https://pypi.org/project/typing-inspection/,https://github.com/pydantic/typing-inspection
+typing-inspection,0.4.4,Hermes referencia,https://pypi.org/project/typing-inspection/,https://github.com/pydantic/typing-inspection
+typing_extensions,4.16.0,Hermes Serena audio multimedia referencia vllm-gb10,https://pypi.org/project/typing_extensions/,https://github.com/python/typing_extensions
+tzdata,2026.6,multimedia,https://pypi.org/project/tzdata/,https://github.com/python/tzdata
+uritemplate,4.2.0,Hermes,https://pypi.org/project/uritemplate/,https://github.com/python-hyper/uritemplate
+urllib3,2.8.0,Hermes Serena multimedia referencia vllm-gb10,https://pypi.org/project/urllib3/,https://github.com/urllib3/urllib3
+uvicorn,0.56.0,Serena vllm-gb10,https://pypi.org/project/uvicorn/,https://github.com/Kludex/uvicorn
+uvicorn,0.54.0,Hermes referencia,https://pypi.org/project/uvicorn/,https://github.com/sponsors/Kludex
+uvloop,0.23.0,Hermes,https://pypi.org/project/uvloop/,https://github.com/MagicStack/uvloop
+uvloop,0.24.0,vllm-gb10,https://pypi.org/project/uvloop/,https://github.com/MagicStack/uvloop
+vllm,0.35.0rc1.dev438+g3b3ffc977,vllm-gb10,https://pypi.org/project/vllm/,https://github.com/vllm-project/vllm
+watchfiles,1.3.0,Hermes referencia vllm-gb10,https://pypi.org/project/watchfiles/,https://github.com/samuelcolvin/watchfiles
+wcwidth,0.9.2,Hermes referencia,https://pypi.org/project/wcwidth/,https://github.com/jquast/wcwidth
+webencodings,0.6.1,multimedia,https://pypi.org/project/webencodings/,https://github.com/CourtBouillon/webencodings
+websockets,15.0.1,Hermes referencia,https://pypi.org/project/websockets/,https://github.com/python-websockets/websockets
+websockets,17.4,vllm-gb10,https://pypi.org/project/websockets/,https://github.com/python-websockets/websockets
+Werkzeug,3.1.7,Serena,https://pypi.org/project/Werkzeug/,https://github.com/pallets/werkzeug
+xgrammar,0.2.9,vllm-gb10,https://pypi.org/project/xgrammar/,https://github.com/mlc-ai/xgrammar
+xlsxwriter,3.3.5,multimedia,https://pypi.org/project/xlsxwriter/,https://github.com/jmcnamara/XlsxWriter
+yarl,1.25.1,Hermes audio referencia vllm-gb10,https://pypi.org/project/yarl/,https://github.com/aio-libs/yarl
+youtube-transcript-api,1.2.4,Hermes,https://pypi.org/project/youtube-transcript-api/,https://github.com/jdepoix/youtube-transcript-api
+z3-solver,4.15.4.0,vllm-gb10,https://pypi.org/project/z3-solver/,https://github.com/Z3Prover/z3
+zipp,4.1.2,multimedia,https://pypi.org/project/zipp/,https://github.com/jaraco/zipp

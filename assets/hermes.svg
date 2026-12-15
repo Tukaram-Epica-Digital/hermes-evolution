@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="244" viewBox="0 0 1120 244" role="img" aria-labelledby="title desc">
+<title id="title">Hermes Evolution</title>
+<desc id="desc">Dos nodos de cómputo enlazados. Inferencia local, memoria y recuperación.</desc>
+<defs>
+<linearGradient id="bg"><stop stop-color="#081325"/><stop offset="1" stop-color="#142d43"/></linearGradient>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#6ba6bb" opacity=".21"/></pattern>
+<g id="chip"><rect x="-46" y="-46" width="92" height="92" rx="14" fill="#102035" stroke="currentColor" stroke-width="2"/><rect x="-33" y="-33" width="66" height="66" rx="8" fill="currentColor" opacity=".13"/><path d="M-25 -53v-10 M-9 -53v-10 M9 -53v-10 M25 -53v-10 M-25 53v10 M-9 53v10 M9 53v10 M25 53v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g>
+</defs>
+<rect width="1120" height="244" rx="18" fill="url(#bg)"/><rect x="650" width="470" height="244" fill="url(#grid)"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="50" y="58" fill="#60ead4" font-size="16" letter-spacing="3">LABORATORIO  /  DGX SPARK × 2</text>
+<text x="46" y="132" font-size="63" letter-spacing="-2" font-weight="bold" fill="#ffffff">Hermes <tspan fill="#91d2ff">Evolution</tspan></text>
+<text x="50" y="189" fill="#d3e2ef" font-size="23">Inferencia local · Memoria · Recuperación</text>
+<g stroke="#70dddc" stroke-width="2" fill="none"><path d="M790 108 H856 L884 136 H960 M790 122 H960 M790 136 H856 L884 108 H960"/></g>
+<use href="#chip" x="760" y="122" color="#60ead4"/><use href="#chip" x="990" y="122" color="#91d2ff"/>
+<g fill="white" text-anchor="middle" font-family="monospace" font-size="26"><text x="760" y="132">01</text><text x="990" y="132">02</text></g>
+</g></svg>

@@ -1,77 +1,76 @@
-# Hermes Evolution · Plan maestro V10
+![Hermes Evolution · Laboratorio con dos DGX Spark](assets/hermes.svg)
 
-14 de diciembre de 2026 · Laboratorio de dos NVIDIA DGX Spark GB10
+# Hermes Evolution
 
-Hermes Evolution busca reducir el tiempo que tarda Hermes Agent en completar una tarea correcta, desde el mensaje inicial hasta la entrega. El sistema debe conservar conversaciones largas, usar herramientas con permisos explícitos y recuperarse de una interrupción sin repetir acciones.
+¿Cómo se mantiene una conversación de un millón de tokens sin bloquear las demás tareas? ¿Y cómo se recupera un trabajo si el proceso que lo ejecuta desaparece justo después de guardar el resultado?
 
-**Decisión vigente.** Conservar la ruta principal de contexto largo. La candidata reduce la latencia en tareas cortas, pero admite una cuarta parte del contexto configurado. Usar la candidata en el laboratorio hasta comprobar la selección de ruta y la recuperación de sesiones completas.
+Hermes Evolution investiga estas preguntas con [Hermes Agent](https://github.com/NousResearch/hermes-agent) y dos NVIDIA DGX Spark GB10. El objetivo es **reducir el tiempo hasta obtener una respuesta correcta**, conservando contexto, permisos y trabajo ya confirmado.
 
-## Evidencia para decidir
+**[Instalar paso a paso](docs/instalacion.md) · [Delegar en Codex o Claude Code](AGENTS.md) · [Arquitectura](docs/arquitectura.md) · [Modelos](docs/modelos.md) · [Resultados](docs/evaluacion.md) · [Herramientas y créditos](docs/fuentes.md)**
 
-| Indicador | Principal | Candidata |
-|---|---:|---:|
-| Aciertos en los mismos 100 casos | 94 | 94 |
-| Uso correcto de herramientas | 10/10 | 10/10 |
-| Mediana de respuesta | 1,021 s | 0,349 s |
-| Percentil 95 | 2,532 s | 1,085 s |
-| Contexto configurado por sesión | 1.048.576 | 262.144 |
+## Elige el equipo
 
-Las dos series se tomaron en momentos distintos y con carga compartida. Las cifras de latencia son una referencia. La capacidad configurada requiere una prueba con inferencia real. El enrutador ya seleccionó el destino de un historial estimado en 920.090 tokens sin enviar ese historial al modelo.
-
-En 191 mediciones de generación del principal se registraron 101.496 tokens. El promedio ponderado fue de 55,71 tokens/s y el máximo de 85,03. Ninguna muestra alcanzó el objetivo de 100 tokens/s. Estas cifras excluyen el procesamiento de la entrada.
-
-En una ejecución simultánea de 512 tokens por motor, la ruta principal generó 44,16 tokens/s y la candidata 50,48. Ambas comparten recursos. Esta muestra breve sirve para verificar la concurrencia. El nuevo reparto de capas permitió recuperar el auxiliar manteniendo el contexto del principal. Los once servicios respondieron al completar la recuperación.
-
-## Arquitectura
-
-1. **Entrada.** Open WebUI y el Gateway reciben las solicitudes. El Gateway conserva la identidad de sesión y las decisiones de autorización.
-2. **Asignación.** AIR selecciona el motor según modalidad, contexto, herramientas y recursos disponibles. Debe contar la entrada, los recuerdos recuperados, el razonamiento y la salida reservada antes de asignar la tarea.
-3. **Ejecución.** Priorizar un solo nodo si el trabajo cabe. Distribuir el modelo cuando lo exija la capacidad o cuando mejore el tiempo medido de resolución. Mantener como máximo dos motores principales y uno especializado simultáneos.
-4. **Continuidad.** LCM-X conserva información recuperable. El tablero registra dependencias, reservas y puntos de reanudación. El supervisor comprueba motores, agentes y nodos.
-5. **Medios.** Creative Studio comparte memoria con la inferencia. Las generaciones pesadas se ejecutan en serie y liberan la reserva al terminar o fallar.
-
-## Orden de trabajo y criterios de cierre
-
-| Prioridad | Trabajo | Se considera terminado cuando… |
+| Entorno | Primer paso | Qué puedes esperar |
 |---|---|---|
-| 1 · Recuperación | Equilibrar la memoria, restaurar auxiliares y revisar el arranque | Los dos nodos y sus motores responden, el panel muestra ambas GPU y se puede revertir el cambio |
-| 2 · Rendimiento | Comparar llama.cpp, Basalt y vLLM con cargas equivalentes | Se conocen el tiempo por tarea correcta, primera respuesta, p95, tokens/s, memoria máxima y errores por configuración |
-| 3 · Contexto | Probar una conversación cercana a un millón de tokens a través del Gateway | Se recuperan datos del inicio, centro y final, se ejecuta una herramienta y se conserva la sesión sin truncamiento silencioso |
-| 4 · AIR | Incorporar clientes externos, reservas compartidas y límites de salida | Dos consumidores concurrentes respetan las reservas y una caída libera los recursos |
-| 5 · Memoria | Verificar escritura, búsqueda, resumen y compresión en LCM-X | Una sesión reanudada recupera las decisiones y referencias originales después de comprimir |
-| 6 · Autonomía | Resolver tareas bloqueadas según su causa y comprobar la caída de un agente y de un nodo | Se conserva el último punto confirmado, se respetan las dependencias y no se duplican efectos externos |
-| 7 · Interfaz | Comprobar aprobaciones y devoluciones de herramientas en Open WebUI | Aprobar, rechazar y dejar caducar producen el resultado esperado en la sesión correcta |
-| 8 · Multimedia | Validar Wan, Qwen-Image y LTX por separado | Cada motor genera un archivo decodificable y el sistema recupera su memoria y sus servicios |
-| 9 · Entrega | Documentar instalación, diagnóstico y reversión | Una restauración aislada reproduce los servicios y resultados de referencia |
+| PC con poca RAM | `bash scripts/quickstart.sh lite` | CPU, Qwen3.5 2B y 2 hilos. Aviso de precisión, 2/4 en la prueba limitada |
+| PC sin NVIDIA con más memoria | `bash scripts/quickstart.sh cpu` | Qwen3.5 4B. Compilar y leer el contexto será más lento |
+| Una DGX Spark o NVIDIA compatible | `bash scripts/quickstart.sh cuda` | 4B como referencia. El [35B opcional](docs/modelos.md) requiere mucho más espacio |
+| Dos equipos | [Instalar una réplica](docs/instalacion.md#dos-nodos) | Selección automática antes del envío entre dos servidores independientes |
 
-## Experimentos que guían la siguiente decisión
+> [!WARNING]
+> Ejecuta `python3 scripts/doctor.py lite`, `cpu` o `cuda` según el perfil antes de descargar. Los avisos estiman recursos. Los resultados del clúster no predicen el rendimiento de tu PC. Si tienes muy poca memoria usa la simulación o un servidor remoto mediante SSH.
 
-### Aceleración
+## Empieza en tu equipo
 
-Usar llama.cpp como referencia. Comparar un nodo y dos nodos con el mismo modelo. Variar una sola condición por serie, empezando por la cantidad de tokens propuestos por MTP y la distribución de capas. Medir también la tasa de aceptación de las propuestas y el coste de la comunicación entre nodos. Evaluar NVFP4 y la decodificación especulativa con vLLM cuando exista una comparación equivalente de contexto y herramientas.
+Con Git y Python 3.11 o posterior puedes simular la caída del primer destino sin descargar modelos.
 
-### Exactitud y herramientas
+```bash
+git clone https://github.com/Tukaram-Epica-Digital/hermes-evolution.git
+cd hermes-evolution
+bash scripts/install.sh demo
+```
 
-En diez ejercicios de secuencias, la elección automática de herramienta produjo cero respuestas finales exactas. Al extraer parámetros mediante un esquema y delegar la operación a una herramienta de cálculo exacto, se obtuvieron diez de diez. Antes de ampliar esta estrategia a facturas, fechas o inventarios, evaluar por separado la extracción de datos, el cálculo y la fidelidad de la respuesta final.
+Para ejecutar el agente real en Linux, revisa los [requisitos y descargas](docs/instalacion.md) y elige una ruta.
 
-### Imágenes y vídeo
+```bash
+bash scripts/quickstart.sh cpu
+```
 
-Wan completó una vista previa H.264 de nueve fotogramas a 320 × 192 en una ventana de mantenimiento. La codificación del texto tardó 55,99 s, la difusión 15,63 s y la decodificación 4,84 s. Esta prueba de tres pasos verifica el flujo técnico. Quedan por medir la calidad visual y el impacto de compartir memoria con la inferencia.
+El instalador prepara Hermes en un perfil propio, compila llama.cpp, verifica un GGUF de Qwen3.5 de 4B y prueba cuatro respuestas. Deja el servidor en primer plano. Desde otra terminal, en la misma carpeta, prueba una consulta.
 
-Qwen-Image generó un PNG de 256 × 256 en 141,65 segundos, incluida la carga del modelo. LTX completó un trabajo de nueve fotogramas a 320 × 192 en 19,36 segundos de extremo a extremo. La presión de memoria durante la carga de LTX provocó la salida preventiva del auxiliar. Se añadió un único reintento condicionado a que se estabilicen los recursos y se libere la reserva.
+```bash
+python3 evolution.py agent "Resume en una frase por qué un agente necesita memoria."
+```
 
-## Protocolo de la evaluación final
+En una NVIDIA con el kit de CUDA instalado, sustituye `cpu` por `cuda`. Para añadir otro equipo sigue la [prueba de réplica](docs/instalacion.md#dos-nodos). Puedes [seguir el plan de implementación por fases](docs/fases.md) y registrar hasta dónde llega tu instalación.
 
-- Mantener constantes el modelo, la cuantización, la entrada, la longitud de salida y el contexto al comparar topologías. Separar las mediciones en frío de las que reutilizan caché.
-- Medir generación sostenida por sesión y rendimiento agregado por separado. Registrar frecuencia, uso y memoria de las dos GPU durante la misma ventana. Un pico aislado no acredita el objetivo de 100 tokens/s.
-- Repetir los 100 casos emparejados. Revisar individualmente las discrepancias, incluso si coinciden los totales. Exigir como mínimo los 94 aciertos de referencia y los 10 casos de herramientas antes de plantear la migración.
-- Evaluar Inkling por separado. En la primera serie obtuvo 76 aciertos. Las 11 respuestas JSON ilegibles terminaron al agotar el límite de salida. Repetir con 256 tokens y conservar la referencia de 96.
-- Probar la interrupción durante una tarea con efectos verificables. Comparar el estado anterior y posterior a la reanudación. Revertir ante pérdida de contexto, acciones duplicadas, falta de memoria o degradación de calidad.
+## Qué puedes reproducir
 
-## Alcance de la publicación
+| Incluido en este repositorio | Extensiones del laboratorio V22 |
+|---|---|
+| Hermes en modo texto, llama.cpp y un modelo de referencia | AIR completo, Gateway con permisos, Open WebUI y perfiles especializados |
+| Selección del primer servidor sano con el modelo solicitado | Reserva de GPU, reparto de un modelo entre nodos, rotación y memoria LCM-X |
+| Comprobaciones de ruta y cuatro ejercicios con comparación exacta | Banco de 100 casos, contexto largo, multimedia y recuperación de trabajadores |
 
-Este documento resume el proyecto y sus mediciones. Las conversaciones, credenciales, direcciones internas, configuraciones de los equipos, pesos y registros detallados permanecen en el laboratorio.
+La instalación pública permite ejecutar la primera columna. La segunda tiene contratos, mediciones y criterios de aceptación para implementarla por etapas. Los servicios privados, historiales, claves y pesos del clúster quedan fuera de Git.
 
-## Licencia
+## Resultados destacados del laboratorio
 
-El contenido original de este repositorio se distribuye bajo la [licencia MIT](LICENSE). Los modelos, pesos, conjuntos de datos y programas de terceros mencionados conservan sus propias licencias.
+| Pregunta | Medición | Cómo interpretarla |
+|---|---:|---|
+| ¿Qué cambia con cuatro clientes? | **187,66 tok/s** | Mediana agregada de tres tandas en una Spark con Infernix. Con un cliente, 95,42. |
+| ¿Se conserva el contexto? | **1.000.519 tokens** | Tres claves en orden y reanudación en una prueba de contexto largo. |
+| ¿Mejoró la precisión? | **92 → 100 de 100** | Mismos casos sintéticos en V19 y V21. El p95 subió de 1,261 a 1,576 s. |
+| ¿Se repitió un trabajo confirmado? | **6,29 s** | Recuperación de un proceso remoto sin volver a escribir el archivo. Queda probar el apagado del nodo. |
+
+[Metodología, entrenamiento y límites](docs/evaluacion.md) · [Evolución por fases](docs/fases.md) · [Plan original V10](docs/plan-v10.md)
+
+## Fuentes y dependencias
+
+Consulta el [directorio de repositorios y herramientas](docs/fuentes.md), los [386 registros de paquetes Python](data/python.csv), las [imágenes de contenedor](data/containers.txt) y los [hashes de Qwen4](data/qwen4.sha256). Las herramientas opcionales del laboratorio se documentan aparte de las necesarias para empezar.
+
+## Cómo contribuir
+
+Para proponer una mejora, incluye el commit, modelo y cuantización, hardware, contexto, concurrencia, tiempos en frío y caliente, errores y procedimiento de reversión. Usa datos sintéticos. Para comunicar un fallo que exponga información privada, evita adjuntar sesiones o credenciales a una incidencia pública.
+
+[Licencia MIT](LICENSE) para el contenido original. Cada modelo y dependencia conserva su licencia.
