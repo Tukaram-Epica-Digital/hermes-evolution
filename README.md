@@ -1,60 +1,73 @@
-![Hermes Evolution · Laboratorio con dos DGX Spark](assets/hermes.svg)
+![Hermes Evolution · Instalación local para PC y DGX Spark](assets/hermes.svg)
 
 # Hermes Evolution
 
-¿Cómo se mantiene una conversación de un millón de tokens sin bloquear las demás tareas? ¿Y cómo se recupera un trabajo si el proceso que lo ejecuta desaparece justo después de guardar el resultado?
+**Elige un perfil y un solo comando instala Hermes Agent, compila llama.cpp, descarga un modelo Qwen y comprueba que el agente responde en tu equipo.** Puedes empezar con un PC Linux sin GPU, usar una DGX Spark o añadir una segunda máquina como réplica. La inferencia se ejecuta en tu hardware y no requiere una clave de API de pago.
 
-Hermes Evolution investiga estas preguntas con [Hermes Agent](https://github.com/NousResearch/hermes-agent) y dos NVIDIA DGX Spark GB10. El objetivo es **reducir el tiempo hasta obtener una respuesta correcta**, conservando contexto, permisos y trabajo ya confirmado.
+**[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
-**[Instalar paso a paso](docs/instalacion.md) · [Delegar en Codex o Claude Code](AGENTS.md) · [Arquitectura](docs/arquitectura.md) · [Modelos](docs/modelos.md) · [Resultados](docs/evaluacion.md) · [Herramientas y créditos](docs/fuentes.md)**
+## ¿Qué ganas frente a instalar Hermes Agent por tu cuenta?
 
-## Elige el equipo
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) ya admite modelos locales y distintos proveedores. **Evolution automatiza la puesta en marcha de una configuración concreta y te permite repetirla y medirla en otro equipo.** Usa el agente original en un entorno separado. Puedes probarlo sin cambiar tu instalación habitual.
 
-| Entorno | Primer paso | Qué puedes esperar |
-|---|---|---|
-| PC con poca RAM | `bash scripts/quickstart.sh lite` | CPU, Qwen3.5 2B y 2 hilos. Aviso de precisión, 2/4 en la prueba limitada |
-| PC sin NVIDIA con más memoria | `bash scripts/quickstart.sh cpu` | Qwen3.5 4B. Compilar y leer el contexto será más lento |
-| Una DGX Spark o NVIDIA compatible | `bash scripts/quickstart.sh cuda` | 4B como referencia. El [35B opcional](docs/modelos.md) requiere mucho más espacio |
-| Dos equipos | [Instalar una réplica](docs/instalacion.md#dos-nodos) | Selección automática antes del envío entre dos servidores independientes |
+| Si quieres… | Evolution se encarga de… |
+|---|---|
+| Evitar incompatibilidades | Fijar las versiones de Hermes, Python y llama.cpp y comprobar la huella SHA-256 de los pesos. |
+| Aprovechar tu hardware | Comprobar memoria, disco y programas disponibles. Tú eliges el perfil y el instalador ajusta el modelo, los hilos y el uso de CPU o CUDA. |
+| Empezar sin configurar el servidor a mano | Preparar un perfil aislado en `.runtime/`, abrir el motor solo en el equipo local y conectar Hermes con una ventana de 65.536 tokens. |
+| Saber si el sistema responde bien | Probar seis situaciones de enrutamiento, comparar cuatro respuestas exactas y hacer una consulta real a través de Hermes. También puedes ejecutar un [banco de 100 ejercicios](benchmark.py). |
+| Seguir trabajando si un motor no arranca | Con una [réplica ya configurada](docs/instalacion.md#dos-nodos), elegir el primer servidor disponible que anuncia el modelo solicitado **antes** de enviar la consulta. |
 
-> [!WARNING]
-> Ejecuta `python3 scripts/doctor.py lite`, `cpu` o `cuda` según el perfil antes de descargar. Los avisos estiman recursos. Los resultados del clúster no predicen el rendimiento de tu PC. Si tienes muy poca memoria usa la simulación o un servidor remoto mediante SSH.
+> [!IMPORTANT]
+> El arranque público incluye un agente de texto de un turno, sin herramientas ni memoria entre consultas. Si ya usas Hermes con tus propias herramientas y sesiones, conserva ese perfil. El entorno de Evolution sirve para probar la inferencia local por separado.
 
-## Empieza en tu equipo
+## Instala según tu equipo
 
-Con Git y Python 3.11 o posterior puedes simular la caída del primer destino sin descargar modelos.
+Necesitas Linux, Bash, Git, Python 3.11 o posterior, uv, curl, sha256sum y herramientas de compilación. Para CUDA necesitas también el controlador NVIDIA y el kit de desarrollo con `nvcc`. El instalador comprueba requisitos y avisa si faltan recursos. No instala controladores ni paquetes del sistema. [Revisa los requisitos completos](docs/instalacion.md).
 
 ```bash
 git clone https://github.com/Tukaram-Epica-Digital/hermes-evolution.git
 cd hermes-evolution
-bash scripts/install.sh demo
 ```
 
-Para ejecutar el agente real en Linux, revisa los [requisitos y descargas](docs/instalacion.md) y elige una ruta.
+Elige **una** de estas rutas. El tamaño indicado corresponde a los pesos. Reserva espacio adicional para las dependencias y la compilación.
+
+| Equipo | Comando de instalación y arranque | Modelo y descarga |
+|---|---|---|
+| PC modesto | `bash scripts/quickstart.sh lite` | Qwen3.5 2B · 1,28 GB · 2 hilos |
+| PC con más RAM, sin GPU NVIDIA | `bash scripts/quickstart.sh cpu` | Qwen3.5 4B · 2,74 GB |
+| Una DGX Spark o una GPU NVIDIA compatible | `bash scripts/quickstart.sh cuda` | Qwen3.5 4B · 2,74 GB |
+| Dos equipos | [Añadir la réplica por SSH](docs/instalacion.md#dos-nodos) | Una copia del modelo en cada máquina |
+
+**¿Quieres comprobar tu equipo antes de descargar?** Ejecuta `python3 scripts/doctor.py lite`, sustituyendo `lite` por `cpu` o `cuda` según corresponda. Para ensayar el enrutamiento sin pesos ni GPU usa `bash scripts/install.sh demo`.
+
+> [!WARNING]
+> En la prueba limitada a dos CPU y 5 GiB, el perfil ligero acertó 2 de 4 respuestas exactas. El 4B acertó las cuatro, pero solo 48 de 100 en la evaluación amplia. Los ensayos se hicieron en GB10. Queda validar el rendimiento en un PC x86-64 modesto.
+
+### Tu primera consulta
+
+Al terminar, comprueba que Hermes responde `52` a la suma de prueba. Deja esa terminal abierta y ejecuta en otra, desde la misma carpeta, el comando de tu perfil.
 
 ```bash
-bash scripts/quickstart.sh cpu
-```
-
-El instalador prepara Hermes en un perfil propio, compila llama.cpp, verifica un GGUF de Qwen3.5 de 4B y prueba cuatro respuestas. Deja el servidor en primer plano. Desde otra terminal, en la misma carpeta, prueba una consulta.
-
-```bash
+# CPU o CUDA
 python3 evolution.py agent "Resume en una frase por qué un agente necesita memoria."
+
+# Lite
+python3 evolution.py agent "Resume en una frase por qué un agente necesita memoria." --model evolution-lite
 ```
 
-En una NVIDIA con el kit de CUDA instalado, sustituye `cpu` por `cuda`. Para añadir otro equipo sigue la [prueba de réplica](docs/instalacion.md#dos-nodos). Puedes [seguir el plan de implementación por fases](docs/fases.md) y registrar hasta dónde llega tu instalación.
+Pulsa Ctrl+C en la primera terminal para detener el servidor. Puedes volver a ejecutar el mismo comando de arranque. Reutiliza las descargas verificadas. [Diagnóstico y retirada](docs/instalacion.md#diagnóstico-y-retirada).
 
-## Qué puedes reproducir
+## ¿Qué extras se han probado en las dos Sparks?
 
-| Incluido en este repositorio | Extensiones del laboratorio V22 |
-|---|---|
-| Hermes en modo texto, llama.cpp y un modelo de referencia | AIR completo, Gateway con permisos, Open WebUI y perfiles especializados |
-| Selección del primer servidor sano con el modelo solicitado | Reserva de GPU, reparto de un modelo entre nodos, rotación y memoria LCM-X |
-| Comprobaciones de ruta y cuatro ejercicios con comparación exacta | Banco de 100 casos, contexto largo, multimedia y recuperación de trabajadores |
+El laboratorio V22 amplía esta base con cuatro capacidades. La [guía por fases](docs/fases.md) describe cómo implementarlas y comprobarlas. **Requieren trabajo adicional y quedan fuera de la instalación automática.**
 
-La instalación pública permite ejecutar la primera columna. La segunda tiene contratos, mediciones y criterios de aceptación para implementarla por etapas. Los servicios privados, historiales, claves y pesos del clúster quedan fuera de Git.
+- **Selección de modelos y GPU.** AIR decide dónde ejecutar cada tarea según el contexto, las herramientas y la memoria disponible. Los modelos grandes pueden repartirse entre ambos nodos.
+- **Memoria y continuidad.** LCM-X recupera referencias después de comprimir una conversación. El tablero conserva el último resultado confirmado si se interrumpe un trabajador.
+- **Precisión y concurrencia.** Los perfiles de extracción estructurada y las pruebas con varios clientes permiten comparar aciertos, latencia y capacidad antes de cambiar el motor habitual.
+- **Interfaz y multimedia.** Open WebUI y el Gateway gestionan sesiones y autorizaciones. Creative Studio coordina modelos de imagen y vídeo para que compartan recursos con el chat.
 
-## Resultados destacados del laboratorio
+## Resultados del laboratorio V22
 
 | Pregunta | Medición | Cómo interpretarla |
 |---|---:|---|
