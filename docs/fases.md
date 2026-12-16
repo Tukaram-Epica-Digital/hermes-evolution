@@ -71,3 +71,7 @@ Inventariar código, versiones, hashes de modelos, archivos de configuración y 
 ## Acta mínima de reproducción
 
 Guarda en privado el commit, fecha, arquitectura, revisiones y hashes, perfil, puertos, límites de contexto, resultados directos y del agente, incidencias, desviaciones, pruebas pendientes y procedimiento de retirada. Publica solo resultados agregados sin credenciales, conversaciones ni direcciones internas.
+
+## Opciones adicionales
+
+Consulta [servicios y cálculo asistido](servicios.md) para instalar el motor y la API con systemd de usuario, verificar el reinicio y comparar el 4B con y sin cálculo. Usa el modo gestionado solo si se desea persistencia. Conserva los resultados de ambos modos por separado.

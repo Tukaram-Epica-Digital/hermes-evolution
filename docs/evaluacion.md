@@ -71,3 +71,7 @@ DeepSeek distribuido dio 20,13 tok/s en código para Base y 21,36 para Uncensore
 ## Cuándo promover un cambio
 
 Conservar la ruta estable si la nueva configuración reduce capacidad necesaria, pierde casos antes correctos, mezcla sesiones, repite efectos o no recupera servicios. Comparar por identificador, no solo por total. Informar tiempo total dividido por aciertos, errores de transporte, primer token, p95, memoria máxima y velocidad por cliente y agregada. Si no hay aciertos, el tiempo por acierto queda sin definir.
+
+## Opciones adicionales
+
+Consulta [servicios y cálculo asistido](servicios.md) para instalar el motor y la API con systemd de usuario, verificar el reinicio y comparar el 4B con y sin cálculo. Usa el modo gestionado solo si se desea persistencia. Conserva los resultados de ambos modos por separado.

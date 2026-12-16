@@ -29,6 +29,7 @@ PY
 bash scripts/install.sh agent
 bash scripts/install.sh "$mode"
 bash scripts/model.sh "$variant"
+if [[ ${2:-} == prepare ]]; then exit 0; fi
 bash scripts/serve.sh "$mode" >.runtime/server.log 2>&1 &
 pid=$!
 cleanup() { kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; }

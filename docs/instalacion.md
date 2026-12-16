@@ -143,3 +143,7 @@ Debe elegir 18232 y responder 52. Para ensayar en una sola máquina con memoria 
 | Menos de cuatro aciertos | Repite los casos de [evolution.py](../evolution.py) con `ask`. Registra la salida y el modelo, sin rebajar el criterio de exactitud |
 
 Para revertir, cierra con Ctrl+C las terminales del servidor y del túnel. Comprueba que sus puertos se cerraron. Con los procesos detenidos puedes apartar `.runtime` con `mv .runtime ".runtime-prev-$(date +%s)"`. Conserva esa carpeta en privado. Para restaurarla, devuelve su nombre y ubicación originales con el destino vacío. uv puede conservar descargas en su caché. Los entornos Python compilados no son portables entre arquitecturas.
+
+## Opciones adicionales
+
+Consulta [servicios y cálculo asistido](servicios.md) para instalar el motor y la API con systemd de usuario, verificar el reinicio y comparar el 4B con y sin cálculo. Usa el modo gestionado solo si se desea persistencia. Conserva los resultados de ambos modos por separado.

@@ -7,6 +7,7 @@ from hashlib import sha256
 from statistics import median
 
 from evolution import choose, complete
+from assisted import solve
 
 
 def cases():
@@ -48,13 +49,18 @@ def cases():
         )
 
 
-def run(ports, model):
+def run(ports, model, assisted=False):
+    operations = {}
     port = choose(ports, model)
     timings = []
     correct = 0
     for family, i, prompt, expected in cases():
         start = time.monotonic()
-        answer = complete(port, model, prompt)
+        if assisted:
+            answer, op = solve(port, model, prompt)
+            operations[op] = operations.get(op, 0) + 1
+        else:
+            answer = complete(port, model, prompt)
         elapsed = time.monotonic() - start
         timings.append(elapsed)
         ok = answer == expected
@@ -69,6 +75,8 @@ def run(ports, model):
         json.dumps(
             {
                 "model": model,
+                "assisted": assisted,
+                "operations": operations,
                 "port": port,
                 "n": len(timings),
                 "correct": correct,
@@ -84,5 +92,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="evolution-4b")
     parser.add_argument("--ports", nargs="+", type=int, default=[18231, 18232])
+    parser.add_argument("--assisted", action="store_true")
     args = parser.parse_args()
-    run(args.ports, args.model)
+    run(args.ports, args.model, args.assisted)

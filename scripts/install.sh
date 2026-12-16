@@ -16,6 +16,7 @@ checkout() {
     fi
 }
 case "${1:-demo}" in
+    managed) exec bash scripts/managed.sh "${2:-cpu}" ;;
     demo)
         python3 -B -m unittest discover -s tests -v
         python3 -B evolution.py demo
@@ -38,5 +39,5 @@ case "${1:-demo}" in
         cmake --build "$root/$1" --target llama-server -j "${JOBS:-4}"
         "$root/$1/bin/llama-server" --version
         ;;
-    *) echo "Uso: bash scripts/install.sh demo|agent|cpu|cuda" >&2; exit 2 ;;
+    *) echo "Uso: bash scripts/install.sh demo|agent|cpu|cuda|managed" >&2; exit 2 ;;
 esac

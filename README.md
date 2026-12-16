@@ -17,9 +17,11 @@
 | Empezar sin configurar el servidor a mano | Preparar un perfil aislado en `.runtime/`, abrir el motor solo en el equipo local y conectar Hermes con una ventana de 65.536 tokens. |
 | Saber si el sistema responde bien | Probar seis situaciones de enrutamiento, comparar cuatro respuestas exactas y hacer una consulta real a través de Hermes. También puedes ejecutar un [banco de 100 ejercicios](benchmark.py). |
 | Seguir trabajando si un motor no arranca | Con una [réplica ya configurada](docs/instalacion.md#dos-nodos), elegir el primer servidor disponible que anuncia el modelo solicitado **antes** de enviar la consulta. |
+| Mantener el servicio activo | El [modo gestionado](docs/servicios.md) instala el motor y una API local con reinicio automático, autenticación y memoria opcional por sesión. |
+| Resolver cálculos con un modelo pequeño | El [modo asistido](docs/servicios.md#comparar-el-cálculo-asistido) deja al modelo elegir la operación y a Python hacer las cuentas. En 100 ejercicios conocidos el 4B pasó de 48 a 100 aciertos. |
 
 > [!IMPORTANT]
-> El arranque público incluye un agente de texto de un turno, sin herramientas ni memoria entre consultas. Si ya usas Hermes con tus propias herramientas y sesiones, conserva ese perfil. El entorno de Evolution sirve para probar la inferencia local por separado.
+> El arranque interactivo incluye un agente de texto de un turno, sin herramientas ni memoria entre consultas. Si ya usas Hermes con tus propias herramientas y sesiones, conserva ese perfil. El entorno de Evolution sirve para probar la inferencia local por separado.
 
 ## Instala según tu equipo
 
@@ -57,6 +59,8 @@ python3 evolution.py agent "Resume en una frase por qué un agente necesita memo
 ```
 
 Pulsa Ctrl+C en la primera terminal para detener el servidor. Puedes volver a ejecutar el mismo comando de arranque. Reutiliza las descargas verificadas. [Diagnóstico y retirada](docs/instalacion.md#diagnóstico-y-retirada).
+
+Para dejar el motor como servicio de usuario, elige **en lugar del arranque interactivo** `bash scripts/install.sh managed cuda`. También admite cpu y lite. [Prueba, memoria y retirada](docs/servicios.md).
 
 ## ¿Qué extras se han probado en las dos Sparks?
 

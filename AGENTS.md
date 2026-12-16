@@ -23,3 +23,7 @@ El clon público no contiene el despliegue privado de AIR, los servicios de prod
 ## Antes de entregar cambios de código
 
 Ejecuta `bash scripts/install.sh demo`, `python3 scripts/results.py` y `git diff --check`. Valida cada script de shell con `bash -n`. Si cambias la plantilla o el enrutamiento, repite la prueba real y documenta cualquier regresión. Al comunicar resultados distingue simulaciones, mediciones y supuestos.
+
+## Opciones adicionales
+
+Consulta [servicios y cálculo asistido](docs/servicios.md) para instalar el motor y la API con systemd de usuario, verificar el reinicio y comparar el 4B con y sin cálculo. Usa el modo gestionado solo si se desea persistencia. Conserva los resultados de ambos modos por separado.
