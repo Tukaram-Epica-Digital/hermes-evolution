@@ -4,6 +4,29 @@
 
 Esta función **Pipe** se instala de forma opcional en una instancia de pruebas de Open WebUI. Mantiene una sesión del agente por usuario y conversación. Si un modelo devuelve una llamada como texto, avisa para que se compruebe el estado de la tarea. Nunca interpreta ni ejecuta ese texto.
 
+## ¿Está instalada la función que probaste?
+
+Conserva una exportación autorizada en un directorio privado **fuera del clon**. Desde la raíz del proyecto compara el archivo local con la huella de esta revisión. La [comprobación](../scripts/check_pipe.py) usa la biblioteca estándar de Python, lee los datos como bytes y termina sin importar la función ni consultar el servidor.
+
+```bash
+python3 -IB scripts/check_pipe.py integrations/openwebui_pipe.py
+python3 -IB scripts/check_pipe.py /ruta/privada/funcion.py
+python3 -IB scripts/check_pipe.py /ruta/privada/funciones.json --id evolution --require-active
+```
+
+El primer comando comprueba el código del clon. Para un objeto JSON se lee el código de `content`. Si el archivo contiene una lista, indica el identificador real de una sola función. Con `-` se acepta el contenido por entrada estándar. Requiere UTF-8 y un máximo de 2 MiB. No se admiten enlaces simbólicos en el archivo final. No publiques exportaciones ni ajustes de la instancia.
+
+| Código de salida | Lectura |
+|---|---|
+| 0 | Coincidencia exacta. `verified_version` indica la versión comprobada. |
+| 1 | `format` indica una diferencia de marca inicial UTF-8 o saltos CRLF. `different` indica otra diferencia. Conserva la copia original para revisarla. |
+| 2 | Selección ambigua, formato incompatible o archivo ilegible. |
+| 3 | Coincidencia exacta y `--require-active` sin un `is_active` booleano verdadero. |
+
+`active` refleja el indicador del objeto. Un archivo Python no contiene ese estado y devuelve `null`. La comparación solo acredita el código exportado. La selección de la función en el chat, el alias de modelo, la conexión al Gateway y el diálogo de permisos requieren verificación en el destino.
+
+En una instancia efímera se cotejó el objeto obtenido de Open WebUI y una lista con ese mismo objeto. Ambos coincidieron. Se detectó una modificación en memoria. Tras desactivar y volver a activar la función en ese entorno, la comprobación estricta devolvió 3 y luego 0. En ningún paso se envió un mensaje al modelo.
+
 ## Antes de conectar
 
 Hace falta un **Gateway de Hermes Agent** que admita mensajes en `/v1/chat/completions`, sesiones, claves de idempotencia, eventos `approval.request`, consulta de `/v1/runs/{id}` y decisiones en `/v1/runs/{id}/approval`. El pequeño `gateway.py` incluido en la raíz es un ejercicio de persistencia y carece de esas rutas de aprobación. La instalación rápida no instala Open WebUI ni el Gateway completo.
