@@ -82,7 +82,7 @@ def turn(db, body, ports, model, session="", key="", *, policy=DEFAULT):
                     json.loads(reply)["choices"][0]["message"],
                 ]
             )
-    with timing("api"):
+    with timing("api") as stats:
         payload = dict(
             model=model,
             messages=prior + msgs,
@@ -100,6 +100,7 @@ def turn(db, body, ports, model, session="", key="", *, policy=DEFAULT):
             port = choose(ports, model)
         result = request(port, "/v1/chat/completions", payload)
         text_reply(result, model)
+        stats["usage"] = result.get("usage")
         if session:
             with db:
                 db.execute(

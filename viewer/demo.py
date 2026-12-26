@@ -53,7 +53,7 @@ def sample(t, stamp):
                 last_n=96 if ready else None,
                 last_tps=58.6 if ready else None,
                 last_seconds=1.77 if ready else None,
-                last_age=round(u-8) if ready else None,
+                last_age=round(u - 8) if ready else None,
                 queued=0,
                 stamp=stamp,
                 version=int((t + i * 14) // 26) + 1,
@@ -74,5 +74,20 @@ def sample(t, stamp):
         nodes=nodes,
         links=links,
         demo=True,
-        usage=dict(n=32, agents=24, replays=2, failures=1, age=int(t % 6), median=0.93, p95=3.19),
+        usage=dict(
+            n=32,
+            agents=24,
+            replays=2,
+            failures=1,
+            age=int(t % 6),
+            median=0.93,
+            p95=3.19,
+            channels=dict(
+                agent=dict(
+                    n=24, measured=23, age=int(t % 7), latest=[1_428, 92], total=[35_019, 2_117]
+                ),
+                ask=dict(n=2, measured=2, age=85, latest=[36, 7], total=[72, 14]),
+                api=dict(n=6, measured=6, age=31, latest=[513, 19], total=[2_108, 204]),
+            ),
+        ),
     )

@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from routing import DEFAULT, Policy, check_budget, flags, request, select, text_reply
-from viewer.usage import timing
+from viewer.usage import counter_pipe, timing
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / ".runtime"
@@ -41,13 +41,17 @@ def question(model, prompt, output=96):
     return data
 
 
-def complete(port, model, prompt, *, output=96, route=None, policy=DEFAULT):
+def complete(port, model, prompt, *, output=96, route=None, policy=DEFAULT, stats=None):
     data = question(model, prompt, output)
     if policy.budget:
         if not route or route.port != port:
             raise RuntimeError("Se necesita una ruta verificada")
         check_budget(route, data, policy, request)
-    return text_reply(request(port, "/v1/chat/completions", data), model)
+    result = request(port, "/v1/chat/completions", data)
+    answer = text_reply(result, model)
+    if stats is not None:
+        stats["usage"] = result.get("usage")
+    return answer
 
 
 def evaluate(port, model):
@@ -124,9 +128,17 @@ def main():
     if args.action == "eval":
         return evaluate(port, args.model)
     if args.action == "ask":
-        with timing("ask"):
+        with timing("ask") as stats:
             print(
-                complete(port, args.model, args.prompt, output=output, route=route, policy=policy)
+                complete(
+                    port,
+                    args.model,
+                    args.prompt,
+                    output=output,
+                    route=route,
+                    policy=policy,
+                    stats=stats,
+                )
             )
     if args.action == "agent":
         agent = RUNTIME / "agent/.venv/bin/python"
@@ -140,9 +152,17 @@ def main():
             "NO_PROXY": "localhost,127.0.0.1",
             "LANG": "C.UTF-8",
         }
-        with timing("agent") as stats:
+        with timing("agent") as stats, counter_pipe(stats) as counters:
             code = subprocess.run(
-                [str(agent), "-IB", str(ROOT / "scripts/agent.py"), url, args.model],
+                [
+                    str(agent),
+                    "-IB",
+                    str(ROOT / "scripts/agent.py"),
+                    url,
+                    args.model,
+                    *map(str, counters),
+                ],
+                pass_fds=counters,
                 input=args.prompt,
                 text=True,
                 check=False,

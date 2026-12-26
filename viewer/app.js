@@ -251,6 +251,42 @@ function drawUsage(row) {
   const box = $('#stats')
   box.replaceChildren()
   $('#age').textContent = row ? 'Hace ' + value(row.age, 's') : 'Sin muestra'
+  const routes = [
+    ['agent', 'Hermes'],
+    ['ask', 'Pregunta'],
+    ['api', 'API'],
+  ]
+    .map(([kind, label]) => [row?.channels?.[kind], label])
+    .filter(([channel]) => channel)
+  const details = $('#tokenDetails')
+  const listing = $('#channelCounts')
+  listing.replaceChildren()
+  details.hidden = $('#lastTokens').hidden = !routes.length
+  if (routes.length) {
+    // Give Hermes a stable place even when other clients send more requests.
+    const [main, label] =
+      routes[0][1] === 'Hermes' ? routes[0] : routes.reduce((a, b) => (a[0].age <= b[0].age ? a : b))
+    $('#tokenTurn').textContent = label + ' · último turno · ' + value(main.age, 's')
+    $('#tokensIn').textContent = number(main.latest?.[0])
+    $('#tokensOut').textContent = number(main.latest?.[1])
+    for (const [channel, title] of routes) {
+      const dt = document.createElement('dt')
+      dt.textContent = title + ' · ' + number(channel.measured) + '/' + number(channel.n) + ' con datos'
+      listing.append(dt)
+      for (const [hint, pair] of [
+        ['Último', channel.latest],
+        ['Suma', channel.total],
+      ]) {
+        const dd = document.createElement('dd')
+        dd.textContent = hint + ' · entrada ' + number(pair?.[0]) + ' · salida ' + number(pair?.[1])
+        listing.append(dd)
+      }
+    }
+  } else {
+    $('#tokenTurn').textContent = ''
+    $('#tokensIn').textContent = $('#tokensOut').textContent = '—'
+    details.open = false
+  }
   if (!row) {
     const p = document.createElement('p')
     p.textContent = 'Las estadísticas del agente son opcionales.'

@@ -66,7 +66,7 @@ El túnel transporta observaciones. Configurar una réplica de inferencia requie
 | `--require-gpu` | Señala un motor configurado en CPU o una asignación GPU ausente. Usa esta opción en cada equipo donde se exige GPU. |
 | `--use-bind` | Para un llama-server propio que escucha en otra dirección privada de **esa misma máquina**. Verifica la interfaz local y el dueño del socket con `ip` y `ss`. Sin esta opción solo se consulta el motor por loopback. |
 | `--timings` | Lee cifras de rendimiento del proceso identificado. Requiere un registro `.log` propio abierto en su salida de error o el diario de usuario del arranque actual. No genera registros nuevos. |
-| `EVOLUTION_STATS=1` | Variable opcional en el cliente `evolution.py` o `gateway.py` que quieras medir. Guarda tipo, hora, duración y éxito en `.runtime/usage.sqlite3`. |
+| `EVOLUTION_STATS=1` | Variable opcional en el cliente `evolution.py` o `gateway.py` que quieras medir. Guarda tipo, hora, duración, éxito y, cuando estén disponibles, dos recuentos de tokens en `.runtime/usage.sqlite3`. |
 
 Las lecturas de GPU requieren `nvidia-smi` y una GPU visible. Las sondas de red avanzadas requieren el controlador compatible y `ethtool`. Los relojes de los dos equipos deben estar sincronizados. La sonda rechaza una muestra remota con más de cinco segundos de diferencia.
 
@@ -84,6 +84,36 @@ Las lecturas de GPU requieren `nvidia-smi` y una GPU visible. Las sondas de red 
 | Agente | Hasta 128 operaciones medidas del clon. El p50 y el p95 incluyen errores y excluyen las respuestas servidas desde la caché. El contador de Hermes corresponde a procesos `agent`. La API y las consultas directas cuentan aparte. |
 
 Los guiones indican falta de evidencia. Una desconexión interrumpe las curvas. La amplitud de las partículas representa actividad y sentido del flujo, sin equivalencia fija entre cada partícula y un número de bytes.
+
+## Cómo leer los tokens del agente
+
+Con el motor en marcha y el visor abierto, envía dos consultas desde el mismo clon.
+
+```bash
+EVOLUTION_STATS=1 python3 evolution.py agent "Devuelve solo la suma de 37 y 15."
+EVOLUTION_STATS=1 python3 evolution.py ask "Devuelve solo la suma de 37 y 15."
+```
+
+El bloque **Agente** mantiene a la vista la última ejecución de Hermes. Si todavía no hay ninguna, muestra la pregunta directa o la petición a la API más reciente. Abre **Tokens por vía** para consultar el último par de entrada y salida, la suma conocida y la cobertura de cada vía. Por ejemplo, 7/9 significa que hay cifras para siete de las nueve operaciones retenidas. La hora en la cabecera corresponde al evento más reciente, incluida la caché. La línea del último turno muestra su propia antigüedad.
+
+* `agent` inicia una sesión de texto aislada. El proceso de Hermes pasa dos enteros por una tubería local al terminar. La entrada puede incluir instrucciones del agente además de tu pregunta. Se suman las llamadas contabilizadas por esa sesión.
+* `ask` y la API registran las cantidades declaradas en `usage` por el motor. Para medir la API, inicia `gateway.py` con `EVOLUTION_STATS=1`. La entrada puede incluir el historial enviado y tokens reutilizados.
+* Una petición repetida que recibe la respuesta guardada incrementa el contador de caché una vez. No añade tokens a la suma. Una operación fallida, sin datos válidos o antigua se representa con guiones. Un par con ambos valores a cero también se considera ausente porque es el estado inicial de Hermes.
+
+Las series de los motores cubren a sus clientes. Estas sumas cubren los procesos medidos del clon y se actualizan cuando finaliza cada operación. Evita sumar ambas vistas. La base admite registros anteriores y se limita a las últimas 128 operaciones, incluidas las lecturas de caché. Si la escritura se bloquea, se omite la muestra y el cliente conserva la respuesta.
+
+### Comprobación con inferencia real
+
+Con el perfil CUDA de referencia 4B y un proceso recién iniciado se contrastó el visor con `/metrics` después de cada operación. La columna de entrada del visor coincide con los tokens procesados y los reutilizados por el motor. Los valores dependen del modelo, la plantilla y la caché.
+
+| Operación | Entrada procesada | Entrada reutilizada | Entrada en el visor | Salida en el visor |
+|---|---:|---:|---:|---:|
+| Un turno de Hermes | 618 | 0 | 618 | 3 |
+| Una pregunta directa | 36 | 0 | 36 | 3 |
+| Primera petición a la API | 4 | 32 | 36 | 3 |
+| Repetición con la misma clave | 0 | 0 | Sin nuevo turno | Sin nuevo turno |
+
+En las tres respuestas nuevas, el motor contó tres tokens de salida. Al repetir la clave devolvió la respuesta guardada y los contadores permanecieron intactos. Se comprobó también que abrir el visor y consultar los detalles en Chromium mantuvo esos contadores.
 
 ## Privacidad y retirada
 

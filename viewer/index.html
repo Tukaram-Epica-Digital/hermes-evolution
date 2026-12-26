@@ -104,6 +104,17 @@
           <section id="agent">
             <h2>Agente <small id="age">—</small></h2>
             <div id="stats"><p>Sin observaciones</p></div>
+            <div id="lastTokens" hidden>
+              <p id="tokenTurn"></p>
+              <div>
+                <span>Entrada <b id="tokensIn">—</b></span
+                ><span>Salida <b id="tokensOut">—</b></span>
+              </div>
+            </div>
+            <details id="tokenDetails" hidden>
+              <summary>Tokens por vía</summary>
+              <dl id="channelCounts"></dl>
+            </details>
           </section>
         </aside>
         <div id="nodes"></div>

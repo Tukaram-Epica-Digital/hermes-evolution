@@ -447,6 +447,44 @@ body.hideCam aside {
   font-weight: 500;
   color: #e3eef6;
 }
+#lastTokens,
+#tokenDetails {
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#lastTokens > div {
+  display: flex;
+  gap: 4px 15px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+#lastTokens b {
+  font-weight: 550;
+  color: var(--ice);
+  font-size: 15px;
+}
+#tokensOut {
+  color: var(--green) !important;
+}
+#tokenDetails summary {
+  cursor: pointer;
+  color: var(--ice);
+  padding: 4px 0;
+}
+#channelCounts {
+  margin: 2px 0;
+}
+#channelCounts dt {
+  color: #e3eef6;
+  margin-top: 6px;
+  font-weight: 550;
+}
+#channelCounts dd {
+  margin: 3px 0;
+  color: #b6c8d6;
+}
 #nodes,
 #journal {
   grid-column: 1/-1;
