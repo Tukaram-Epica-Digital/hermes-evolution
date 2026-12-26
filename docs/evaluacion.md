@@ -4,6 +4,17 @@
 
 Para comparar el banco conocido con preguntas nuevas de V25, consulta el [plan maestro](plan-maestro.md#qué-cambió-al-variar-las-preguntas) y los [agregados](../data/v25.csv). El comando `python3 scripts/results.py` imprime la referencia de velocidad de V22 y las tablas de calidad.
 
+## Comparar los ensayos desde el clon
+
+Abre [comparacion.html](comparacion.html) desde la carpeta `docs` de la copia local. Selecciona la revisión y después la medida que quieras ver. Cada tarjeta permite desplegar las cifras del banco y el motor. Los controles funcionan también sin red o sin JavaScript. Los datos se leen de las tablas públicas cuando se genera el archivo.
+
+```bash
+python3 scripts/results.py
+python3 scripts/comparison.py --check
+```
+
+La primera orden valida las tablas y calcula el coste por acierto. La segunda comprueba que la página reproduce exactamente los datos comprometidos en el repositorio. Para generarla tras actualizar las tablas, usa `python3 scripts/comparison.py`.
+
 ## Qué aprendió el sistema
 
 No hay evidencia de un entrenamiento de pesos propio, una ejecución SFT ni un adaptador LoRA entrenado por este proyecto. Se probaron pesos publicados por terceros. La mejora observada procede de decisiones de inferencia, uso de herramientas, selección de contexto, recuperación de memoria y validación de salidas. Ni una cuantización ni un resumen de memoria equivalen a entrenar el modelo.

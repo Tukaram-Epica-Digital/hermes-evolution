@@ -6,9 +6,9 @@
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
-**[Panel 3D](docs/panel.md) · [Comparar V26 y V27](docs/ensayo-v27.md) · [Plan maestro](docs/plan-maestro.md) · [Informe visual V25](docs/revision-v25.html) · [Mediciones descargables](data/v25.csv)**
+**[Panel 3D](docs/panel.md) · [Comparar V26 y V27](docs/ensayo-v27.md) · [Plan maestro](docs/plan-maestro.md) · [Comparador sin conexión](docs/comparacion.html) · [Mediciones descargables](data/v26.csv)**
 
-En dos DGX Spark, pasar de instrucciones de precisión a [campos validados](docs/ensayo-v26.md) elevó los aciertos de Qwen4 **de 690 a 740 sobre 800 tareas**. En los dos bancos nuevos se quedó en 87–88 aciertos de 100. El [plan](docs/plan-maestro.md) explica qué tareas fallaron y por qué las dos rutas comparten un punto de fallo. Para explorar la comparación sin conexión, abre `docs/revision-v25.html` en el navegador desde el clon.
+En dos DGX Spark, pasar de instrucciones de precisión a [campos validados](docs/ensayo-v26.md) elevó los aciertos de Qwen4 **de 690 a 740 sobre 800 tareas**. En los dos bancos nuevos se quedó en 87–88 aciertos de 100. El [plan](docs/plan-maestro.md) explica qué tareas fallaron y por qué las dos rutas comparten un punto de fallo. Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el navegador desde el clon. Puedes alternar entre aciertos, herramientas, p95 y segundos por acierto.
 
 ## Telemetría en directo
 

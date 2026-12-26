@@ -1,5 +1,7 @@
 # Plan maestro de Hermes Evolution
 
+[Comparador para abrir sin conexión](comparacion.html) · [Verificar las tablas](evaluacion.md#comparar-los-ensayos-desde-el-clon) · [Función para Open WebUI](open-webui.md)
+
 **Seguimiento de la revisión.** En el [ensayo V26](ensayo-v26.md) las dos rutas alcanzan el objetivo de calidad en V25 con campos validados. Los dos bancos adicionales se quedan en 87–88 aciertos de 100. El [protocolo V27](ensayo-v27.md) añade otras dos series y separa la selección de datos del cálculo. El [panel 3D](panel.md) permite comprobar qué proceso, modelo y enlace participan durante las pruebas.
 
 ## Punto de partida V25
