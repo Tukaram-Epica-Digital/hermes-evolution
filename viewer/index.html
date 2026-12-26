@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hermes Evolution · Telemetría 3D</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="modulepreload" href="/three181.js" />
+  </head>
+  <body>
+    <div id="shell">
+      <header>
+        <svg viewBox="0 0 42 46" width="38" height="42" aria-hidden="true">
+          <path fill="#ffc985" d="M1 4L18 13V22L1 13ZM1 17L18 26V43L10 39V30L1 25Z" />
+          <path fill="#78deff" d="M41 4L24 13V22L41 13ZM41 17L24 26V43L32 39V30L41 25Z" />
+          <path fill="#fff2dc" d="M12 5L21 0L30 5L21 10Z" />
+        </svg>
+        <h1>Hermes <span>Evolution</span><small>TELEMETRÍA LOCAL</small></h1>
+        <div id="status" role="status">Conectando</div>
+        <time id="clock">—</time>
+        <button id="pause" aria-pressed="false">Pausa 3D</button>
+        <button
+          id="camButton"
+          aria-pressed="true"
+          title="Reservar un hueco 16:9 para superponer la cámara en OBS"
+        >
+          Cámara
+        </button>
+      </header>
+      <main>
+        <section id="stage" aria-label="Modelos y conexiones">
+          <div class="top">
+            <div class="heading">
+              <span class="overline">01 / 02</span>
+              <h2>Ruta del modelo</h2>
+            </div>
+            <div id="modes" role="group" aria-label="Vista de la escena">
+              <button data-mode="memory" aria-pressed="true">Memoria</button>
+              <button data-mode="route">Seguir carga</button>
+              <button data-mode="parts">Despiece</button>
+              <button data-mode="solid">Exterior</button>
+            </div>
+            <button id="reset" title="Volver a la vista inicial">Centrar</button>
+          </div>
+          <div id="viewport">
+            <canvas
+              id="scene"
+              aria-label="Dos DGX Spark. Arrastra para girar, pulsa una máquina para acercarte. Teclas 1, 2 y Escape."
+              tabindex="0"
+            ></canvas>
+            <div id="fallback" hidden>WebGL no disponible. Las tarjetas conservan la telemetría.</div>
+            <div id="partLabels" hidden>
+              <svg width="100%" height="100%" aria-hidden="true">
+                <g class="cooling">
+                  <path />
+                  <circle r="3" />
+                </g>
+                <g class="ram">
+                  <path />
+                  <circle r="3" />
+                </g>
+                <g class="gb10">
+                  <path />
+                  <circle r="3" />
+                </g>
+                <g class="nvme">
+                  <path />
+                  <circle r="3" />
+                </g>
+              </svg>
+              <button data-anchor="cooling">Temperatura<span>—</span></button>
+              <button data-anchor="ram">Memoria GPU<span>—</span></button>
+              <button data-anchor="gb10">Procesador<span>—</span></button>
+              <button data-anchor="nvme">NVMe<span>—</span></button>
+            </div>
+          </div>
+          <div class="bottom">
+            <div class="legend"><span>Lectura</span><span>Asignación GPU</span><span>Red</span></div>
+            <p id="guide">Arrastra para girar · Pulsa un equipo para ampliar</p>
+          </div>
+        </section>
+        <aside>
+          <section id="cam" aria-label="Hueco para cámara de OBS en formato 16:9">
+            <div>
+              <svg width="23" height="16" viewBox="0 0 23 16" aria-hidden="true">
+                <rect x="1" y="1" width="13" height="14" rx="3" />
+                <path d="M14 6 22 2V14L14 10Z" /></svg
+              >Cámara · 16:9
+            </div>
+          </section>
+          <section class="network">
+            <h2>Enlaces <small>Tráfico de interfaz</small></h2>
+            <div class="ports"><span></span><span>Salida ↑</span><span>Entrada ↓</span></div>
+            <div class="port" id="link0"><strong>L1</strong><span>—</span><span>—</span></div>
+            <div class="port" id="link1"><strong>L2</strong><span>—</span><span>—</span></div>
+            <p id="linkHelp"></p>
+            <p id="rdma"></p>
+            <div id="rpcBox" hidden>
+              <p id="rpcInfo"></p>
+              <button id="peerView" aria-pressed="false">Destacar RPC en 02</button>
+            </div>
+          </section>
+          <section id="agent">
+            <h2>Agente <small id="age">—</small></h2>
+            <div id="stats"><p>Sin observaciones</p></div>
+          </section>
+        </aside>
+        <div id="nodes"></div>
+        <section id="journal">
+          <h2>Cambios <small>En esta pestaña</small></h2>
+          <ol id="events">
+            <li>Esperando la primera muestra.</li>
+          </ol>
+        </section>
+      </main>
+      <details>
+        <summary>Cómo leer las mediciones</summary>
+        <div class="notes">
+          <p>
+            <b>Modelo y motor.</b> El nombre proviene del archivo del proceso o del alias de la API. Se
+            observa el estado HTTP y la sonda de sesiones. Acreditar una inferencia útil requiere una prueba
+            con una pregunta.
+          </p>
+          <p>
+            <b>Memoria.</b> En GB10 las asignaciones GPU comparten la memoria del sistema. La barra de la
+            escena usa la capacidad de esa memoria. En una GPU dedicada usa su propia capacidad. Los valores
+            ausentes se indican con un guion.
+          </p>
+          <p>
+            <b>Almacenamiento.</b> El flujo de la escena refleja lecturas físicas del proceso. «NVMe» suma los
+            discos del equipo. La caché puede evitar la lectura física y los pesos permanecen en el disco. La
+            fracción de carga en directo solo aparece si la comunica el propio motor.
+          </p>
+          <p>
+            <b>Velocidad.</b> El último resultado procede de los tiempos registrados por el motor cuando la
+            sonda tiene acceso a ellos. El valor instantáneo usa las diferencias de tokens de las mismas
+            sesiones activas. La media del motor y los acumulados proceden de su telemetría. Un cambio de
+            tarea interrumpe la serie instantánea. Cada minigráfico conserva hasta 90 muestras locales.
+          </p>
+          <p>
+            <b>Red.</b> Los contadores son de la interfaz completa, vista desde el equipo 01. Cuando hay una
+            fila RDMA, ya está incluida en el total. Incluyen otros procesos. La representación de dos cajas
+            no certifica que el modelo se reparta entre ellas.
+          </p>
+          <p>
+            <b>Privacidad.</b> El hueco de cámara sirve para una superposición externa. El navegador no
+            solicita la webcam. Las estadísticas opcionales cubren las últimas 128 operaciones medidas del
+            clon, incluidas las lecturas repetidas de caché.
+          </p>
+        </div>
+      </details>
+    </div>
+    <template id="nodeTemplate">
+      <section class="node">
+        <div class="nodeTitle">
+          <button data-zoom="0" class="number" title="Acercar o alejar">01</button>
+          <div class="title">
+            <h2 class="model">Esperando</h2>
+            <p class="device"></p>
+          </div>
+          <span class="phase">—</span>
+        </div>
+        <div class="meters">
+          <div>
+            <small>Generación</small><strong class="rate">—</strong><span> tok/s</span
+            ><svg class="trace" viewBox="0 0 150 26" preserveAspectRatio="none" aria-hidden="true">
+              <path />
+            </svg>
+          </div>
+          <div>
+            <small>Actividad GPU</small><strong class="gpu">—</strong><span> %</span
+            ><svg class="trace" viewBox="0 0 150 26" preserveAspectRatio="none" aria-hidden="true">
+              <path />
+            </svg>
+          </div>
+          <div>
+            <small>Proceso GPU</small><strong class="process">—</strong><span> GiB</span
+            ><svg class="trace" viewBox="0 0 150 26" preserveAspectRatio="none" aria-hidden="true">
+              <path />
+            </svg>
+          </div>
+        </div>
+        <div class="gauge"><span class="memoryLabel">Memoria</span><b class="mem">—</b></div>
+        <div class="rail" role="presentation"><i></i></div>
+        <div class="gauge"><span class="assignedLabel">Asignación GPU</span><b class="assigned">—</b></div>
+        <div class="rail gpuRail" role="presentation"><i></i></div>
+        <dl>
+          <dt>Lectura del proceso</dt>
+          <dd class="read">—</dd>
+          <dt>Lectura NVMe</dt>
+          <dd class="disk">—</dd>
+          <dt>CPU · temperatura GPU</dt>
+          <dd class="cpu">—</dd>
+          <dt>GPU · potencia</dt>
+          <dd class="power">—</dd>
+          <dt>Sesiones · cola</dt>
+          <dd class="active">—</dd>
+          <dt>Contexto · tokens</dt>
+          <dd class="context">—</dd>
+          <dt>Última generación</dt>
+          <dd class="lastRate">—</dd>
+          <dt>Última salida</dt>
+          <dd class="lastTokens">—</dd>
+          <dt>Generación media</dt>
+          <dd class="average">—</dd>
+          <dt>Tokens generados</dt>
+          <dd class="total">—</dd>
+        </dl>
+      </section>
+    </template>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

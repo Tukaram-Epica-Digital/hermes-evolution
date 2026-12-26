@@ -1,0 +1,92 @@
+# Panel 3D de Hermes Evolution
+
+[Inicio](../README.md) · [Instalación](instalacion.md) · [Plan maestro](plan-maestro.md) · [Código de la sonda](../viewer/probe.py)
+
+![Demostración sintética con un modelo en ejecución y otro cargando. El recuadro de cámara queda libre.](../assets/panel.jpg)
+
+## Ver la escena sin motores
+
+Desde la raíz del clon ejecuta esta orden y abre [el panel local](http://127.0.0.1:18290/).
+
+```bash
+python3 -m viewer --demo
+```
+
+**Simulación** aparece durante todo el ensayo. Los dos modelos ficticios alternan carga, generación y liberación. La demostración funciona sin red, sin credenciales y sin pesos. Para la escena hace falta un navegador con WebGL 2. Con WebGL desactivado se pueden consultar las tarjetas. Pulsa Ctrl+C para cerrar la sesión.
+
+## Leer el motor de este equipo
+
+Arranca [el perfil de tu equipo](instalacion.md) en una terminal. En otra, abre el panel sin la opción de demostración.
+
+```bash
+python3 -m viewer --engine 18231
+```
+
+En una tercera terminal haz una consulta. Si usas Lite añade `--model evolution-lite`.
+
+```bash
+EVOLUTION_STATS=1 python3 evolution.py agent "Responde solo con el resultado de 37 + 15." --ports 18231
+```
+
+Deberías ver la actividad de las sesiones y recibir `52` en la terminal. **En directo** indica recepción de muestras. El estado de cada motor se muestra por separado. El visor no inicia modelos, envía preguntas ni conmuta servidores. Para presenciar un cambio, deja el panel abierto al detener un motor de prueba y arrancar otro perfil en el mismo puerto.
+
+- **Memoria** muestra ambas cajas abiertas. Elige un equipo o pulsa 1 o 2 para acercarte. Pulsa Escape para volver.
+- **Seguir carga** acerca la cámara al equipo donde se observa un cambio. Puedes girar con el ratón o con las flechas y recuperar el seguimiento pulsando otra vez el botón.
+- **Despiece** separa disipación, procesador, memoria y NVMe. En una pantalla ancha, pulsa las etiquetas para localizar el componente.
+- **Cámara** reserva un espacio 16:9 para colocar una fuente de vídeo en OBS. El visor no solicita acceso al dispositivo. Usa [la vista sin hueco](http://127.0.0.1:18290/?camera=off) o [el seguimiento](http://127.0.0.1:18290/?mode=route) con enlaces directos.
+- **Pausa 3D** detiene el movimiento y mantiene la lectura de métricas. Los cambios y las minigráficas duran lo que dura la pestaña.
+
+## Dos equipos por un túnel SSH
+
+Instala el mismo clon en ambos equipos. Mantén las sondas en loopback. En el segundo, en el directorio del proyecto, ejecuta la sonda sin interfaz gráfica.
+
+```bash
+python3 -m viewer --probe-only --engine 18231 --port 18290
+```
+
+En el primero, sustituye `equipo-b` por tu destino SSH autorizado. Deja el túnel abierto.
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18291:127.0.0.1:18290 equipo-b
+```
+
+En otra terminal del primero, elige la interfaz del enlace directo. Puedes inspeccionar los nombres con `ip -brief link` y añadir `--link` una segunda vez para otro enlace. Si desconoces qué conexión corresponde al par, omite esa opción.
+
+```bash
+python3 -m viewer --engine 18231 --peer 18291 --link INTERFAZ
+```
+
+El túnel transporta observaciones. Configurar una réplica de inferencia requiere su [propio túnel](instalacion.md#dos-nodos). Si ya tienes un trabajador RPC en el segundo equipo, añade `--rpc PUERTO` en las dos sondas con el puerto real del trabajador. Para correlacionar el enlace se usan los procesos propios, los extremos TCP establecidos y la asignación GPU de ambos. «Destacar RPC en 02» cambia la selección de la escena. La tarjeta del segundo motor conserva su propio contador. La sonda no habilita RPC.
+
+### Opciones para equipos ya configurados
+
+| Opción | Uso |
+|---|---|
+| `--port` | Puerto del visor o de la sonda. Valor inicial 18290 en la máquina donde se ejecuta. |
+| `--require-gpu` | Señala un motor configurado en CPU o una asignación GPU ausente. Usa esta opción en cada equipo donde se exige GPU. |
+| `--use-bind` | Para un llama-server propio que escucha en otra dirección privada de **esa misma máquina**. Verifica la interfaz local y el dueño del socket con `ip` y `ss`. Sin esta opción solo se consulta el motor por loopback. |
+| `--timings` | Lee cifras de rendimiento del proceso identificado. Requiere un registro `.log` propio abierto en su salida de error o el diario de usuario del arranque actual. No genera registros nuevos. |
+| `EVOLUTION_STATS=1` | Variable opcional en el cliente `evolution.py` o `gateway.py` que quieras medir. Guarda tipo, hora, duración y éxito en `.runtime/usage.sqlite3`. |
+
+Las lecturas de GPU requieren `nvidia-smi` y una GPU visible. Las sondas de red avanzadas requieren el controlador compatible y `ethtool`. Los relojes de los dos equipos deben estar sincronizados. La sonda rechaza una muestra remota con más de cinco segundos de diferencia.
+
+## Qué mide cada cifra
+
+| Indicador | Fuente y límites |
+|---|---|
+| Modelo | Archivo del proceso identificado por el puerto o alias de `/v1/models`. Los nombres de archivo se reducen al último componente. Un nombre por sí solo no identifica los pesos de forma inequívoca. |
+| Tokens por segundo | Diferencia de tokens decodificados entre dos muestras de las mismas tareas activas. Al cambiar una tarea se espera otra lectura. Las respuestas rápidas pueden terminar entre muestras. |
+| Última generación | Con `--timings`, solo si coinciden tarea, tiempos y número de tokens de las tres líneas del motor. El tiempo total incluye la entrada. |
+| Generación media y acumulados | Métricas que anuncia llama.cpp en `/metrics`. El arranque del clon las habilita. Otros servidores pueden carecer de ellas. |
+| Memoria unificada | RAM total menos disponible. En GB10, la memoria asignada a procesos GPU comparte esa capacidad. Sumar ambos indicadores duplicaría memoria. La visualización de los módulos es esquemática. |
+| NVMe y flujo de carga | Lecturas del conjunto de discos NVMe y, aparte, bytes físicos leídos por el proceso. Pueden diferir por otros trabajos, caché y almacenamiento distinto. La fracción de pesos solo se dibuja si el propio motor informa de ella. El archivo permanece en el disco. |
+| Tráfico | Bytes por segundo de cada interfaz del equipo 01. En mlx5, cuando existen los contadores necesarios, se incluye el tráfico unicast RDMA del puerto virtual una vez. Ese componente se desglosa debajo del total. La velocidad negociada se muestra en Gb/s. |
+| Agente | Hasta 128 operaciones medidas del clon. El p50 y el p95 incluyen errores y excluyen las respuestas servidas desde la caché. El contador de Hermes corresponde a procesos `agent`. La API y las consultas directas cuentan aparte. |
+
+Los guiones indican falta de evidencia. Una desconexión interrumpe las curvas. La amplitud de las partículas representa actividad y sentido del flujo, sin equivalencia fija entre cada partícula y un número de bytes.
+
+## Privacidad y retirada
+
+La página usa archivos del clon, incluido [Three.js r181 y OrbitControls](../viewer/three181.js), con su licencia MIT en el encabezado. La sonda consulta los contadores y selecciona campos de las respuestas locales. Nunca entrega el cuerpo de `/slots` al navegador. Evita publicar capturas con nombres sensibles de modelos. El servidor escucha en `127.0.0.1` y no requiere una cuenta. En una máquina compartida, otros usuarios locales pueden acceder a ese puerto.
+
+Cierra con Ctrl+C el visor, cada sonda y el túnel que hayas abierto. Para dejar de registrar operaciones, omite la variable de estadísticas en los nuevos procesos. La base opcional de tiempos se puede retirar por separado cuando ya no se esté usando. No contiene el historial de la API.

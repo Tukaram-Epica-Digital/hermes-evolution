@@ -11,4 +11,4 @@ layers=0
 if [[ $mode == cuda ]]; then layers=all; fi
 exec ".runtime/$mode/bin/llama-server" -m "$model" --alias "${ALIAS:-evolution-4b}" \
   --host 127.0.0.1 --port "$port" -ngl "$layers" -c "${CTX:-65536}" -np 1 \
-  --jinja --reasoning off --threads "${THREADS:-6}"
+  --metrics --jinja --reasoning off --threads "${THREADS:-6}"

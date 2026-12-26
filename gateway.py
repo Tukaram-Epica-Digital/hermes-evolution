@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from evolution import RUNTIME, choose, request
+from viewer.usage import timing
 
 
 class Conflict(Exception):
@@ -57,7 +58,8 @@ def turn(db, body, ports, model, session="", key=""):
         if row:
             if row[0] != digest:
                 raise Conflict()
-            return json.loads(row[1])
+            with timing("replay"):
+                return json.loads(row[1])
         history = db.execute(
             "SELECT prompt,reply FROM turns WHERE sid=? ORDER BY rowid DESC LIMIT 6",
             (session,),
@@ -69,31 +71,32 @@ def turn(db, body, ports, model, session="", key=""):
                     json.loads(reply)["choices"][0]["message"],
                 ]
             )
-    port = choose(ports, model)
-    result = request(
-        port,
-        "/v1/chat/completions",
-        dict(
-            model=model,
-            messages=prior + msgs,
-            max_tokens=limit,
-            temperature=0,
-            stream=False,
-            chat_template_kwargs={"enable_thinking": False},
-        ),
-    )
-    choice = result["choices"][0]
-    if choice["finish_reason"] != "stop" or not isinstance(
-        choice["message"]["content"], str
-    ):
-        raise RuntimeError()
-    if session:
-        with db:
-            db.execute(
-                "INSERT INTO turns VALUES (?,?,?,?,?)",
-                (session, key, digest, msgs[0]["content"], json.dumps(result)),
-            )
-    return result
+    with timing("api"):
+        port = choose(ports, model)
+        result = request(
+            port,
+            "/v1/chat/completions",
+            dict(
+                model=model,
+                messages=prior + msgs,
+                max_tokens=limit,
+                temperature=0,
+                stream=False,
+                chat_template_kwargs={"enable_thinking": False},
+            ),
+        )
+        choice = result["choices"][0]
+        if choice["finish_reason"] != "stop" or not isinstance(
+            choice["message"]["content"], str
+        ):
+            raise RuntimeError()
+        if session:
+            with db:
+                db.execute(
+                    "INSERT INTO turns VALUES (?,?,?,?,?)",
+                    (session, key, digest, msgs[0]["content"], json.dumps(result)),
+                )
+        return result
 
 
 class Handler(BaseHTTPRequestHandler):

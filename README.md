@@ -6,9 +6,15 @@
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
-**[Ensayo V26 en tu equipo](docs/ensayo-v26.md) · [Plan maestro](docs/plan-maestro.md) · [Informe visual V25](docs/revision-v25.html) · [Mediciones descargables](data/v25.csv)**
+**[Panel 3D](docs/panel.md) · [Ensayo V26 en tu equipo](docs/ensayo-v26.md) · [Plan maestro](docs/plan-maestro.md) · [Informe visual V25](docs/revision-v25.html) · [Mediciones descargables](data/v25.csv)**
 
 En dos DGX Spark, Qwen4 acertó **100 de 100 preguntas conocidas y hasta 83 de 100 nuevas** con el perfil de precisión. El [plan](docs/plan-maestro.md) explica qué tareas fallaron y por qué las dos rutas comparten un punto de fallo. Para explorar la comparación sin conexión, abre `docs/revision-v25.html` en el navegador desde el clon.
+
+## Telemetría en directo
+
+[![Vista de demostración del panel 3D con dos modelos, memoria, tráfico y actividad](assets/panel.jpg)](docs/panel.md)
+
+Desde el clon, ejecuta `python3 -m viewer --demo` y abre [el panel local](http://127.0.0.1:18290/). Para consultar tu motor usa `python3 -m viewer --engine 18231`. La [guía del panel](docs/panel.md) explica cómo conectar otra máquina, ver las lecturas del NVMe y distinguir la memoria de la réplica de la del trabajador RPC.
 
 ## ¿Qué ganas frente a instalar Hermes Agent por tu cuenta?
 

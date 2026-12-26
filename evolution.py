@@ -9,6 +9,8 @@ import time
 import urllib.request as http
 from pathlib import Path
 
+from viewer.usage import timing
+
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / ".runtime"
 CLIENT = http.build_opener(http.ProxyHandler({}))
@@ -112,7 +114,8 @@ def main():
     if args.action == "eval":
         return evaluate(port, args.model)
     if args.action == "ask":
-        print(complete(port, args.model, args.prompt))
+        with timing("ask"):
+            print(complete(port, args.model, args.prompt))
     if args.action == "agent":
         agent = RUNTIME / "agent/.venv/bin/python"
         if not agent.exists():
@@ -125,14 +128,17 @@ def main():
             "NO_PROXY": "localhost,127.0.0.1",
             "LANG": "C.UTF-8",
         }
-        return subprocess.run(
-            [str(agent), "-IB", str(ROOT / "scripts/agent.py"), url, args.model],
-            input=args.prompt,
-            text=True,
-            check=False,
-            env=env,
-            cwd=RUNTIME / "profile-text",
-        ).returncode
+        with timing("agent") as stats:
+            code = subprocess.run(
+                [str(agent), "-IB", str(ROOT / "scripts/agent.py"), url, args.model],
+                input=args.prompt,
+                text=True,
+                check=False,
+                env=env,
+                cwd=RUNTIME / "profile-text",
+            ).returncode
+            stats["ok"] = code == 0
+            return code
     return 0
 
 

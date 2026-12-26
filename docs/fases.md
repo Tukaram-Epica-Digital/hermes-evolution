@@ -9,7 +9,7 @@ Las versiones identifican hitos de trabajo. El [plan maestro](plan-maestro.md) r
 | Fase | Trabajo | Evidencia para avanzar | Si falla |
 |---|---|---|---|
 | 0 · Inventario | Anotar commit, CPU, RAM, disco, GPU y versiones. Ejecutar `python3 scripts/doctor.py cpu` o el perfil elegido | Recursos compatibles y puertos disponibles | Elegir lite, demo o un motor remoto |
-| 1 · Selección | `bash scripts/install.sh demo` | Seis pruebas y selección simulada de la réplica | Corregir el entorno antes de descargar |
+| 1 · Selección | `bash scripts/install.sh demo` | Pruebas locales y selección simulada de la réplica | Corregir el entorno antes de descargar |
 | 2 · Modelo y agente | Seguir [el arranque](instalacion.md) y ejecutar `python3 benchmark.py` con los mismos parámetros de modelo y puerto | Hash, salud, modelo, respuesta del agente y aciertos por familia. Conservar los fallos de lite | Aislar descarga, carga, plantilla y agente. Volver a la última configuración que respondió |
 | 3 · Segundo nodo opcional | Conectar una segunda copia del modelo por SSH. Probar ambos puertos y después un primero vacío | Se elige B con A ausente. Se vuelve a elegir A al recuperarse | Cerrar el túnel de prueba y seguir con un motor |
 
