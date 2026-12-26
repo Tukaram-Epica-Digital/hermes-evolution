@@ -26,7 +26,7 @@ free -h
 bash scripts/install.sh demo
 ```
 
-La última orden hace seis pruebas sin modelo y simula la selección de la réplica. Debe mostrar `OK` y `SIMULACIÓN OK`. La prueba sin modelo solo necesita Bash y Python una vez clonado el repositorio.
+La última orden ejecuta las pruebas locales sin modelo y simula la selección de la réplica. Debe mostrar `OK` y `SIMULACIÓN OK`. La prueba sin modelo solo necesita Bash y Python una vez clonado el repositorio.
 
 ## Elegir hardware y evitar sorpresas
 

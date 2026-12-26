@@ -2,6 +2,8 @@
 
 [Inicio](../README.md) · [Hardware e instalación](instalacion.md) · [Catálogo](modelos.md) · [Historia](fases.md)
 
+Para comparar el banco conocido con preguntas nuevas de V25, consulta el [plan maestro](plan-maestro.md#qué-cambió-al-variar-las-preguntas) y los [agregados](../data/v25.csv). El comando `python3 scripts/results.py` imprime la referencia de velocidad de V22 y las tablas de calidad.
+
 ## Qué aprendió el sistema
 
 No hay evidencia de un entrenamiento de pesos propio, una ejecución SFT ni un adaptador LoRA entrenado por este proyecto. Se probaron pesos publicados por terceros. La mejora observada procede de decisiones de inferencia, uso de herramientas, selección de contexto, recuperación de memoria y validación de salidas. Ni una cuantización ni un resumen de memoria equivalen a entrenar el modelo.

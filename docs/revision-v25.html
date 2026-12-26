@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Evolution · Revisión del plan maestro V25</title><link rel="icon" href="data:,">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --base: #0a1018;
+  --card: #111c29;
+  --text: #f0f5fc;
+  --soft: #aabed2;
+  --line: #253749;
+  --ice: #77c7fa;
+  --mint: #6ce3c2;
+  --gold: #ffce85;
+  --ink: #07121b;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+html {
+  scroll-padding-top: 12px;
+}
+body {
+  margin: 0;
+  color: var(--text);
+  background: radial-gradient(ellipse 75% 850px at 82% -230px, #173347, transparent), var(--base);
+  font-variant-numeric: tabular-nums;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  color: var(--mint);
+}
+:focus-visible {
+  outline: 3px solid var(--ice);
+  outline-offset: 3px;
+}
+main,
+header,
+footer {
+  width: min(1190px, 92%);
+  margin: auto;
+}
+header,
+nav,
+header a,
+.bar,
+.meta,
+.line,
+.lead {
+  display: flex;
+  align-items: center;
+}
+header {
+  padding: 21px 0;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+}
+header a {
+  gap: 12px;
+}
+nav {
+  gap: 23px;
+}
+nav a,
+.subtle,
+footer {
+  font-size: 0.87rem;
+  color: var(--soft);
+}
+.brand {
+  font-size: 0.99rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+  transform: rotate(-8deg);
+}
+.mark i {
+  border-radius: 4px 8px 4px 8px;
+  background: var(--mint);
+}
+.mark i:nth-child(2),
+.mark i:nth-child(3) {
+  background: #73adde;
+}
+.mark i:last-child {
+  background: transparent;
+  border: 2px solid var(--mint);
+}
+.lead {
+  padding: 2.2rem 0 1.65rem;
+  gap: 4%;
+}
+.lead article {
+  width: 53%;
+}
+.lead figure {
+  width: 43%;
+  margin: 0;
+}
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+figcaption {
+  text-align: center;
+  color: var(--soft);
+  font-size: 0.78rem;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 4.35vw, 3.8rem);
+  letter-spacing: -0.055em;
+  font-weight: 670;
+  margin: 0.85rem 0 1rem;
+}
+h2 {
+  font-size: clamp(1.47rem, 2.4vw, 2rem);
+  letter-spacing: -0.035em;
+  font-weight: 630;
+}
+h3 {
+  font-size: 1.11rem;
+  letter-spacing: -0.018em;
+  font-weight: 625;
+}
+p {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.lead p {
+  line-height: 1.62;
+  font-size: 1.02rem;
+  max-width: 60ch;
+}
+.kicker,
+.tag,
+.mono {
+  font:
+    600 0.72rem/1.4 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  color: var(--mint);
+}
+.mono {
+  color: var(--ice);
+}
+.tag {
+  color: var(--gold);
+  border: 1px solid #6b5435;
+  border-radius: 20px;
+  background: #2c241d;
+  letter-spacing: 0.035em;
+  padding: 4px 11px;
+  display: inline-flex;
+}
+.cards,
+.two,
+.steps {
+  display: grid;
+  gap: 14px;
+}
+.cards {
+  grid-template-columns: repeat(4, 1fr);
+}
+.two,
+.steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.card,
+.paper,
+details {
+  min-width: 0;
+  background: linear-gradient(150deg, #142130, var(--card));
+  border: 1px solid var(--line);
+  border-radius: 17px;
+}
+.card {
+  padding: 1.26rem;
+}
+.card .kicker {
+  color: var(--soft);
+  font-size: 0.68rem;
+}
+.card b {
+  font-size: clamp(1.85rem, 2.8vw, 2.5rem);
+  display: block;
+  letter-spacing: -0.041em;
+  margin: 0.21rem 0;
+  color: var(--tint, var(--mint));
+}
+.card b small {
+  font-weight: 500;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+.card p,
+.paper p,
+details p,
+.note {
+  font-size: 0.91rem;
+  line-height: 1.55;
+}
+section {
+  margin-top: 3rem;
+}
+.sectionhead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 1.2rem;
+}
+.sectionhead .kicker {
+  margin-bottom: 7px;
+  display: block;
+}
+.paper {
+  padding: 1.5rem;
+}
+.paper h3,
+.paper p + p {
+  margin-bottom: 0.55rem;
+}
+strong {
+  font-weight: 630;
+  color: var(--text);
+}
+.switch {
+  position: relative;
+}
+.switch > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.switch label {
+  display: inline-block;
+  cursor: pointer;
+  background: #131f2e;
+  border: 1px solid #2d4559;
+  color: var(--soft);
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 0.91rem;
+  margin: 0 6px 14px 0;
+  font-weight: 600;
+}
+.switch > input:checked + label {
+  background: var(--mint);
+  color: var(--ink);
+  border-color: var(--mint);
+}
+.switch > input:focus-visible + label {
+  outline: 3px solid var(--ice);
+  outline-offset: 3px;
+}
+#new:checked ~ .known,
+#old:checked ~ .fresh {
+  display: none;
+}
+.bar {
+  justify-content: space-between;
+  gap: 10px;
+}
+.bar strong {
+  font-size: 1.31rem;
+  letter-spacing: -0.03em;
+}
+.bar small {
+  font-size: 0.85rem;
+  color: var(--soft);
+}
+.bar span {
+  font-size: 0.88rem;
+}
+.track {
+  height: 9px;
+  margin: 0.52rem 0 0.58rem;
+  background: #253b50;
+  border-radius: 6px;
+  position: relative;
+}
+.track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--tint, var(--mint));
+  border-radius: inherit;
+}
+.track:after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 94%;
+  width: 2px;
+  height: 15px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+.meta {
+  gap: 5px 16px;
+  flex-wrap: wrap;
+  font-size: 0.81rem;
+  color: var(--soft);
+}
+.meta b {
+  font-weight: 600;
+  color: var(--text);
+}
+.sample {
+  padding: 15px 0;
+}
+.sample + .sample {
+  border-top: 1px solid var(--line);
+  padding-bottom: 0;
+}
+.group {
+  margin: 0.8rem 0 0.4rem;
+}
+.note {
+  margin-top: 14px;
+  color: var(--soft);
+}
+.note strong {
+  color: var(--gold);
+}
+details {
+  margin-top: 12px;
+  padding: 0 1.34rem;
+  background: #0f1925;
+}
+summary {
+  cursor: pointer;
+  padding: 1.06rem 0;
+  font-weight: 600;
+  font-size: 0.96rem;
+}
+summary::marker {
+  color: var(--mint);
+}
+details[open] {
+  padding-bottom: 1.2rem;
+}
+details[open] summary {
+  color: var(--mint);
+}
+details p + p {
+  margin-top: 10px;
+}
+.line {
+  justify-content: space-between;
+  gap: 9px;
+  padding: 0.83rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.89rem;
+}
+.line:last-child {
+  border-bottom: 0;
+}
+.line b {
+  font-weight: 620;
+  color: var(--mint);
+  flex: none;
+}
+.line span {
+  color: var(--soft);
+}
+.strip {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+.strip span {
+  font-size: 0.82rem;
+  color: var(--soft);
+  background: #0b1521;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.pair {
+  padding: 1.2rem 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+}
+.pair h3 {
+  margin-bottom: 9px;
+}
+.step {
+  position: relative;
+  padding-left: 44px;
+}
+.step .mono {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  padding: 4px 6px;
+  border: 1px solid #31516c;
+  border-radius: 7px;
+}
+.step h3 {
+  margin-bottom: 7px;
+}
+.step p {
+  font-size: 0.92rem;
+}
+.steps {
+  gap: 1.7rem 2rem;
+}
+footer {
+  padding: 25px 0 35px;
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+footer a {
+  color: var(--mint);
+}
+table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin: 8px 0;
+  width: 100%;
+}
+th,
+td {
+  text-align: right;
+  padding: 0.45rem 0.32rem;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-weight: 620;
+  color: var(--soft);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tbody tr:last-child td {
+  border: 0;
+}
+@media (max-width: 940px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .lead {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .lead article {
+    width: 54%;
+  }
+  .lead figure {
+    width: 45%;
+  }
+  .paper {
+    padding: 1.2rem;
+  }
+}
+@media (max-width: 735px) {
+  header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 0;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .lead {
+    display: block;
+    padding: 1.6rem 0 1.2rem;
+  }
+  .lead article,
+  .lead figure {
+    width: 100%;
+  }
+  .lead figure {
+    max-width: 390px;
+    margin: 6px auto 0;
+  }
+  .lead p {
+    font-size: 0.96rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 7.9vw, 2.7rem);
+  }
+  .two,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .two,
+  .cards {
+    gap: 10px;
+  }
+  .card {
+    padding: 1rem;
+  }
+  .card b {
+    font-size: 1.82rem;
+  }
+  .card p,
+  .note,
+  .line {
+    font-size: 0.84rem;
+  }
+  .paper {
+    padding: 1rem;
+  }
+  details {
+    padding: 0 1rem;
+  }
+  .sectionhead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  section {
+    margin-top: 2.1rem;
+  }
+  .switch label {
+    padding: 10px 12px;
+    font-size: 0.81rem;
+    margin-right: 2px;
+  }
+  table {
+    font-size: 0.74rem;
+    table-layout: fixed;
+  }
+  td:first-child,
+  th:first-child {
+    width: 36%;
+  }
+  td,
+  th {
+    padding: 0.44rem 0.09rem;
+    overflow-wrap: anywhere;
+  }
+  .kicker,
+  .tag,
+  .mono {
+    font-size: 0.68rem;
+  }
+}
+@media (max-width: 380px) {
+  .card {
+    padding: 0.8rem;
+  }
+  .card b {
+    font-size: 1.58rem;
+  }
+  .card b small {
+    font-size: 0.74rem;
+  }
+  nav a,
+  .card p {
+    font-size: 0.78rem;
+  }
+  .switch label {
+    padding: 9px 7px;
+    font-size: 0.76rem;
+  }
+}
+@media print {
+  html,
+  body {
+    background: white;
+    color: black;
+  }
+  body {
+    --text: #111;
+    --soft: #39454e;
+    --mint: #085747;
+    --line: #b3b8bd;
+    --gold: #80531a;
+    --ice: #114971;
+    background: white;
+  }
+  nav,
+  footer a,
+  .switch label {
+    display: none;
+  }
+  .switch .two {
+    display: grid !important;
+  }
+  section {
+    margin-top: 1.8rem;
+  }
+  .paper,
+  details,
+  .card,
+  .strip span {
+    background: white;
+    break-inside: avoid;
+  }
+  details > summary {
+    list-style: none;
+  }
+  details:not([open]) > *:not(summary) {
+    display: block !important;
+  }
+  details:not([open]) > table {
+    display: table !important;
+  }
+  .tag {
+    background: white;
+  }
+  .lead figure {
+    background: #121923;
+  }
+}
+</style></head><body>
+<header id="inicio"><a class="brand" href="#inicio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Hermes Evolution</a>
+<nav aria-label="Contenido del informe"><a href="#calidad">Calidad</a><a href="#pilotos">Herramientas</a><a href="#continuidad">Continuidad</a><a href="#proximos">Plan</a></nav></header>
+<main><div class="lead">
+<article><div class="kicker">Plan maestro · V25 · 26 dic 2026</div>
+<h1>Qwen4 en dos DGX Spark</h1>
+<p>La réplica genera más rápido, aunque tiene una cuarta parte del contexto del principal. Ninguna configuración alcanzó el objetivo de calidad en las preguntas nuevas. <strong>Ambos motores dependen de la segunda Spark.</strong></p></article>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 522 277" role="img" aria-labelledby="topology">
+<title id="topology">El motor A de Spark 01 usa el servicio RPC de Spark 02. La réplica B también reside en Spark 02.</title>
+<defs>
+<linearGradient id="top" x1="0" x2="1" y2="1"><stop stop-color="#ffeac4"/><stop offset=".5" stop-color="#cbac80"/><stop offset="1" stop-color="#f6ddb4"/></linearGradient>
+<linearGradient id="front"><stop stop-color="#513f32"/><stop offset=".32" stop-color="#997c58"/><stop offset="1" stop-color="#d4ae7c"/></linearGradient>
+<linearGradient id="side"><stop stop-color="#edcc98"/><stop offset="1" stop-color="#a38157"/></linearGradient>
+<linearGradient id="cool"><stop stop-color="#78bdf5"/><stop offset="1" stop-color="#67e5c4"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#5a939d" stop-opacity=".25"/><stop offset="1" stop-color="#21313c" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="48" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 24 0 48 11 24 22Z" fill="none" stroke="#7193ac" stroke-opacity=".12" stroke-width=".8"/></pattern>
+<pattern id="holes" width="5.6" height="5.6" patternUnits="userSpaceOnUse" patternTransform="skewY(23)"><circle r="1.1" cx="1.5" cy="1.5" fill="#171c1c"/><circle r="1.1" cx="4.25" cy="4.25" fill="#1c1e19"/></pattern>
+<g id="spark">
+<path d="M-102 44 0 0 104 44 0 91Z" fill="#05090e" opacity=".8"/>
+<path d="M-105 36 -1 81 105 36 105 41 0 87 -105 41Z" fill="#342e29"/>
+<path d="M-108 -3 -108 35 Q-108 40 -103 42 L-4 84 Q0 86 4 84 L104 42 Q108 40 108 35 V-3Z" fill="url(#side)"/>
+<path d="M-108 -2 -108 35 Q-108 40 -103 42 L-4 84 0 85 V42Z" fill="url(#front)"/>
+<path d="M-105 4 -5 46 -5 80 -105 38Z" fill="url(#holes)"/>
+<path d="M-105 -4 -6 -46 Q0 -48 6 -46 L105 -4 Q111 -1 105 2 L6 44 Q0 47 -6 44 L-105 2 Q-111 -1 -105 -4Z" fill="url(#top)" stroke="#ffedcd" stroke-width="1"/>
+<path d="m-31 -6 24 -10 19 8 -24 10z m20 10 24 -10 16 7 -24 10z" fill="#896a4a" opacity=".7"/>
+<path d="M-21 -6 -7 0 2 -4 -12 -10Z" fill="#e1c49b"/>
+<path d="M4 45 V81 M106 2 V37" fill="none" stroke="#fff1d2" opacity=".46"/>
+<g transform="translate(52 36) skewY(-23)">
+<rect width="38" height="6" rx="3" fill="#282a25"/>
+<path d="M6 3H22" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/>
+<circle cx="32" cy="3" r="1.4" fill="currentColor"/>
+</g></g>
+</defs>
+<ellipse cx="263" cy="149" rx="246" ry="127" fill="url(#halo)"/>
+<rect x="4" y="46" width="514" height="181" fill="url(#grid)" rx="40"/>
+<path d="M121 167 250 222 Q261 227 272 222 L401 167" fill="none" stroke="#141f2a" stroke-width="13"/>
+<path d="M121 167 250 222 Q261 227 272 222 L401 167" fill="none" stroke="url(#cool)" stroke-width="3"/>
+<path d="M132 167 248 216 Q261 221 274 216 L390 167" fill="none" stroke="#7ee1cf" stroke-opacity=".55" stroke-dasharray="3 4"/>
+<use href="#spark" transform="translate(126 110)" color="#89cfff"/>
+<use href="#spark" transform="translate(396 110)" color="#70fbd9"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" font-weight="600">
+<text x="126" y="22" font-size="16" fill="#8bd4ff">Spark 01</text>
+<text x="396" y="22" font-size="16" fill="#72dfbe">Spark 02</text>
+<g fill="#bfd0df" font-size="13"><text x="126" y="42">Principal · A</text><text x="396" y="42">RPC y réplica · B</text></g>
+<rect x="201" y="210" width="120" height="30" rx="15" stroke="#326675" fill="#122636"/>
+<text x="261" y="230" font-family="monospace" font-size="13" fill="#b9ece2">Enlace RPC</text>
+<text x="261" y="263" fill="#a2bbcf" font-size="12">Modelo principal repartido entre ambas</text>
+</g></svg>
+<figcaption>Esquema de la configuración evaluada</figcaption></figure>
+</div>
+<div class="cards"><article class="card" style="--tint:var(--ice)"><div class="kicker">Principal · A</div><b>58,62 <small>tok/s</small></b><p>Contexto configurado de 1.048.576 posiciones.</p></article><article class="card" style="--tint:var(--mint)"><div class="kicker">Réplica · B</div><b>72,23 <small>tok/s</small></b><p>Contexto configurado de 262.144 posiciones.</p></article><article class="card" style="--tint:var(--gold)"><div class="kicker">Mejor resultado</div><b>83 <small>/ 100</small></b><p>Aciertos en el banco de preguntas nuevas.</p></article><article class="card" style="--tint:var(--gold)"><div class="kicker">Recuperación V23</div><b>12 <small>/ 13</small></b><p>Pruebas cerradas. Falta validar el reinicio físico.</p></article></div>
+<section id="calidad"><div class="sectionhead"><div><span class="kicker">01 · Mismos pesos GGUF</span><h2>¿Mejora el ajuste de precisión?</h2></div><span class="tag">Objetivo · 94/100 y 10/10 herramientas</span></div>
+    <div class="switch" role="group" aria-label="Elegir banco de preguntas">
+    <input type="radio" name="serie" id="new" checked><label for="new">100 nuevas</label>
+    <input type="radio" name="serie" id="old"><label for="old">100 conocidas</label>
+    <div class="two fresh"><article class="paper"><h3>Principal · A</h3>
+        <p>Preguntas nuevas · V25</p><div class="sample" style="--tint:var(--ice)">
+    <div class="bar"><span>Control</span><strong>78<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:78%"></i></div>
+    <div class="meta"><span>Herramientas <b>6/10</b></span><span>p95 <b>1,02 s</b></span><span>Por acierto <b>0,73 s</b></span></div></div><div class="sample" style="--tint:var(--mint)">
+    <div class="bar"><span>Precisión V21</span><strong>83<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:83%"></i></div>
+    <div class="meta"><span>Herramientas <b>6/10</b></span><span>p95 <b>4,69 s</b></span><span>Por acierto <b>1,39 s</b></span></div></div></article><article class="paper"><h3>Réplica · B</h3>
+        <p>Preguntas nuevas · V25</p><div class="sample" style="--tint:var(--ice)">
+    <div class="bar"><span>Control</span><strong>78<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:78%"></i></div>
+    <div class="meta"><span>Herramientas <b>4/10</b></span><span>p95 <b>0,70 s</b></span><span>Por acierto <b>0,43 s</b></span></div></div><div class="sample" style="--tint:var(--mint)">
+    <div class="bar"><span>Precisión V21</span><strong>79<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:79%"></i></div>
+    <div class="meta"><span>Herramientas <b>4/10</b></span><span>p95 <b>1,41 s</b></span><span>Por acierto <b>0,84 s</b></span></div></div></article></div><div class="two known"><article class="paper"><h3>Principal · A</h3>
+        <p>Preguntas conocidas · V4</p><div class="sample" style="--tint:var(--ice)">
+    <div class="bar"><span>Control</span><strong>91<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:91%"></i></div>
+    <div class="meta"><span>Herramientas <b>10/10</b></span><span>p95 <b>1,01 s</b></span><span>Por acierto <b>0,56 s</b></span></div></div><div class="sample" style="--tint:var(--mint)">
+    <div class="bar"><span>Precisión V21</span><strong>100<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:100%"></i></div>
+    <div class="meta"><span>Herramientas <b>10/10</b></span><span>p95 <b>1,47 s</b></span><span>Por acierto <b>0,68 s</b></span></div></div></article><article class="paper"><h3>Réplica · B</h3>
+        <p>Preguntas conocidas · V4</p><div class="sample" style="--tint:var(--ice)">
+    <div class="bar"><span>Control</span><strong>94<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:94%"></i></div>
+    <div class="meta"><span>Herramientas <b>10/10</b></span><span>p95 <b>0,88 s</b></span><span>Por acierto <b>0,35 s</b></span></div></div><div class="sample" style="--tint:var(--mint)">
+    <div class="bar"><span>Precisión V21</span><strong>100<small> / 100</small></strong></div>
+    <div class="track" aria-hidden="true"><i style="width:100%"></i></div>
+    <div class="meta"><span>Herramientas <b>10/10</b></span><span>p95 <b>1,04 s</b></span><span>Por acierto <b>0,43 s</b></span></div></div></article></div>
+    </div>
+    <p class="note"><strong>La marca dorada señala 94 aciertos.</strong> El p95 es el tiempo que bastó para completar el 95 % de los casos. El tiempo por acierto incluye también lo que tardaron los intentos fallidos.</p>
+    <details><summary>Aciertos por tipo de pregunta nueva</summary>
+    <p>Diez casos por fila y condición. La columna P incluye las instrucciones de precisión V21. En las herramientas, la solicitud es idéntica en las dos condiciones.</p>
+    <table><thead><tr><th>Tipo</th><th>A</th><th>A P</th><th>B</th><th>B P</th></tr></thead><tbody><tr><td>Inventario</td><td>0</td><td>4</td><td>0</td><td>1</td></tr><tr><td>Lectura NVMe</td><td>9</td><td>10</td><td>10</td><td>10</td></tr><tr><td>Capacidad</td><td>6</td><td>6</td><td>6</td><td>6</td></tr><tr><td>Estado GPU y RPC</td><td>10</td><td>10</td><td>10</td><td>10</td></tr><tr><td>Eventos por hora</td><td>9</td><td>9</td><td>10</td><td>10</td></tr><tr><td>Reanudación</td><td>8</td><td>8</td><td>8</td><td>8</td></tr><tr><td>Factura y saldo</td><td>6</td><td>6</td><td>4</td><td>4</td></tr><tr><td>Prioridad</td><td>10</td><td>10</td><td>10</td><td>10</td></tr><tr><td>Referencia</td><td>10</td><td>10</td><td>10</td><td>10</td></tr><tr><td>Campos de factura</td><td>10</td><td>10</td><td>10</td><td>10</td></tr></tbody></table>
+    <p>La fila «Factura y saldo» exige pedir el identificador correcto y entregar el saldo literal. La devolución procede de una función de prueba sin efectos.</p><p>En inventario, «se devuelven» admite dos interpretaciones. Aun aceptando los diez casos, la mejor puntuación sería 89/100. El ensayo dirigido aclara la dirección de cada devolución.</p></details>
+    <details><summary>Cómo se hizo la comparación</summary>
+    <p>Se alternaron dos motores y dos perfiles por pregunta. El perfil V21 modifica las instrucciones de extracción o el presupuesto de razonamiento en algunas tareas. Cada bloque contiene diez familias de diez casos.</p>
+    <p>La primera serie tenía 87 textos distintos entre las 100 preguntas nuevas. Se sustituyeron las dos familias afectadas completas. Este panel muestra la segunda serie, con 200 textos únicos en total. En las 180 preguntas comunes por condición coincidieron 720 de 720 calificaciones de acierto o fallo.</p>
+    <p>Las dos series sumaron 1600 tareas y 1760 peticiones al modelo. Los intentos de diagnóstico se registran aparte. La latencia corresponde a solicitudes en serie, con posibles aciertos de caché. Los ejercicios son sintéticos y no estiman el porcentaje de aciertos de una persona concreta.</p>
+    </details></section><details><summary>Velocidad, tráfico de red y uso de las GPU</summary>
+    <p>Doce conversaciones por motor, con salidas de 384 tokens. Generación y rendimiento total en tokens por segundo. El total incluye espera y procesamiento de entrada.</p>
+    <table><thead><tr><th>Motor</th><th>Generación</th><th>Total</th><th>Primer token</th><th>≥ 100</th></tr></thead><tbody><tr><td>Principal</td><td>58,62</td><td>54,99</td><td>0,478 s</td><td>0/12</td></tr><tr><td>Réplica</td><td>72,23</td><td>69,46</td><td>0,268 s</td><td>0/12</td></tr><tr><td>Inkling</td><td>54,25</td><td>51,92</td><td>0,348 s</td><td>0/12</td></tr></tbody></table>
+    <p>En el principal, la actividad media de las GPU fue del 27,5 % y 34,4 %. Desde la Spark 01 se observaron 13,49 MB/s de salida y 43,23 MB/s de entrada en el enlace medido, usando la mediana de las medias por conversación. Los contadores incluyen otros procesos. Cada enlace anunciaba 200 Gb/s de capacidad.</p>
+    <p>En la réplica, el uso medio de las GPU fue del 0,0 % y 69,6 %. El tráfico descendió a 0,004 MB/s de salida y 0,035 MB/s de entrada.</p>
+    <p>El principal y la réplica cargaron los mismos dos fragmentos GGUF de Qwen4. Inkling es otro modelo. La marca de formato de cada salida permite comprobar el flujo de datos. La calidad se mide en los ejercicios de la sección anterior.</p></details><section id="pilotos"><div class="sectionhead"><div><span class="kicker">02 · Pruebas dirigidas</span><h2>Qué pasa al delegar parte de la tarea</h2></div><span class="tag">Solo en laboratorio</span></div>
+    <div class="two"><article class="paper"><h3>Inventario</h3><p>Respuesta numérica del modelo frente a extracción de campos con cálculo local.</p><div class="line"><span>Motor A</span><b>58 → 56 / 60</b></div><div class="line"><span>Motor B</span><b>59 → 60 / 60</b></div><p class="note">Exigimos los siete campos y la cifra final correctos. Las devoluciones especifican si entran o salen.</p></article><article class="paper"><h3>Saldo de una factura</h3><p>Redacción del modelo frente a entrega del entero devuelto por la misma lectura.</p><div class="line"><span>Motor A</span><b>71 → 72 / 72</b></div><div class="line"><span>Motor B</span><b>69 → 72 / 72</b></div><p class="note">El motor debe elegir la factura correcta. La alternativa entrega solo el campo autorizado por la prueba.</p></article></div>
+    <details><summary>Coste de las dos alternativas</summary>
+    <p>Segundos por tarea, con el tiempo del primer turno incluido en las dos ramas cuando comparten una lectura.</p>
+    <table><thead><tr><th>Flujo</th><th>Aciertos</th><th>Mediana</th><th>p95</th><th>Por acierto</th></tr></thead><tbody><tr><td>Cálculo local · A</td><td>56</td><td>1,85</td><td>2,11</td><td>1,97</td></tr><tr><td>Directo · A</td><td>58</td><td>1,93</td><td>3,74</td><td>2,20</td></tr><tr><td>Cálculo local · B</td><td>60</td><td>1,37</td><td>1,48</td><td>1,31</td></tr><tr><td>Directo · B</td><td>59</td><td>1,36</td><td>2,91</td><td>1,56</td></tr><tr><td>Redacción · A</td><td>71</td><td>1,09</td><td>1,26</td><td>1,12</td></tr><tr><td>Campo · A</td><td>72</td><td>0,75</td><td>0,91</td><td>0,76</td></tr><tr><td>Redacción · B</td><td>69</td><td>0,72</td><td>1,52</td><td>0,82</td></tr><tr><td>Campo · B</td><td>72</td><td>0,53</td><td>1,35</td><td>0,59</td></tr></tbody></table>
+    <p>En A, la extracción con cálculo local acertó 20/20, 20/20 y 16/20 según redacción. Los cuatro errores de extracción cambiaron el número de cajas. En el ensayo de facturas, la segunda redacción cambió la cifra en cuatro respuestas, tres de ellas con saldo cero.</p>
+    <p>Son ejercicios sintéticos nuevos diseñados después de observar los fallos. Sus resultados se presentan por separado. Ningún ejercicio modifica un inventario o una factura reales.</p></details></section><section id="continuidad"><div class="sectionhead"><div><span class="kicker">03 · Continuidad</span><h2>Qué resistió el corte y qué hubo que recuperar</h2></div></div>
+    <div class="two"><article class="paper"><h3>Falsos avisos de «listo»</h3>
+    <p>Antes y después de corregir el visor, usando las mismas 498 capturas parciales.</p><div class="line"><span>Sin conexión RPC</span><b>185 → 0</b></div><div class="line"><span>Réplica solo en CPU</span><b>246 → 0</b></div>
+    <p class="note">Las categorías pueden coincidir. Las 58 muestras de referencia con ambos motores disponibles se reconocieron correctamente.</p></article>
+    <article class="paper"><h3>Open WebUI en Firefox</h3><p>Dos alias, lectura única, recarga y recuperación de una referencia en un entorno aislado.</p>
+    <div class="line"><span>Lectura y entrega</span><b>5,08 s</b></div><div class="line"><span>Recuerdo sin el archivo</span><b>2,22 s</b></div><p class="note">En otro ensayo de 13 turnos se generaron 2 resúmenes. La operación se ejecutó una vez tras aprobar y se recuperó la referencia original.</p></article></div>
+    <details open><summary>¿Puede Hermes diagnosticar un corte?</summary>
+    <p>En Firefox, Hermes leyó una ficha por cada una de las 16 combinaciones de estados observadas. Se ocultó el diagnóstico del visor. Identificó bien los dos motores en <strong>10/16</strong> casos con una consulta breve y <strong>15/16</strong> con los criterios escritos. En ambas series dio por disponible un motor cuya memoria remota no estaba medida.</p>
+    <p>La serie con criterios se repitió porque en el primer intento, tras cinco aciertos, se agotaron 90 s en el sexto caso. También se descartó una primera medición de pantalla que leía respuestas incompletas.</p>
+    <p>En el visor del laboratorio la ficha incluye el estado calculado y la hora. Al proporcionar ese diagnóstico a Hermes sin herramientas, transcribió los dos estados en <strong>16/16</strong> casos. Aquí se mide si conserva el resultado del visor. Las sesiones son de laboratorio y las capturas pertenecen a un mismo incidente.</p></details>
+    <details><summary>Memoria LCM-X · cómo verificar una migración</summary>
+<p>Antes de sustituir un almacén, comprobar que cada mensaje, herramienta, fecha y respuesta
+se puede recuperar en la copia. Un recuento de filas parecido admite pérdidas y duplicados.
+Una copia antigua falló la comparación y quedó descartada. Las pruebas de compresión de esta página
+usan conversaciones sintéticas en sesiones aisladas.</p></details>
+    <details><summary>Permisos, herramientas y memoria larga</summary>
+    <p>En el Gateway de prueba pasaron 16/16 escenarios de conversación y 50/50 comprobaciones de permisos y selección de herramientas. Se probaron errores 503 y 504, recarga y solicitudes duplicadas. La validación de otras instancias de Open WebUI requiere su propia prueba.</p>
+    <p>En una respuesta JSON apareció una etiqueta de herramienta delante de una operación numérica. El Pipe 1.4.0 dejó pasar el caso. El candidato 1.4.1 lo bloqueó en las 51 fragmentaciones y se comprobó en Firefox con un servidor de prueba y con Hermes aislado.</p>
+    <p>En cinco solicitudes de autorización con la candidata se comprobó la ejecución única, la denegación y la separación de dos decisiones simultáneas tras recargar. La solicitud sin contestar caducó a los 120,6 s sin ejecutar la operación.</p>
+    <p>En el primer intento se ejecutó una acción una sola vez, pero la interfaz agotó los 30 s de espera. En una conversación nueva, la respuesta llegó a los 1,22 s de aceptar, dentro del límite original. La prueba no volvió a confirmar.</p>
+    <p>En la sesión completa de referencia el recuerdo final tardó 65,09 s. Al pedir resúmenes de 640 tokens, las dos sesiones recuperaron el dato en 3,42 y 21,25 s. El turno que primero hizo un resumen tardó 57,39 y 58,99 s. Hubo una sola ejecución en cada sesión. El ajuste sigue en prueba.</p></details>
+    <details><summary>La capacidad mínima de cada perfil</summary>
+    <p>El enrutador AIR podía admitir un motor con menos contexto del que exigía el perfil. En 5376 combinaciones de límites construidas para la prueba, la versión anterior aceptó 588 casos inválidos. La propuesta corrigió esos casos en una copia aislada. El enrutador habitual conserva la configuración anterior.</p></details>
+    <details open><summary>Reinicio de Spark 02 · sigue pendiente</summary>
+    <p>El paso dependiente se registró una sola vez. Pasaron <strong>270,18 s</strong> entre ese registro y el arranque observado. El criterio original requiere menos de 120 s. El servicio principal perdió el enlace y la réplica arrancó sin GPU. La recuperación requirió intervención.</p>
+    <p>El visor distingue la pérdida de conexión y la ejecución en CPU. Tres servicios de laboratorio comprueban ahora la GPU antes del inicio. Falta observar su resultado en el siguiente arranque físico.</p></details>
+    <details><summary>Qué se puede hacer desde la primera Spark</summary>
+    <p>En 5 muestras que cubren 2,00 s hacia el final del corte seguían visibles el Gateway y cuatro servicios locales. La cobertura es parcial.</p>
+    <p>En otro momento, con un cliente limitado a conexiones locales, se probaron 6 fichas sintéticas. La búsqueda encontró la ficha entre las tres primeras en 6 casos y la reordenación la situó primera en 6. Qwen3-VL 4B devolvió 6 códigos exactos e Inkling 0.</p>
+    <p>En la repetición con un máximo de 36 tokens, Inkling agotó el presupuesto en 6 de 6 casos. Con un máximo de 256 tokens acertó 6 de 6.</p>
+    <p>La prueba limita las conexiones del cliente. Ambas máquinas seguían encendidas. El Gateway conserva su ruta habitual y no hace este cambio de forma automática.</p></details></section><section id="proximos"><div class="sectionhead"><div><span class="kicker">04 · Orden de trabajo</span><h2>Qué queda por verificar</h2></div></div><div class="steps"><article class="step"><span class="mono">01</span><h3>Recuperación</h3><p>Observar un arranque físico y comprobar GPU, enlace RPC e inferencias útiles en ambos motores sin intervención.</p></article><article class="step"><span class="mono">02</span><h3>Interfaz de destino</h3><p>Comprobar el Pipe y los permisos con identidad real. Repetir lectura, aprobación, denegación, caducidad y recarga.</p></article><article class="step"><span class="mono">03</span><h3>Precisión en tareas nuevas</h3><p>Exigir 94/100 y 10/10 herramientas por serie. Verificar los datos antes de entregar una respuesta automática.</p></article><article class="step"><span class="mono">04</span><h3>Reparto y memoria</h3><p>Medir la cola de todos los clientes. Acreditar la latencia en cada porcentaje de reparto y el recuerdo tras comprimir.</p></article><article class="step"><span class="mono">05</span><h3>Creative Studio</h3><p>Se pudieron decodificar tres muestras antiguas. Queda evaluar la calidad visual y la convivencia con el chat en trabajos representativos.</p></article><article class="step"><span class="mono">06</span><h3>Reproducibilidad</h3><p>Probar la instalación con otro operador en un entorno limpio y documentar el proceso de restauración.</p></article></div></section>
+</main>
+<footer><span>Laboratorio · Informe del 26 de diciembre de 2026 · Mediciones cerradas · Sin datos de conversación</span><a href="#inicio">Volver arriba ↑</a></footer>
+</body></html>

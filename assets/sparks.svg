@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 522 277" role="img" aria-labelledby="topology">
+<title id="topology">El motor A de Spark 01 usa el servicio RPC de Spark 02. La réplica B también reside en Spark 02.</title>
+<rect width="522" height="277" rx="14" fill="#081b28"/>
+<defs>
+<linearGradient id="top" x1="0" x2="1" y2="1"><stop stop-color="#ffeac4"/><stop offset=".5" stop-color="#cbac80"/><stop offset="1" stop-color="#f6ddb4"/></linearGradient>
+<linearGradient id="front"><stop stop-color="#513f32"/><stop offset=".32" stop-color="#997c58"/><stop offset="1" stop-color="#d4ae7c"/></linearGradient>
+<linearGradient id="side"><stop stop-color="#edcc98"/><stop offset="1" stop-color="#a38157"/></linearGradient>
+<linearGradient id="cool"><stop stop-color="#78bdf5"/><stop offset="1" stop-color="#67e5c4"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#5a939d" stop-opacity=".25"/><stop offset="1" stop-color="#21313c" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="48" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 24 0 48 11 24 22Z" fill="none" stroke="#7193ac" stroke-opacity=".12" stroke-width=".8"/></pattern>
+<pattern id="holes" width="5.6" height="5.6" patternUnits="userSpaceOnUse" patternTransform="skewY(23)"><circle r="1.1" cx="1.5" cy="1.5" fill="#171c1c"/><circle r="1.1" cx="4.25" cy="4.25" fill="#1c1e19"/></pattern>
+<g id="spark">
+<path d="M-102 44 0 0 104 44 0 91Z" fill="#05090e" opacity=".8"/>
+<path d="M-105 36 -1 81 105 36 105 41 0 87 -105 41Z" fill="#342e29"/>
+<path d="M-108 -3 -108 35 Q-108 40 -103 42 L-4 84 Q0 86 4 84 L104 42 Q108 40 108 35 V-3Z" fill="url(#side)"/>
+<path d="M-108 -2 -108 35 Q-108 40 -103 42 L-4 84 0 85 V42Z" fill="url(#front)"/>
+<path d="M-105 4 -5 46 -5 80 -105 38Z" fill="url(#holes)"/>
+<path d="M-105 -4 -6 -46 Q0 -48 6 -46 L105 -4 Q111 -1 105 2 L6 44 Q0 47 -6 44 L-105 2 Q-111 -1 -105 -4Z" fill="url(#top)" stroke="#ffedcd" stroke-width="1"/>
+<path d="m-31 -6 24 -10 19 8 -24 10z m20 10 24 -10 16 7 -24 10z" fill="#896a4a" opacity=".7"/>
+<path d="M-21 -6 -7 0 2 -4 -12 -10Z" fill="#e1c49b"/>
+<path d="M4 45 V81 M106 2 V37" fill="none" stroke="#fff1d2" opacity=".46"/>
+<g transform="translate(52 36) skewY(-23)">
+<rect width="38" height="6" rx="3" fill="#282a25"/>
+<path d="M6 3H22" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/>
+<circle cx="32" cy="3" r="1.4" fill="currentColor"/>
+</g></g>
+</defs>
+<ellipse cx="263" cy="149" rx="246" ry="127" fill="url(#halo)"/>
+<rect x="4" y="46" width="514" height="181" fill="url(#grid)" rx="40"/>
+<path d="M121 167 250 222 Q261 227 272 222 L401 167" fill="none" stroke="#141f2a" stroke-width="13"/>
+<path d="M121 167 250 222 Q261 227 272 222 L401 167" fill="none" stroke="url(#cool)" stroke-width="3"/>
+<path d="M132 167 248 216 Q261 221 274 216 L390 167" fill="none" stroke="#7ee1cf" stroke-opacity=".55" stroke-dasharray="3 4"/>
+<use href="#spark" transform="translate(126 110)" color="#89cfff"/>
+<use href="#spark" transform="translate(396 110)" color="#70fbd9"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" font-weight="600">
+<text x="126" y="22" font-size="16" fill="#8bd4ff">Spark 01</text>
+<text x="396" y="22" font-size="16" fill="#72dfbe">Spark 02</text>
+<g fill="#bfd0df" font-size="13"><text x="126" y="42">Principal · A</text><text x="396" y="42">RPC y réplica · B</text></g>
+<rect x="201" y="210" width="120" height="30" rx="15" stroke="#326675" fill="#122636"/>
+<text x="261" y="230" font-family="monospace" font-size="13" fill="#b9ece2">Enlace RPC</text>
+<text x="261" y="263" fill="#a2bbcf" font-size="12">Modelo principal repartido entre ambas</text>
+</g></svg>

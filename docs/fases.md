@@ -1,8 +1,8 @@
-# Del plan V10 al laboratorio V22
+# Del plan V10 a la revisión V25
 
 [Inicio](../README.md) · [Plan original](plan-v10.md) · [Arquitectura](arquitectura.md) · [Pruebas](evaluacion.md) · [Fuentes](fuentes.md)
 
-Las versiones V1 a V22 son hitos de trabajo. No corresponden a 22 lanzamientos instalables. El procedimiento público permite repetir las fases 0 a 3. Las fases 4 a 8 describen la implementación y las pruebas necesarias para alcanzar el alcance del laboratorio. No des por terminada una fase solo porque su servicio arranque.
+Las versiones identifican hitos de trabajo. El [plan maestro](plan-maestro.md) recoge los criterios de aceptación y los resultados de la última revisión. El procedimiento público permite repetir las fases 0 a 3. Las fases 4 a 8 describen la implementación y las pruebas necesarias para alcanzar el alcance del laboratorio. No des por terminada una fase solo porque su servicio arranque.
 
 ## Fases reproducibles con el clon
 
@@ -67,6 +67,9 @@ Inventariar código, versiones, hashes de modelos, archivos de configuración y 
 | V19–V20 | Cola persistente, repeticiones, relojes de GPU, memoria tras reinicio y validación de tres motores multimedia |
 | V21 | Perfil de precisión, comparación por identificador y recuperación de un trabajador remoto |
 | V22 | Concurrencia MTP, selección de variantes DeepSeek, carga mixta y dos arranques desde copia local |
+| V23 | Continuidad del trabajo, recibos y tiempo de recuperación tras una interrupción |
+| V24 | Reanudación con contexto largo, permisos, memoria y perfiles de reparto |
+| V25 | [Revisión de los nueve frentes](plan-maestro.md), pruebas en Firefox y dos bancos de preguntas distintos |
 
 ## Acta mínima de reproducción
 

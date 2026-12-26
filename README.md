@@ -6,6 +6,10 @@
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
+**[Plan maestro](docs/plan-maestro.md) · [Informe visual V25](docs/revision-v25.html) · [Mediciones descargables](data/v25.csv)**
+
+En dos DGX Spark, Qwen4 acertó **100 de 100 preguntas conocidas y hasta 83 de 100 nuevas** con el perfil de precisión. El [plan](docs/plan-maestro.md) explica qué tareas fallaron y por qué las dos rutas comparten un punto de fallo. Para explorar la comparación sin conexión, abre `docs/revision-v25.html` en el navegador desde el clon.
+
 ## ¿Qué ganas frente a instalar Hermes Agent por tu cuenta?
 
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) ya admite modelos locales y distintos proveedores. **Evolution automatiza la puesta en marcha de una configuración concreta y te permite repetirla y medirla en otro equipo.** Usa el agente original en un entorno separado. Puedes probarlo sin cambiar tu instalación habitual.
@@ -64,14 +68,14 @@ Para dejar el motor como servicio de usuario, elige **en lugar del arranque inte
 
 ## ¿Qué extras se han probado en las dos Sparks?
 
-El laboratorio V22 amplía esta base con cuatro capacidades. La [guía por fases](docs/fases.md) describe cómo implementarlas y comprobarlas. **Requieren trabajo adicional y quedan fuera de la instalación automática.**
+El laboratorio amplía esta base con cuatro capacidades. La [guía por fases](docs/fases.md) describe cómo implementarlas y comprobarlas. **Requieren trabajo adicional y quedan fuera de la instalación automática.**
 
 - **Selección de modelos y GPU.** AIR decide dónde ejecutar cada tarea según el contexto, las herramientas y la memoria disponible. Los modelos grandes pueden repartirse entre ambos nodos.
 - **Memoria y continuidad.** LCM-X recupera referencias después de comprimir una conversación. El tablero conserva el último resultado confirmado si se interrumpe un trabajador.
 - **Precisión y concurrencia.** Los perfiles de extracción estructurada y las pruebas con varios clientes permiten comparar aciertos, latencia y capacidad antes de cambiar el motor habitual.
 - **Interfaz y multimedia.** Open WebUI y el Gateway gestionan sesiones y autorizaciones. Creative Studio coordina modelos de imagen y vídeo para que compartan recursos con el chat.
 
-## Resultados del laboratorio V22
+## Referencia histórica de V22
 
 | Pregunta | Medición | Cómo interpretarla |
 |---|---:|---|

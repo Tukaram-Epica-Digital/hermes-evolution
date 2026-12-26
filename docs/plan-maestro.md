@@ -1,0 +1,58 @@
+# Plan maestro de Hermes Evolution
+
+[Inicio](../README.md) · [Fases de instalación](fases.md) · [Datos de V25](../data/v25.csv) · [Informe visual](revision-v25.html)
+
+**Revisión del 26 de diciembre de 2026.** La prioridad es terminar una tarea correcta, con una sola ejecución autorizada y un resultado que resista la recarga. Compara los tiempos por acierto además de los tokens por segundo.
+
+El clon instala una referencia local con Hermes Agent. La tabla describe ensayos del laboratorio con dos DGX Spark y un modelo mayor. Los resultados del laboratorio requieren sus respectivos pesos, configuración y hardware. Puedes revisar las cifras publicadas con Python sin descargar los modelos.
+
+## Dos motores comparten una dependencia
+
+![El motor A reparte las capas entre las dos Spark mediante RPC. El motor B reside en la segunda Spark.](../assets/sparks.svg)
+
+| Medida con los mismos pesos Qwen4 GGUF | Principal A | Réplica B |
+|---|---:|---:|
+| Contexto configurado | 1.048.576 | 262.144 |
+| Mediana de generación, 12 conversaciones de 384 tokens | 58,62 tok/s | 72,23 tok/s |
+| Velocidad con espera y entrada | 54,99 tok/s | 69,46 tok/s |
+| Primer token | 0,478 s | 0,268 s |
+| Conversaciones a 100 tok/s o más | 0/12 | 0/12 |
+
+B resulta útil para peticiones que caben en su contexto. Si la segunda máquina cae, se pierde B y A puede quedar sin parte del modelo. Una respuesta HTTP satisfactoria puede coincidir con una GPU ausente o con un enlace roto. La contingencia debe probarse con una respuesta útil en la máquina que sigue disponible.
+
+## Qué cambió al variar las preguntas
+
+| Banco de 100 preguntas | Perfil | Aciertos A · B | Herramientas correctas de 10 A · B | Segundos por acierto A · B |
+|---|---|---:|---:|---:|
+| V4 conocido | Control | 91 · 94 | 10 · 10 | 0,56 · 0,35 |
+| V4 conocido | Precisión | 100 · 100 | 10 · 10 | 0,68 · 0,43 |
+| V25 nuevo | Control | 78 · 78 | 6 · 4 | 0,73 · 0,43 |
+| V25 nuevo | Precisión | 83 · 79 | 6 · 4 | 1,39 · 0,84 |
+
+Se alternaron motores y perfiles por pregunta con un único cliente. La segunda serie reúne 200 textos únicos, 800 tareas y 880 peticiones. El perfil de precisión cambia algunas instrucciones y presupuestos de razonamiento. Las peticiones de herramienta son idénticas entre perfiles. En inventario, una dirección de devolución ambigua afecta a diez casos. Incluso aceptándolos todos, el mejor resultado en el banco nuevo sería 89/100.
+
+**Cómo leer la cifra de coste.** La suma de los tiempos incluye los fallos. Por ejemplo, A en precisión dedicó 115,2151 segundos a cien tareas de V25. Al dividir entre 83 aciertos salen 1,39 segundos por acierto. La mediana y el p95 se calcularon sobre las duraciones individuales. Los agregados permiten revisar los cocientes y la cobertura de la muestra.
+
+```bash
+python3 scripts/results.py
+# Con un escritorio Linux, abre el informe autónomo del clon
+xdg-open docs/revision-v25.html
+```
+
+El informe permite alternar bancos y consultar los errores por familia. También detalla los ensayos posteriores de extracción. En 72 lecturas de saldo por motor, entregar el entero validado evitó cuatro cambios de cifra. En inventario, el cálculo exacto aún dependía de que el modelo extrajera bien los siete campos. Son pruebas dirigidas y permanecen fuera de la nota de V25.
+
+## Prioridades y criterios de aceptación
+
+| Frente | Lo que se pudo comprobar | Qué debe pasar antes de ampliar el uso |
+|---|---|---|
+| Recuperación | Tras un reinicio físico la réplica quedó en CPU y el principal perdió la conexión. Un visor corregido distinguió ambos fallos al reproducir las capturas. | Recuperar GPU, RPC y respuestas útiles de ambos motores con el nodo recién iniciado, sin intervención. |
+| Rendimiento | B genera más rápido para esta muestra. El valor agregado de V22 empleaba otro motor y cuatro clientes. | Medir primer token, p95 y segundos por acierto a igual carga y calidad. |
+| Contexto | La prueba de una ruta de Gateway alcanzó 1.002.759 tokens con parámetros temporales. | Recuperar marcas al inicio, en medio y al final, usar una herramienta y reanudar en la interfaz objetivo. |
+| Reparto | En una copia del enrutador AIR se corrigieron 588 admisiones inválidas en 5.376 casos de límites. | Verificar reserva mínima, contexto efectivo, cola, p95 y errores con varios clientes. |
+| Memoria | Tras dos resúmenes fue posible recordar un valor y ejecutar una sola vez. La compresión introdujo esperas de hasta un minuto o más. | Medir pausas y recuerdo en varias sesiones. Comprobar la integridad y restauración en una copia antes de cada migración. |
+| Autonomía | El paso dependiente ocurrió una vez durante el incidente. Quedaron 12 de 13 criterios de V23 acreditados. | Observar el paso y su comprobante dentro de la ventana original de 120 segundos en una prueba física. |
+| Interfaz | Un Gateway aislado superó 16 escenarios y 50 comprobaciones de permisos y herramientas. En Firefox se ensayaron dos alias, recarga y cinco decisiones de permiso. | Probar de nuevo con la versión instalada de Open WebUI. Un fragmento XML carece de autoridad para ejecutar una acción. |
+| Multimedia | Se verificó la decodificación de tres muestras previas. | Comparar calidad visual, liberación de memoria y continuidad del chat bajo carga representativa. |
+| Entrega | Se ensayaron restauraciones locales aisladas. | Que otra persona pueda instalar, verificar y revertir desde un entorno limpio. |
+
+Cada banco nuevo debe alcanzar **94/100 y 10/10 herramientas** en cada motor. Un error en la referencia, el permiso, el número de ejecuciones o el resultado invalida la tarea. Los bancos sintéticos miden estas operaciones concretas. Para cambiar el servicio se necesitan además pruebas en la interfaz de destino, seguimiento operativo y una ruta de vuelta verificada.
