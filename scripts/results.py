@@ -75,3 +75,4 @@ if __name__ == "__main__":
     throughput()
     print_quality("v25.csv", ("v4", "v25"), ("control", "precision"))
     print_quality("v26.csv", ("v4", "v25", "A", "B"), ("control", "precision", "contracts"))
+    print_quality("v27.csv", ("v4", "v25", "A", "B", "C", "D"), ("contracts", "evidence"))

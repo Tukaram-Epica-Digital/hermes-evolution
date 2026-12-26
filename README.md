@@ -6,9 +6,11 @@
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
-**[Panel 3D](docs/panel.md) · [Comparar V26 y V27](docs/ensayo-v27.md) · [Plan maestro](docs/plan-maestro.md) · [Comparador sin conexión](docs/comparacion.html) · [Mediciones descargables](data/v26.csv)**
+**[Panel 3D](docs/panel.md) · [Comparar V26 y V27](docs/ensayo-v27.md) · [Plan maestro](docs/plan-maestro.md) · [Comparador sin conexión](docs/comparacion.html) · [Mediciones descargables](data/v27.csv)**
 
-En dos DGX Spark, pasar de instrucciones de precisión a [campos validados](docs/ensayo-v26.md) elevó los aciertos de Qwen4 **de 690 a 740 sobre 800 tareas**. En los dos bancos nuevos se quedó en 87–88 aciertos de 100. El [plan](docs/plan-maestro.md) explica qué tareas fallaron y por qué las dos rutas comparten un punto de fallo. Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el navegador desde el clon. Puedes alternar entre aciertos, herramientas, p95 y segundos por acierto.
+En dos DGX Spark, al limitar la selección de datos a los valores de la pregunta, Qwen4 pasó de 1.087 a **1.179 aciertos de 1.200**. Mejoró en 108 preguntas y perdió 16 que el método anterior resolvía. Todas las pérdidas se concentran en registros de eventos. El [ensayo V27](docs/ensayo-v27.md) muestra qué cambió y dónde sigue fallando. El [plan](docs/plan-maestro.md) explica qué se conserva en servicio.
+
+Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el navegador desde el clon. Puedes alternar entre aciertos, herramientas, p95 y segundos por acierto. «Ver cifras» muestra las ganancias y las pérdidas por familia.
 
 ## Telemetría en directo
 

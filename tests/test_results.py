@@ -50,3 +50,17 @@ class Tables(unittest.TestCase):
             self.assertEqual((sum(r[0] for r in arm), sum(r[1] for r in arm)), (hits, tools))
         self.assertEqual(rows["B", "A", "contracts"][:2], (87, 10))
         self.assertEqual(rows["v25", "B", "contracts"][:2], (95, 10))
+
+    def test_v27_complete_pairs(self):
+        from lab import evidence as exercise
+
+        with (results.DATA / "v27.csv").open() as source:
+            rows = results.quality(source, exercise.BANKS, exercise.MODES)
+        self.assertEqual(len(rows), 24)
+        self.assertEqual(len(list(exercise.schedule())), 100 * len(rows))
+        self.assertEqual(sum(r[1] for r in rows.values()), 10 * len(rows))
+        self.assertEqual(sum(r[3] for r in rows.values()), 0)
+        self.assertEqual(sum(r[2] for r in rows.values()), 2400)
+        self.assertEqual(sum(r[0] for k, r in rows.items() if k[2] == "evidence"), 1179)
+        self.assertEqual(rows["C", "B", "evidence"][:2], (97, 10))
+        self.assertEqual(rows["D", "A", "evidence"][:2], (100, 10))

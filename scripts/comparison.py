@@ -6,8 +6,10 @@ from html import escape
 from pathlib import Path
 
 if __package__:
+    from . import pairs
     from .results import DATA, quality
 else:
+    import pairs
     from results import DATA, quality
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +41,13 @@ TRIALS = (
         ("control", "precision", "contracts"),
         "A y B son las dos series nuevas. La aplicación conoce la operación y el documento autorizado. En los casos de herramienta puede entregar directamente el resultado validado.",
     ),
+    Trial(
+        "v27",
+        "¿Mejora elegir datos de la fuente?",
+        ("v4", "v25", "A", "B", "C", "D"),
+        ("contracts", "evidence"),
+        "C y D añaden dos series de prueba. Selección restringe los valores al texto de origen en 210 tareas. Las demás conservan la función de V26. Las diez lecturas de cada grupo tienen permiso previo.",
+    ),
 )
 METHODS = {
     "control": ("Control", "Petición de referencia."),
@@ -65,6 +74,60 @@ def num(n, decimals=0):
 def load(trial):
     with (DATA / (trial.slug + ".csv")).open(encoding="utf-8") as file:
         return quality(file, trial.banks, trial.methods)
+
+
+FAMILIES = {
+    "es": "Idioma",
+    "python": "Python",
+    "orden": "Orden",
+    "estado": "Estado",
+    "tool": "Lectura",
+    "json": "JSON",
+    "prioridad": "Prioridad",
+    "inventario": "Inventario",
+    "nvme": "NVMe",
+    "continuidad": "Continuidad",
+    "log": "Registros",
+    "recuerdo": "Recuerdo",
+    "factura": "Factura",
+    "capacidad": "Capacidad",
+}
+OUTCOMES = ("Ambos aciertan", "Aciertos nuevos", "Aciertos perdidos", "Ambos fallan")
+
+
+def load_pairs(trial, rows):
+    with (DATA / (trial.slug + "-pairs.csv")).open(encoding="utf-8") as file:
+        return pairs.load_pairs(file, trial.banks, trial.methods, rows)
+
+
+def movement(selected, first, last):
+    summary = pairs.combine(pairs.combine(group.values()) for group in selected.values())
+    fields = []
+    for name, value, tag in zip(OUTCOMES, summary, ("same", "gain", "loss", "miss"), strict=True):
+        fields.append(f'<div class="{tag}"><dt>{name}</dt><dd>{num(value)}</dd></div>')
+    return f'<div class="movement"><h3>Pregunta a pregunta · {METHODS[first][0]} → {METHODS[last][0]}</h3><dl>{"".join(fields)}</dl></div>'
+
+
+def comparison(group, first, last):
+    def change(tag, value):
+        return f'<td class="{tag if value else ""}">{value}</td>'
+
+    rows = []
+    for family, values in sorted(
+        group.items(), key=lambda kv: (-kv[1].loss, -kv[1].gain, -kv[1].miss, FAMILIES[kv[0]])
+    ):
+        rows.append(
+            f'<tr><th scope="row">{FAMILIES[family]}</th><td>{values.both}</td>'
+            f"{change('gain', values.gain)}{change('loss', values.loss)}<td>{values.miss}</td></tr>"
+        )
+    headings = "".join(
+        f'<th scope="col" aria-label="{label}">{short}</th>'
+        for label, short in zip(OUTCOMES, ("Ambos", "Gana", "Pierde", "Fallan"), strict=True)
+    )
+    return (
+        f'<table class="paired"><caption>{METHODS[first][0]} → {METHODS[last][0]} · 10 por tarea</caption>'
+        f'<thead><tr><th scope="col">Tarea</th>{headings}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+    )
 
 
 def measures(row):
@@ -125,7 +188,7 @@ def bar(method, row, limits):
     )
 
 
-def card(trial, bank, engine, rows, limits):
+def card(trial, bank, engine, rows, limits, group_pairs):
     name = "Distribuido" if engine == "A" else "Réplica"
     group = [(method, rows[(bank, engine, method)]) for method in trial.methods]
     bars = "".join(bar(tag, r, limits) for tag, r in group)
@@ -139,6 +202,7 @@ def card(trial, bank, engine, rows, limits):
             f"<div><dt>Total</dt><dd>{num(total, 3)} s</dd></div><div><dt>Solicitudes</dt><dd>{calls}</dd></div>"
             f"<div><dt>Errores de transporte</dt><dd>{errors}</dd></div></dl></div>"
         )
+    more += comparison(group_pairs, trial.methods[0], trial.methods[-1])
     return (
         f'<article class="card"><h4>Banco {bank.upper()} <span>{name} · {engine}</span></h4>'
         f'{bars}<details><summary>Ver cifras<span class="sr"> del banco {bank.upper()}, motor {engine}</span></summary>{more}</details></article>'
@@ -163,9 +227,13 @@ def section(trial, rows):
     errors = sum(r[3] for r in rows.values())
     diff = correct(best) - correct(first)
     comparison = "más" if diff >= 0 else "menos"
+    selected = pairs.subset(load_pairs(trial, rows), first, best)
+    changes = movement(selected, first, best)
     summary = "".join(totals(rows, m) for m in trial.methods)
     values = "".join(
-        card(trial, bank, engine, rows, limits) for bank in trial.banks for engine in ("A", "B")
+        card(trial, bank, engine, rows, limits, selected[bank, engine])
+        for bank in trial.banks
+        for engine in ("A", "B")
     )
     modes = "".join(choice(s, k, label, i == 0) for i, (k, label, _) in enumerate(METRICS))
     helptext = "".join(f'<p class="help {k}">{escape(note)}</p>' for k, _, note in METRICS)
@@ -174,6 +242,7 @@ def section(trial, rows):
 <h2 id="heading-{s}">{escape(trial.question)}</h2>
 <p class="note">{escape(trial.note)}</p>
 <div class="summaries n{len(trial.methods)}">{summary}</div>
+{changes}
 <p class="take"><strong>{METHODS[best][0]}</strong> consigue {abs(diff)} aciertos {comparison} que {METHODS[first][0]} sobre {num(chunks * 100)} tareas por perfil.
 Alcanza el objetivo en <strong>{goals} de {chunks}</strong> combinaciones de banco y motor.</p>
 <fieldset class="measures"><legend>Por banco y motor</legend>
@@ -207,6 +276,7 @@ def render(trials=TRIALS):
 </fieldset>
 <aside><h2>Cómo leer las cifras</h2>
 <p>El motor A reparte las capas entre las dos máquinas. El B trabaja en la segunda. Cada tarjeta recoge 100 primeros intentos por perfil, incluidos los diez casos de herramienta. Sus lecturas son simuladas y no tienen efectos externos.</p>
+<p>La comparación por pregunta usa el mismo ejercicio en el mismo motor. Gana si solo acierta el segundo perfil y pierde si solo acierta el primero. Abre cada tarjeta para revisar las diez familias. Algunos ejercicios usan el mismo código en ambos perfiles. Una diferencia observada en ellos puede aparecer al repetir el cálculo.</p>
 <p>Las barras de tiempo comparten escala dentro del ensayo elegido. Las solicitudes se alternan por pregunta. La caché puede modificar los tiempos. Los ensayos comparten algunos ejercicios y no deben sumarse como si fueran preguntas independientes.</p>
 <p>Los bancos se generan a partir de plantillas. El objetivo por banco solo mide calidad. Para cambiar el servicio también importan los permisos, la conservación de la sesión y la latencia bajo carga.</p></aside>
 </main>"""
@@ -218,10 +288,41 @@ def render(trials=TRIALS):
 """
 
 
+def print_pairs(trial):
+    from itertools import combinations
+
+    data = load_pairs(trial, load(trial))
+    for before, after in combinations(trial.methods, 2):
+        groups = pairs.by_family(pairs.subset(data, before, after))
+        print(f"\n{trial.slug} · {before} → {after} · ambos motores")
+        print(
+            f"{'Familia':14s} {'Casos':>6s} {'Ambos':>7s} {'Gana':>6s} {'Pierde':>6s} {'Fallan':>6s}"
+        )
+        for family, values in [
+            *((FAMILIES[k], v) for k, v in sorted(groups.items())),
+            ("Total", pairs.combine(groups.values())),
+        ]:
+            print(
+                f"{family:14s} {sum(values):6d} {values.both:7d} {values.gain:6d} {values.loss:6d} {values.miss:6d}"
+            )
+
+
 def main():
     cli = argparse.ArgumentParser(description="Genera la comparación visual desde los CSV.")
     cli.add_argument("--check", action="store_true", help="Verifica el informe sin escribir.")
+    cli.add_argument(
+        "--pairs",
+        choices=[t.slug for t in TRIALS],
+        help="Compara los perfiles por familia sin escribir archivos.",
+    )
     args = cli.parse_args()
+    if args.pairs:
+        if args.check:
+            cli.error("Elige --check o --pairs")
+        for trial in TRIALS:
+            if trial.slug == args.pairs:
+                print_pairs(trial)
+        return
     page = render().encode()
     if args.check:
         if OUT.read_bytes() != page:

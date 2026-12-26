@@ -489,3 +489,80 @@ body {
     display: none;
   }
 }
+
+.he-report .movement {
+  background: #101b27;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 14px 18px 15px;
+  margin-bottom: 12px;
+}
+.he-report .movement h3 {
+  color: var(--ink);
+  font-size: 15px;
+}
+.he-report .movement dl {
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  border: 0;
+}
+.he-report .movement dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+.he-report .movement dd {
+  font-size: 22px;
+}
+.he-report .movement dt {
+  font-size: 13px;
+}
+.he-report .gain {
+  color: var(--mint);
+  font-weight: 700;
+}
+.he-report .loss {
+  color: var(--amber);
+  font-weight: 700;
+}
+.he-report .paired {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 15px 0 4px;
+}
+.he-report .paired caption {
+  text-align: left;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  padding-bottom: 5px;
+}
+.he-report .paired th,
+.he-report .paired td {
+  border-top: 1px solid var(--rule);
+  padding: 6px 2px;
+}
+.he-report .paired th {
+  font-weight: 500;
+  color: var(--ink);
+}
+.he-report .paired th:first-child {
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .he-report .movement dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 390px) {
+  .he-report .paired {
+    font-size: 12px;
+  }
+}
