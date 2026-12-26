@@ -12,6 +12,15 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from evolution import RUNTIME, choose, request
+from routing import (
+    DEFAULT,
+    ContextLimit,
+    Policy,
+    check_budget,
+    flags,
+    select,
+    text_reply,
+)
 from viewer.usage import timing
 
 
@@ -19,7 +28,7 @@ class Conflict(Exception):
     pass
 
 
-def turn(db, body, ports, model, session="", key=""):
+def turn(db, body, ports, model, session="", key="", *, policy=DEFAULT):
     if (
         not isinstance(body, dict)
         or body.get("model") != model
@@ -34,6 +43,8 @@ def turn(db, body, ports, model, session="", key=""):
         if (
             not isinstance(msg, dict)
             or msg.get("role") not in ("system", "user", "assistant")
+            or msg.get("tool_calls")
+            or msg.get("function_call")
             or not isinstance(msg.get("content"), str)
         ):
             raise ValueError()
@@ -72,24 +83,23 @@ def turn(db, body, ports, model, session="", key=""):
                 ]
             )
     with timing("api"):
-        port = choose(ports, model)
-        result = request(
-            port,
-            "/v1/chat/completions",
-            dict(
-                model=model,
-                messages=prior + msgs,
-                max_tokens=limit,
-                temperature=0,
-                stream=False,
-                chat_template_kwargs={"enable_thinking": False},
-            ),
+        payload = dict(
+            model=model,
+            messages=prior + msgs,
+            max_tokens=limit,
+            temperature=0,
+            stream=False,
+            chat_template_kwargs={"enable_thinking": False},
         )
-        choice = result["choices"][0]
-        if choice["finish_reason"] != "stop" or not isinstance(
-            choice["message"]["content"], str
-        ):
-            raise RuntimeError()
+        if policy.enabled:
+            route = select(ports, model, policy, request)
+            port = route.port
+            if policy.budget:
+                check_budget(route, payload, policy, request)
+        else:
+            port = choose(ports, model)
+        result = request(port, "/v1/chat/completions", payload)
+        text_reply(result, model)
         if session:
             with db:
                 db.execute(
@@ -134,7 +144,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.model,
                 self.headers.get("X-Session", ""),
                 self.headers.get("Idempotency-Key", ""),
+                policy=self.server.policy,
             )
+        except ContextLimit:
+            return self.send(413, {"error": "context_limit"})
         except Conflict:
             return self.send(409, {})
         except (ValueError, RecursionError):
@@ -150,7 +163,9 @@ def main():
     parser.add_argument("--ports", type=int, nargs="+", default=[18231])
     parser.add_argument("--model", default="evolution-4b")
     parser.add_argument("--state", type=Path, default=RUNTIME / "gateway")
+    flags(parser)
     args = parser.parse_args()
+    policy = Policy(args.min_context, args.require_gpu, args.require_idle, args.budget)
     if args.port in args.ports:
         parser.error("El gateway requiere un puerto propio")
     os.umask(0o077)
@@ -164,10 +179,8 @@ def main():
         if not re.fullmatch("[0-9a-f]{64}", token):
             raise ValueError("Token inválido")
         server.auth = ("Bearer " + token).encode()
-        server.ports, server.model = args.ports, args.model
-        server.db = sqlite3.connect(
-            args.state / (args.model.encode().hex() + ".sqlite")
-        )
+        server.ports, server.model, server.policy = args.ports, args.model, policy
+        server.db = sqlite3.connect(args.state / (args.model.encode().hex() + ".sqlite"))
         server.serve_forever()
 
 

@@ -107,6 +107,8 @@ python3 evolution.py agent "Responde solo con el resultado de 37 + 15."
 
 `check` comprueba salud e identidad publicada. `ask` llama al modelo. `agent` crea un agente de texto en un proceso aislado y rechaza herramientas inesperadas. El wrapper no cambia de motor a mitad de una petición. La biblioteca de Hermes puede reintentar peticiones propias. No introduzcas secretos en los argumentos ni en los registros.
 
+Para exigir al menos 64.000 tokens por secuencia y una plaza libre, usa `python3 evolution.py check --ports 18231 --min-context 64000 --require-idle`. La [guía de capacidad y GPU](capacidad.md) incluye el recuento con la plantilla de chat y las condiciones para usar una réplica.
+
 ## Dos nodos
 
 1. En B clona la misma revisión. Ejecuta las etapas de compilación, descarga y servicio de la sección 2. Puedes omitir la instalación del agente. El puerto de B también será 18231.

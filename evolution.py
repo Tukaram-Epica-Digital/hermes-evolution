@@ -6,14 +6,13 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request as http
 from pathlib import Path
 
+from routing import DEFAULT, Policy, check_budget, flags, request, select, text_reply
 from viewer.usage import timing
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / ".runtime"
-CLIENT = http.build_opener(http.ProxyHandler({}))
 CASES = [
     ("Calcula 37 + 15. Devuelve únicamente el número.", "52"),
     ("Factura FE-20. Devuelve solo la serie antes del guion.", "FE"),
@@ -25,46 +24,30 @@ CASES = [
 ]
 
 
-def request(port, path, body=None):
-    if not 1 <= port <= 65535:
-        raise ValueError("Puerto fuera de rango")
-    url = f"http://127.0.0.1:{port}{path}"
-    data = None if body is None else json.dumps(body).encode()
-    req = http.Request(url, data, {"Content-Type": "application/json"})
-    with CLIENT.open(req, timeout=3 if data is None else 240) as response:
-        return json.load(response)
+def choose(ports, model, probe=request, *, policy=DEFAULT):
+    """Discovery is limited to engines that pass the requested checks."""
+    return select(ports, model, policy, probe).port
 
 
-def choose(ports, model, probe=request):
-    """Fail over before sending a prompt. Never replay a completion."""
-    errors = []
-    for port in ports:
-        try:
-            if probe(port, "/health").get("status") != "ok":
-                raise ValueError("motor ocupado o cargando")
-            ids = [row["id"] for row in probe(port, "/v1/models")["data"]]
-            if model not in ids:
-                raise ValueError("alias distinto")
-            return port
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            errors.append(f"{port} ({exc})")
-    raise RuntimeError("Sin ruta disponible para " + model + " en " + ", ".join(errors))
-
-
-def complete(port, model, prompt):
+def question(model, prompt, output=96):
     data = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 96,
+        "max_tokens": output,
         "temperature": 0,
         "stream": False,
         "chat_template_kwargs": {"enable_thinking": False},
     }
-    result = request(port, "/v1/chat/completions", data)
-    choice = result["choices"][0]
-    if choice["finish_reason"] != "stop":
-        raise RuntimeError("Generación incompleta")
-    return choice["message"]["content"].strip()
+    return data
+
+
+def complete(port, model, prompt, *, output=96, route=None, policy=DEFAULT):
+    data = question(model, prompt, output)
+    if policy.budget:
+        if not route or route.port != port:
+            raise RuntimeError("Se necesita una ruta verificada")
+        check_budget(route, data, policy, request)
+    return text_reply(request(port, "/v1/chat/completions", data), model)
 
 
 def evaluate(port, model):
@@ -89,10 +72,14 @@ def evaluate(port, model):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["demo", "check", "ask", "eval", "agent"])
+    parser.add_argument("action", choices=["demo", "check", "budget", "ask", "eval", "agent"])
     parser.add_argument("prompt", nargs="?")
     parser.add_argument("--ports", nargs="+", type=int, default=[18231, 18232])
     parser.add_argument("--model", default="evolution-4b")
+    parser.add_argument(
+        "--max-tokens", type=int, help="Reserva para ask o budget. Por defecto, 96."
+    )
+    flags(parser)
     args = parser.parse_args()
     if args.action == "demo":
 
@@ -102,20 +89,45 @@ def main():
             return {"status": "ok", "data": [{"id": "demo"}]}
 
         port = choose([18231, 18232], "demo", fake)
-        print(
-            f"SIMULACIÓN OK · principal caído → réplica {port} · cero peticiones reales"
-        )
+        print(f"SIMULACIÓN OK · principal caído → réplica {port} · cero peticiones reales")
         return 0
-    if args.action in ("ask", "agent") and not args.prompt:
+    if args.action in ("ask", "agent", "budget") and not args.prompt:
         parser.error("Se necesita una pregunta")
-    port = choose(args.ports, args.model)
+    if args.budget and args.action not in ("ask", "budget"):
+        parser.error("La comprobación de tokens solo admite ask y budget")
+    if args.max_tokens is not None and (
+        args.action not in ("ask", "budget") or not 1 <= args.max_tokens <= 32768
+    ):
+        parser.error("Se requieren entre 1 y 32.768 tokens para ask o budget")
+    if args.min_context < 0 or not args.model.strip():
+        parser.error("Contexto o alias incorrecto")
+    output = args.max_tokens or 96
+    floor = max(
+        args.min_context,
+        64000
+        if args.action == "agent" and (args.min_context or args.require_gpu or args.require_idle)
+        else 0,
+    )
+    policy = Policy(
+        floor, args.require_gpu, args.require_idle, args.budget or args.action == "budget"
+    )
+    route = select(args.ports, args.model, policy, request)
+    port = route.port
     url = f"http://127.0.0.1:{port}/v1"
     print(f"Ruta verificada {args.model} → {url}", file=sys.stderr)
+    if args.action == "budget":
+        measured = check_budget(route, question(args.model, args.prompt, output), policy, request)
+        print(json.dumps(measured, ensure_ascii=False))
+        return 0
+    if args.action == "check" and policy.enabled:
+        print(json.dumps(route.public(), ensure_ascii=False))
     if args.action == "eval":
         return evaluate(port, args.model)
     if args.action == "ask":
         with timing("ask"):
-            print(complete(port, args.model, args.prompt))
+            print(
+                complete(port, args.model, args.prompt, output=output, route=route, policy=policy)
+            )
     if args.action == "agent":
         agent = RUNTIME / "agent/.venv/bin/python"
         if not agent.exists():
