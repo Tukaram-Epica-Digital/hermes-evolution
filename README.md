@@ -6,7 +6,7 @@
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
-**[Plan maestro](docs/plan-maestro.md) · [Informe visual V25](docs/revision-v25.html) · [Mediciones descargables](data/v25.csv)**
+**[Ensayo V26 en tu equipo](docs/ensayo-v26.md) · [Plan maestro](docs/plan-maestro.md) · [Informe visual V25](docs/revision-v25.html) · [Mediciones descargables](data/v25.csv)**
 
 En dos DGX Spark, Qwen4 acertó **100 de 100 preguntas conocidas y hasta 83 de 100 nuevas** con el perfil de precisión. El [plan](docs/plan-maestro.md) explica qué tareas fallaron y por qué las dos rutas comparten un punto de fallo. Para explorar la comparación sin conexión, abre `docs/revision-v25.html` en el navegador desde el clon.
 
@@ -19,7 +19,7 @@ En dos DGX Spark, Qwen4 acertó **100 de 100 preguntas conocidas y hasta 83 de 1
 | Evitar incompatibilidades | Fijar las versiones de Hermes, Python y llama.cpp y comprobar la huella SHA-256 de los pesos. |
 | Aprovechar tu hardware | Comprobar memoria, disco y programas disponibles. Tú eliges el perfil y el instalador ajusta el modelo, los hilos y el uso de CPU o CUDA. |
 | Empezar sin configurar el servidor a mano | Preparar un perfil aislado en `.runtime/`, abrir el motor solo en el equipo local y conectar Hermes con una ventana de 65.536 tokens. |
-| Saber si el sistema responde bien | Probar seis situaciones de enrutamiento, comparar cuatro respuestas exactas y hacer una consulta real a través de Hermes. También puedes ejecutar un [banco de 100 ejercicios](benchmark.py). |
+| Saber si el sistema responde bien | Probar seis situaciones de enrutamiento, comparar cuatro respuestas exactas y hacer una consulta real a través de Hermes. Prueba el [banco original](benchmark.py) o [400 ejercicios con tres perfiles](docs/ensayo-v26.md). |
 | Seguir trabajando si un motor no arranca | Con una [réplica ya configurada](docs/instalacion.md#dos-nodos), elegir el primer servidor disponible que anuncia el modelo solicitado **antes** de enviar la consulta. |
 | Mantener el servicio activo | El [modo gestionado](docs/servicios.md) instala el motor y una API local con reinicio automático, autenticación y memoria opcional por sesión. |
 | Resolver cálculos con un modelo pequeño | El [modo asistido](docs/servicios.md#comparar-el-cálculo-asistido) deja al modelo elegir la operación y a Python hacer las cuentas. En 100 ejercicios conocidos el 4B pasó de 48 a 100 aciertos. |

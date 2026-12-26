@@ -41,6 +41,8 @@ xdg-open docs/revision-v25.html
 
 El informe permite alternar bancos y consultar los errores por familia. También detalla los ensayos posteriores de extracción. En 72 lecturas de saldo por motor, entregar el entero validado evitó cuatro cambios de cifra. En inventario, el cálculo exacto aún dependía de que el modelo extrajera bien los siete campos. Son pruebas dirigidas y permanecen fuera de la nota de V25.
 
+El [ensayo V26](ensayo-v26.md) reúne los dos bancos de referencia y dos variantes adicionales. Permite comparar el cálculo y la entrega literal del campo con ambos perfiles anteriores.
+
 ## Prioridades y criterios de aceptación
 
 | Frente | Lo que se pudo comprobar | Qué debe pasar antes de ampliar el uso |
