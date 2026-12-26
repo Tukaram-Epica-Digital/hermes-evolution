@@ -1,0 +1,47 @@
+# Conectar Open WebUI con Hermes Agent
+
+[Inicio](../README.md) · [Función 1.5.0](../integrations/openwebui_pipe.py) · [Pruebas del flujo](../integrations/test_stream.py) · [Pruebas de permisos](../integrations/test_pipe.py)
+
+Esta función **Pipe** se instala de forma opcional en una instancia de pruebas de Open WebUI. Mantiene una sesión del agente por usuario y conversación. Si un modelo devuelve una llamada como texto, avisa para que se compruebe el estado de la tarea. Nunca interpreta ni ejecuta ese texto.
+
+## Antes de conectar
+
+Hace falta un **Gateway de Hermes Agent** que admita mensajes en `/v1/chat/completions`, sesiones, claves de idempotencia, eventos `approval.request`, consulta de `/v1/runs/{id}` y decisiones en `/v1/runs/{id}/approval`. El pequeño `gateway.py` incluido en la raíz es un ejercicio de persistencia y carece de esas rutas de aprobación. La instalación rápida no instala Open WebUI ni el Gateway completo.
+
+1. Revisa el archivo de la función. En el entorno de Python que ya contiene `httpx` y `pydantic` puedes ejecutar las pruebas que figuran al final. No necesitan un motor.
+2. En la administración del entorno de prueba, crea una función Pipe a partir de `integrations/openwebui_pipe.py`. Restringe su disponibilidad al usuario que realiza la prueba.
+3. En las opciones privadas configura `BASE_URL` hasta `/v1`, `API_KEY` con el secreto de ese Gateway y `MODEL` con el alias admitido por tu instalación. La URL predeterminada es `http://127.0.0.1:18642/v1` y el alias inicial es `hermes-auto`. En un contenedor, el bucle local corresponde al contenedor. Fuera del bucle local la función exige HTTPS. Conserva el Gateway en la red privada.
+4. Si el entorno ya monta un secreto en `/run/secrets/hermes_lab_gateway`, la función solo lo lee para la URL predeterminada cuando el campo de clave está vacío. Deja los secretos fuera del código, las conversaciones y los registros.
+5. Escoge la función en un chat nuevo. Verifica una pregunta sencilla, una segunda sobre un dato del primer turno y una lectura de un archivo temporal autorizado. Comprueba los eventos del agente y vuelve a cargar la conversación. Usa otro chat para probar que el dato queda aislado.
+
+## Mensajes, herramientas y confirmaciones
+
+La interfaz entrega identificadores de usuario, conversación y mensaje. La función deriva de ellos la sesión y la clave de idempotencia. Envía al agente el último mensaje del usuario. Acepta tras él ciertos intercambios automáticos completos de Open WebUI y excluye sus argumentos y resultados del mensaje. El Gateway conserva el historial.
+
+Cuando aparece una aprobación, la función consulta el estado de la ejecución y comprueba el identificador de la solicitud. Para aceptar hace falta que el diálogo devuelva el booleano verdadero en 120 segundos. Antes de autorizar una sola vez se vuelve a contrastar la generación de la ejecución. Las demás respuestas, errores del diálogo y caducidades solicitan la denegación. Se comprueba también la respuesta del Gateway. Si la comunicación se corta, revisa el estado antes de reintentar.
+
+El proceso mantiene hasta 64 entradas durante cinco minutos. Admite repetir respuestas de hasta 65.536 caracteres y rechaza el uso simultáneo del mismo identificador. Esta memoria es local al proceso. Para varias réplicas o tras un reinicio, la protección depende del Gateway. Una confirmación en la interfaz por sí sola no prueba que la operación terminara.
+
+**Si ves un aviso de llamada sin confirmar**, contrasta la actividad de la sesión y la existencia del resultado. Un fragmento XML mostrado en un chat antiguo no prueba que haya ocurrido la acción. No pegues el fragmento en una terminal. El filtro trata las marcas de control conocidas y deja pasar ejemplos de texto admitidos. No es un comprobador general de la veracidad de lo escrito por el modelo.
+
+## Probar y retirar
+
+```bash
+cd integrations
+python3 -B -m unittest -q test_pipe test_stream
+sha256sum openwebui_pipe.py
+```
+
+Huella comprobada de esta revisión
+
+```text
+6242d1f41aeebdaaa626d8d3bdc0639e8f771c992e4fb312f342c7f96f1f5d28
+```
+
+Para retirarla, desactiva la función en la instancia de prueba, conserva los recibos de operaciones pendientes y retira su acceso al secreto. Si sustituiste otra función en un laboratorio, restaura la copia anterior con sus opciones privadas. No repitas solicitudes con efectos durante la retirada.
+
+## Qué se comprobó en laboratorio
+
+El 26 de diciembre de 2026 la revisión de la huella indicada pasó 34 pruebas de la integración. En Firefox con una instancia temporal de Open WebUI se probaron cuatro mensajes con un emisor sintético, dos de ellos con marcas de llamada. Tras recargar, las cuatro respuestas seguían correctas. También se ensayaron fragmentos partidos, respuestas JSON y texto explicativo.
+
+Con el Gateway y Hermes Agent reales se comprobó una lectura de un archivo temporal y el recuerdo del dato al retirarlo. Una prueba independiente de permisos cubrió cinco decisiones. Aceptar produjo una sola ejecución. Denegar la evitó. Dos pestañas simultáneas con decisiones opuestas produjeron una sola ejecución autorizada. El quinto diálogo caducó a los 120,7 segundos. El registro de esta última serie contó 13 consultas a los motores, sin errores ni reintentos. Son pruebas en un entorno desechable y no certifican la configuración de otra instalación.

@@ -48,7 +48,7 @@ En el laboratorio el selector de DeepSeek distingue peticiones explícitas y sel
 
 Implementar el [contrato de continuidad](arquitectura.md#cómo-implementar-la-continuidad). Encolar una tarea que escriba un marcador único y otra que dependa de la primera. Interrumpir un trabajador desechable después de confirmar el archivo, reasignar, comprobar la huella y rechazar la respuesta tardía. Repetir antes de confirmar. La prueba de pérdida de un nodo completo sigue abierta.
 
-Para cada motor de imagen o vídeo reservar la GPU, producir una muestra sintética, comprobar dimensiones y fotogramas, decodificar con `ffmpeg -v error -xerror -i muestra.mp4 -f null -` y restaurar el servicio. En Open WebUI probar la misma interacción desde dos sesiones. Una aprobación de la primera no debe aparecer en la segunda.
+Para cada motor de imagen o vídeo reservar la GPU, producir una muestra sintética, comprobar dimensiones y fotogramas, decodificar con `ffmpeg -v error -xerror -i muestra.mp4 -f null -` y restaurar el servicio. Con la [función opcional para Open WebUI](open-webui.md) y el Gateway completo, probar la misma interacción desde dos sesiones. Una aprobación de la primera no debe aparecer en la segunda.
 
 ### 8. Restauración y entrega
 

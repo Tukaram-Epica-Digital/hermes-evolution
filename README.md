@@ -79,7 +79,7 @@ El laboratorio amplía esta base con cuatro capacidades. La [guía por fases](do
 - **Selección de modelos y GPU.** AIR decide dónde ejecutar cada tarea según el contexto, las herramientas y la memoria disponible. Los modelos grandes pueden repartirse entre ambos nodos.
 - **Memoria y continuidad.** LCM-X recupera referencias después de comprimir una conversación. El tablero conserva el último resultado confirmado si se interrumpe un trabajador.
 - **Precisión y concurrencia.** Los perfiles de extracción estructurada y las pruebas con varios clientes permiten comparar aciertos, latencia y capacidad antes de cambiar el motor habitual.
-- **Interfaz y multimedia.** Open WebUI y el Gateway gestionan sesiones y autorizaciones. Creative Studio coordina modelos de imagen y vídeo para que compartan recursos con el chat.
+- **Interfaz y multimedia.** La [función para Open WebUI](docs/open-webui.md) conecta las conversaciones y autorizaciones con un Gateway de Hermes Agent configurado por separado. Creative Studio coordina modelos de imagen y vídeo para que compartan recursos con el chat.
 
 ## Referencia histórica de V22
 
