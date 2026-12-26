@@ -74,3 +74,4 @@ def print_quality(name, banks, modes):
 if __name__ == "__main__":
     throughput()
     print_quality("v25.csv", ("v4", "v25"), ("control", "precision"))
+    print_quality("v26.csv", ("v4", "v25", "A", "B"), ("control", "precision", "contracts"))

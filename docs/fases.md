@@ -70,6 +70,8 @@ Inventariar código, versiones, hashes de modelos, archivos de configuración y 
 | V23 | Continuidad del trabajo, recibos y tiempo de recuperación tras una interrupción |
 | V24 | Reanudación con contexto largo, permisos, memoria y perfiles de reparto |
 | V25 | [Revisión de los nueve frentes](plan-maestro.md), pruebas en Firefox y dos bancos de preguntas distintos |
+| V26 | [Resultados de 2.400 tareas con tres perfiles](ensayo-v26.md) y [panel 3D local](panel.md) |
+| V27 | [Comparación de alternativas extraídas de los textos](ensayo-v27.md) |
 
 ## Acta mínima de reproducción
 

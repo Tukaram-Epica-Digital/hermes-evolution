@@ -30,3 +30,23 @@ class Tables(unittest.TestCase):
             with self.subTest(sample=bad[-1]):
                 with self.assertRaises(ValueError):
                     self.parse("\n".join(bad))
+
+    def test_v26_against_complete_public_plan(self):
+        from lab import measure
+        from lab.evaluate import checked_banks, schedule
+
+        plan = list(schedule(checked_banks(), 2, measure.MODES, 100))
+        with (results.DATA / "v26.csv").open() as source:
+            rows = results.quality(source, measure.BANKS, measure.MODES)
+        self.assertEqual(len(plan), len(rows) * 100)
+        self.assertEqual(sum(r[2] for r in rows.values()), 2560)
+        self.assertEqual(sum(r[3] for r in rows.values()), 0)
+        for tag, hits, tools in [
+            ("control", 600, 53),
+            ("precision", 690, 53),
+            ("contracts", 740, 80),
+        ]:
+            arm = [r for k, r in rows.items() if k[2] == tag]
+            self.assertEqual((sum(r[0] for r in arm), sum(r[1] for r in arm)), (hits, tools))
+        self.assertEqual(rows["B", "A", "contracts"][:2], (87, 10))
+        self.assertEqual(rows["v25", "B", "contracts"][:2], (95, 10))

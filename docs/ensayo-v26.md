@@ -69,3 +69,22 @@ Se alternan los perfiles y motores en serie por pregunta. Un motor puede reutili
 | `meets_target` | Requiere 100 tareas, un mínimo de 94 aciertos, 10 herramientas correctas y cero fallos de transporte en esa condición. |
 
 Evalúa cada perfil, motor y banco por separado. Una prueba corta sirve para revisar la integración. Los promedios entre bancos pueden esconder fallos en tareas nuevas. El laboratorio también verifica pesos, disponibilidad de los motores y recursos antes de cada envío. Los números de un 4B local y un 35B distribuido no son intercambiables.
+
+## Resultado medido con Qwen4 en dos DGX Spark
+
+El 26 de diciembre de 2026 se ejecutaron 2.400 tareas con los pesos Qwen4 de 35B y 3B activos. El motor A reparte capas entre dos máquinas. El B se aloja en la segunda. Las letras de los bancos distinguen conjuntos de preguntas. Las de los motores indican la ruta de inferencia. Las dos rutas pueden compartir recursos.
+
+| Banco | Control A / B | Precisión A / B | Campos validados A / B | Herramientas con campos A / B |
+|---|---:|---:|---:|---:|
+| V4 | 91 / 94 | 100 / 100 | 100 / 100 | 10 / 10 |
+| V25 | 78 / 78 | 83 / 79 | 94 / 95 | 10 / 10 |
+| A | 61 / 61 | 79 / 78 | 88 / 88 | 10 / 10 |
+| B | 66 / 71 | 83 / 88 | 87 / 88 | 10 / 10 |
+
+Las tres primeras columnas numéricas indican aciertos de 100 en cada ruta. La última cuenta los 10 casos de herramienta por ruta que están incluidos en esos 100. Las lecturas son simuladas y su autorización está definida en el ejercicio.
+
+El programa recibió respuesta a 2.560 peticiones. Dos interrupciones del lanzador entre tareas obligaron a reanudar después de 1.645 y 1.903 registros, con la misma huella y tras verificar el orden completo. Se conservó cada fallo. Los tiempos son de trabajo en serie, con caché potencial y otras actividades del sistema. El [CSV](../data/v26.csv) permite revisar la mediana, el p95 y el coste por acierto por condición con `python3 scripts/results.py`.
+
+**Qué aporta validar los campos.** Frente a precisión, los aciertos suben de 690 a 740 sobre 800, y las herramientas, de 53 a 80 sobre 80. La lectura se presenta directamente después de comprobar el identificador de llamada y el documento. Se ahorra una segunda petición en cada uno de esos 80 ejercicios. Esta ventaja depende de que la aplicación conozca la operación y el documento autorizado.
+
+Los fallos restantes se concentran en inventario (24), cronología de registros (24), referencias JSON (9) y espacio NVMe (3). Los bancos A y B no cumplen el mínimo de 94 en ningún motor con este método. El siguiente [ensayo V27](ensayo-v27.md) mide si restringir las opciones a datos presentes en el texto mejora esas cuatro familias. La configuración de Hermes se mantiene.

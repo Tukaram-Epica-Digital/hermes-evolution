@@ -1,5 +1,9 @@
 # Plan maestro de Hermes Evolution
 
+**Seguimiento de la revisión.** En el [ensayo V26](ensayo-v26.md) las dos rutas alcanzan el objetivo de calidad en V25 con campos validados. Los dos bancos adicionales se quedan en 87–88 aciertos de 100. El [protocolo V27](ensayo-v27.md) añade otras dos series y separa la selección de datos del cálculo. El [panel 3D](panel.md) permite comprobar qué proceso, modelo y enlace participan durante las pruebas.
+
+## Punto de partida V25
+
 [Inicio](../README.md) · [Fases de instalación](fases.md) · [Datos de V25](../data/v25.csv) · [Informe visual](revision-v25.html)
 
 **Revisión del 26 de diciembre de 2026.** La prioridad es terminar una tarea correcta, con una sola ejecución autorizada y un resultado que resista la recarga. Compara los tiempos por acierto además de los tokens por segundo.
