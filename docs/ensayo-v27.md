@@ -1,6 +1,6 @@
 # V27 · ¿Qué datos eligió el modelo?
 
-[Inicio](../README.md) · [Referencia V26](ensayo-v26.md) · [Selección y validación](../lab/evidence.py) · [Bancos C y D](../lab/transfer.py) · [Pruebas](../tests/test_evidence.py)
+[Inicio](../README.md) · [Referencia V26](ensayo-v26.md) · [Selección y validación](../lab/evidence.py) · [Bancos C y D](../lab/transfer.py) · [Pruebas](../tests/test_evidence.py) · [Separar las filas de la pregunta en V29](cronologia.md)
 
 En V26, 48 de los 60 fallos del perfil con campos se debieron al inventario o a la cronología de un registro. En V27 el modelo elige entre datos presentes en el texto. La aplicación conoce la operación, comprueba los datos devueltos y produce la respuesta.
 

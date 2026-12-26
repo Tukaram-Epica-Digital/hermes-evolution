@@ -72,6 +72,7 @@ Inventariar código, versiones, hashes de modelos, archivos de configuración y 
 | V25 | [Revisión de los nueve frentes](plan-maestro.md), pruebas en Firefox y dos bancos de preguntas distintos |
 | V26 | [Resultados de 2.400 tareas con tres perfiles](ensayo-v26.md) y [panel 3D local](panel.md) |
 | V27 | [Comparación de alternativas extraídas de los textos](ensayo-v27.md) |
+| V29 | [Filtrar y ordenar registros localmente](cronologia.md) y dos series de evaluación adicionales |
 
 ## Acta mínima de reproducción
 
