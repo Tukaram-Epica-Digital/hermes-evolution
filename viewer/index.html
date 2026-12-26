@@ -174,7 +174,7 @@
         </div>
         <div class="meters">
           <div>
-            <small>Generación</small><strong class="rate">—</strong><span> tok/s</span
+            <small>Generación actual</small><strong class="rate">—</strong><span> tok/s</span
             ><svg class="trace" viewBox="0 0 150 26" preserveAspectRatio="none" aria-hidden="true">
               <path />
             </svg>
@@ -190,6 +190,15 @@
             ><svg class="trace" viewBox="0 0 150 26" preserveAspectRatio="none" aria-hidden="true">
               <path />
             </svg>
+          </div>
+        </div>
+        <div class="recent" role="group" aria-label="Cambios recientes de los contadores del motor" hidden>
+          <div><small class="recentSpan">Salida</small><strong class="recentOut">—</strong></div>
+          <div title="Incluye los intervalos en reposo">
+            <small>Media en ese tramo</small><strong class="recentRate">—</strong>
+          </div>
+          <div title="Entrada procesada y entrada reutilizada">
+            <small>Procesada · caché</small><strong class="recentPrompt">—</strong>
           </div>
         </div>
         <div class="gauge"><span class="memoryLabel">Memoria</span><b class="mem">—</b></div>

@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 from . import timing
+from .recent import Recent
 
 PROC = Path("/proc")
 SYS = Path("/sys")
@@ -250,14 +251,15 @@ def metrics(text):
     found = {}
     for line in (text or "").splitlines():
         m = re.fullmatch(
-            r"llamacpp:(tokens_predicted_total|prompt_tokens_total|predicted_tokens_seconds|requests_deferred)\s+([0-9.eE+-]+)",
+            r"llamacpp:(tokens_predicted_total|prompt_tokens_total|prompt_tokens_cached_total|predicted_tokens_seconds|requests_deferred)\s+([0-9.eE+-]+)",
             line,
         )
         if m:
-            found[m[1]] = number(m[2])
+            found[m[1]] = number(m[2]) if m[1] not in found else None
     return dict(
         generated=found.get("tokens_predicted_total"),
         prompt=found.get("prompt_tokens_total"),
+        cached=found.get("prompt_tokens_cached_total"),
         decode=found.get("predicted_tokens_seconds"),
         queued=found.get("requests_deferred"),
     )
@@ -387,6 +389,7 @@ class Probe:
         self.links = links
         self.require_gpu = require_gpu
         self.prev = None
+        self.recent = Recent()
         self.version = 0
 
     def observe(self):
@@ -397,6 +400,7 @@ class Probe:
             worker if self.worker else proc, self.rpc, self.worker, self.links
         )
         point = engine(self.port, proc, card, self.require_gpu, self.use_bind)
+        metrics_at = time.monotonic()
         ceiling = point.pop("ceiling", None)
         if self.timings:
             point.update(timing.completed(proc, ceiling))
@@ -405,6 +409,7 @@ class Probe:
         total, used = memory()
         raw = dict(
             at=now,
+            metrics_at=metrics_at,
             identity=(proc.get("pid"), proc.get("start"), point["model"], point["alias"]),
             read=proc.get("read"),
             mib=card.get("process_mib"),
@@ -437,6 +442,7 @@ class Probe:
         if not same:
             self.version += 1
         node["version"] = self.version
+        node.update(self.recent.observe(raw.get("metrics_at", raw["at"]), raw["identity"], node))
         node["sample_s"] = round(dt, 3) if valid else None
 
         def rate(a, b):

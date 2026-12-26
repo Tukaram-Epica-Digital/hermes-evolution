@@ -16,6 +16,8 @@ def sample(t, stamp):
         amount = 3650 if alias == "Delta 4B" else 16400
         pct = min(1, u / 8) if u < 22 else max(0, (26 - u) / 4)
         rate = round(56 + 6 * math.cos(u + 2 * i), 1)
+        output = round(max(0, min(11, u - 10)) * 55)
+        observed = round(u - 8, 3) if ready and u >= 8.5 else None
         nodes.append(
             dict(
                 device="GB10 · demo",
@@ -48,7 +50,12 @@ def sample(t, stamp):
                 ctx=65536,
                 occupied=round(u * 67),
                 prompt=6250,
-                generated=round(7690 + max(0, min(11, u - 10)) * 55),
+                generated=7690 + output,
+                recent_s=observed,
+                recent_output=output if observed else None,
+                recent_rate=round(output / observed, 3) if observed else None,
+                recent_prompt=(584 if u >= 10 else 0) if observed else None,
+                recent_cached=(80 if u >= 10 else 0) if observed else None,
                 decode=55 if ready else None,
                 last_n=96 if ready else None,
                 last_tps=58.6 if ready else None,

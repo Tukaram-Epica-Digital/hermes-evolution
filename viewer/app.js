@@ -151,6 +151,12 @@ function drawNode(i, n, hasPeer) {
           : 'Esperando otra muestra'),
   )
   set('rate', number(n?.tps, 1))
+  const recent = valid(n?.recent_s) && valid(n?.recent_output)
+  $('.recent', card).hidden = !recent
+  set('recentSpan', recent ? 'Salida · ' + value(n.recent_s, 's', 1) : 'Salida')
+  set('recentOut', recent ? value(n.recent_output, 'tok') : '—')
+  set('recentRate', recent ? value(n.recent_rate, 'tok/s', 2) : '—')
+  set('recentPrompt', recent ? number(n.recent_prompt) + ' · ' + number(n.recent_cached) : '—')
   set('gpu', number(n?.gpu))
   set('process', valid(n?.process_mib) ? number(n.process_mib / 1024, 2) : '—')
   const points = history[i]

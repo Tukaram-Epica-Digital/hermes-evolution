@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from . import demo, probe, usage
+from .recent import counter
 
 STATIC = {
     "/": ("index.html", "text/html"),
@@ -36,6 +37,24 @@ PHASES = (
 )
 
 
+def recent_counts(raw):
+    """Only return a consistent numeric group to the browser, including on an SSH peer."""
+    seconds = raw.get("recent_s")
+    if type(seconds) not in (int, float) or not 0.05 <= seconds <= 60:
+        return None
+    diff = raw.get("recent_output")
+    if not counter(diff) or not counter(raw.get("generated")) or diff > raw["generated"]:
+        return None
+    result = dict(recent_s=seconds, recent_output=diff, recent_rate=round(diff / seconds, 3))
+    for label in ("prompt", "cached"):
+        key = "recent_" + label
+        value = raw.get(key)
+        if counter(value) and counter(raw.get(label)) and value <= raw[label]:
+            result[key] = value
+            result[label] = raw[label]
+    return result
+
+
 def clean(raw):
     """No passthrough of arbitrary remote metadata, request bodies, paths or model output."""
     if not isinstance(raw, dict) or raw.get("phase") not in PHASES:
@@ -49,6 +68,9 @@ def clean(raw):
         }
     )
     data.update(delta=probe.number(raw.get("delta"), -1e9), phase=raw["phase"])
+    recent = recent_counts(raw)
+    if recent:
+        data.update(recent)
     data["uses_rpc"] = raw.get("uses_rpc") is True
     data["rpc_net"] = (
         raw.get("rpc_net") if type(raw.get("rpc_net")) is int and raw["rpc_net"] in (0, 1) else None

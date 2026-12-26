@@ -76,6 +76,7 @@ Las lecturas de GPU requieren `nvidia-smi` y una GPU visible. Las sondas de red 
 |---|---|
 | Modelo | Archivo del proceso identificado por el puerto o alias de `/v1/models`. Los nombres de archivo se reducen al último componente. Un nombre por sí solo no identifica los pesos de forma inequívoca. |
 | Tokens por segundo | Diferencia de tokens decodificados entre dos muestras de las mismas tareas activas. Al cambiar una tarea se espera otra lectura. Las respuestas rápidas pueden terminar entre muestras. |
+| Salida reciente | Diferencia entre contadores de generación de la misma instancia en un tramo observado de hasta 60 s. La media del tramo incluye la espera. También se desglosa la entrada procesada y la reutilizada si hay datos. |
 | Última generación | Con `--timings`, solo si coinciden tarea, tiempos y número de tokens de las tres líneas del motor. El tiempo total incluye la entrada. |
 | Generación media y acumulados | Métricas que anuncia llama.cpp en `/metrics`. El arranque del clon las habilita. Otros servidores pueden carecer de ellas. |
 | Memoria unificada | RAM total menos disponible. En GB10, la memoria asignada a procesos GPU comparte esa capacidad. Sumar ambos indicadores duplicaría memoria. La visualización de los módulos es esquemática. |
@@ -84,6 +85,14 @@ Las lecturas de GPU requieren `nvidia-smi` y una GPU visible. Las sondas de red 
 | Agente | Hasta 128 operaciones medidas del clon. El p50 y el p95 incluyen errores y excluyen las respuestas servidas desde la caché. El contador de Hermes corresponde a procesos `agent`. La API y las consultas directas cuentan aparte. |
 
 Los guiones indican falta de evidencia. Una desconexión interrumpe las curvas. La amplitud de las partículas representa actividad y sentido del flujo, sin equivalencia fija entre cada partícula y un número de bytes.
+
+## Cómo ver una respuesta más corta que el intervalo de muestreo
+
+Abre el panel antes de preguntar y espera a que se vea el tiempo observado en **Salida**. Si el motor ha terminado una respuesta entre dos lecturas, **Generación actual** puede estar a cero aunque la salida del tramo haya crecido. El tiempo junto a la salida identifica cuánta historia continua se pudo medir. La tarjeta conserva como máximo un minuto de observaciones del proceso. Por ejemplo, 60 tokens en un tramo de 15 segundos equivalen a 4 tok/s de media, incluidas las pausas.
+
+El cálculo usa la diferencia de `tokens_predicted_total` en `/metrics`. Se exige un proceso local identificado y un alias estable. Una interrupción mayor de tres segundos, un contador que retrocede, una identidad distinta o una lectura incompleta obligan a establecer una nueva referencia. El tramo desaparece hasta tener dos muestras compatibles. El visor no reconstruye lo ocurrido mientras estuvo cerrado. Cada sonda calcula el tramo de su equipo y las duraciones pueden diferir.
+
+En la prueba de cambio de modelo mantuvimos abierto el mismo visor local durante tres arranques en un puerto. Alternamos 4B en GPU, 2B en CPU y 4B en GPU. Las seis respuestas terminaron antes de medir una velocidad instantánea. En cada arranque, la salida del tramo subió de cero a tres y luego a seis tokens. Las dos peticiones sumaron 30 tokens de entrada procesados y 22 reutilizados. Cada total coincidió con las respuestas del motor. El cambio de proceso y una pausa de más de tres segundos borraron el tramo anterior. En el navegador verificamos las tarjetas en 26 anchos.
 
 ## Cómo leer los tokens del agente
 
