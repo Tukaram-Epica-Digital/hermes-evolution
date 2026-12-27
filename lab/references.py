@@ -20,13 +20,20 @@ SET = re.compile(
     rf"{KEY}(?: es | a | = |: )(?P<code>{CODE})\.?",
     re.IGNORECASE,
 )
-CLEAR = re.compile(rf"(?:olvida|elimina|borra|retira) {KEY}\.?")
+WITHDRAW = r"(?:olvida|elimina|borra|retira|revoca|descarta|invalida|quita|anula|no uses)"
+# Timing modifiers can be mistaken for part of a name. The catalogue has no
+# deadline semantics, so an order with such a qualifier cannot be accepted.
+TEMPORAL = r"(?:todavía|aún|ahora|hoy|mañana|ayer|de momento|temporalmente|por el momento|por ahora)"
+CLEAR = re.compile(rf"{WITHDRAW} (?!.* {TEMPORAL}\.?$){KEY}\.?")
 ALL = re.compile(
-    r"(?:olvida|elimina|borra|retira) (?:todas )?(?:las |mis )?(?:referencias|códigos|identificadores|folios)\.?"
+    rf"{WITHDRAW} "
+    r"(?:(?:todas )?(?:(?:las|mis) )?referencias(?: reservadas)?"
+    r"|(?:todos )?(?:(?:los|mis) )?(?:códigos|identificadores|folios))\.?"
 )
 UPDATE = re.compile(
-    r"\b(?:anula|olvida|elimina|borra|retira|revoca|caducó|cambia|actualiza|corrige|sustituye|modifica|invalida|ignora|descarta|ya no|no uses|no utilices)\b"
+    rf"\b(?:{WITHDRAW}|caducó|cambia|actualiza|corrige|sustituye|modifica|ignora|ya no|no utilices)\b"
 )
+PLURAL = re.compile(r"\b(?:referencias|códigos|identificadores|folios)\b")
 BLOCKED = re.compile(
     r"(?:contraseña|clave|credencial|password|token|secreto|autorización|permiso|acceso|ejecuta|herramientas?)"
 )
@@ -53,6 +60,22 @@ def question(text):
     return key(m)
 
 
+MISSING = "DESCONOCIDA"
+
+
+def literal_request(text):
+    """Recognize only a request for the literal code with an explicit unknown answer."""
+    if not question(text):
+        return False
+    s = line(text).lower()
+    return s.startswith(("sin herramientas. ", "sin herramientas, ")) and bool(
+        re.search(
+            r" (?:devuelve|responde)(?: con)? (?:solo|únicamente) el código, o desconocida si no aparece\.?$",
+            s,
+        )
+    )
+
+
 @dataclass(frozen=True)
 class Link:
     code: str
@@ -74,8 +97,10 @@ def find(rows, query):
         first = line(text)
         folded = first.lower()
         m = SET.fullmatch(first)
-        if m and key(m) == wanted and re.fullmatch(CODE, m["code"]):
-            if BLOCKED.search(first.lower()):
+        if m:
+            if key(m) != wanted:
+                continue
+            if BLOCKED.search(folded) or not re.fullmatch(CODE, m["code"]):
                 return None
             if m["action"].lower() in ("corrige", "actualiza"):
                 result = Link(m["code"], index)
@@ -84,14 +109,19 @@ def find(rows, query):
                 result = Link(m["code"], index)
             elif result.code != m["code"]:
                 ambiguous = True
-        elif ALL.fullmatch(folded) or (
-            (forget := CLEAR.fullmatch(folded)) and key(forget) == wanted
-        ):
+            continue
+        forget = CLEAR.fullmatch(folded)
+        if forget and key(forget) != wanted:
+            continue
+        if forget or ALL.fullmatch(folded):
+            # As before, bulk withdrawal clears the whole candidate list, not the source.
             result = None
             ambiguous = False
-        elif UPDATE.search(text.lower()) and (
-            wanted[1] in text.lower() or "referencias" in text.lower()
-        ):
+            continue
+        # An incomplete update must not leave the previous code as the only candidate.
+        # This also handles text that was too long or contained unusual whitespace.
+        probe = folded or " ".join(unicodedata.normalize("NFC", text).lower().split())
+        if UPDATE.search(probe) and (wanted[1] in probe or PLURAL.search(probe)):
             result = None
             ambiguous = True
     return result if not ambiguous else None

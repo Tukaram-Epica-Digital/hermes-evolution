@@ -159,7 +159,8 @@ def render(rows):
 
 
 def current():
-    require(sha((ROOT / "lab/references.py").read_bytes()) == PARSER)
+    # The measurements predate changes to plural revocations in the live reader.
+    require(sha((ROOT / "lab/archive/references_v59.py").read_bytes()) == PARSER)
     raw = DATA.read_bytes()
     require(sha(raw) == TRIAL)
     more = DIRECT.read_bytes()

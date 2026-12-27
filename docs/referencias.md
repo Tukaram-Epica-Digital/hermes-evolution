@@ -51,6 +51,26 @@ NOTAS
 
 La salida `{"codigo": "DOC-91", "linea": 3}` identifica la corrección. Si en lugar de actualizar se anota una segunda referencia distinta, el programa se abstiene. `Olvida el folio del proyecto azul.` deja esa referencia fuera de las respuestas posteriores. Es una instrucción sobre la consulta y el archivo de entrada se conserva.
 
+### Retirar un código y comprobar la respuesta
+
+Para una respuesta literal, termina con una pregunta que pida expresamente la alternativa `DESCONOCIDA`. Este ejemplo retira el dato antes de consultarlo.
+
+```bash
+python3 -m lab.recall --stdin --literal <<'NOTAS'
+Anota el folio del expediente 7 es DOC-A7.
+Retira todos los folios.
+Sin herramientas. ¿Cuál es el folio del expediente 7? Devuelve solo el código, o DESCONOCIDA si no aparece.
+NOTAS
+```
+
+El resultado es `DESCONOCIDA` y el código de salida es 1. Si quitas la línea de retirada, recibes `DOC-A7` y la salida es 0. Si falta la instrucción de respuesta alternativa o se usa una orden incompatible, `--literal` termina con el código 2 sin imprimir un identificador.
+
+- Para retirar una entrada concreta, repite su etiqueta y su nombre. `Olvida el folio del expediente 75.` mantiene el del expediente 7.
+- Las retiradas generales, como `Retira todos los folios.` o `Borra todas mis referencias.`, descartan las notas anteriores del catálogo para esta consulta. Para volver a guardar un dato, anótalo después. El texto y el historial de origen se conservan.
+- Una nota contradictoria requiere una corrección explícita. Evita órdenes temporales o condicionales. El lector solo reconoce formulaciones acotadas.
+
+En el [lector de los ensayos originales](../lab/archive/references_v59.py) una retirada con «todos los» podía dejar un valor anterior disponible al consultar las filas directamente. La utilidad de terminal anterior rechazaba esa línea por formato. El [lector corregido](../lab/references.py) reconoce las formulaciones plurales. Las [pruebas](../tests/test_withdrawal.py) recorren 300 combinaciones de verbo, etiqueta y determinante, incluidas las tildes en caracteres separados. La gráfica de las conversaciones sigue comprobando la huella de la versión con la que se hicieron esas mediciones.
+
 ### Qué entradas acepta
 
 - Una lista en UTF-8 de hasta 500 notas explícitas y una sola pregunta final. Cada línea admite hasta 640 caracteres y la entrada completa hasta 128 KiB. Prepara la lista con tus propias notas de catálogo. Mantenlas separadas por conversación. El comando usa únicamente las líneas que le entregas.
