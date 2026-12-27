@@ -82,6 +82,32 @@ class Link:
     source: int
 
 
+TOOL_ONLY = re.compile(
+    r"(?:^|(?<=[.?!]) )no (?:uses|utilices) "
+    r"(?:(?:las )?herramientas(?: externas)?|ninguna herramienta)[.!]?$"
+)
+QUOTED_NOTE = re.compile(
+    r"«[^«»\r\n]+»\.? es (?:solo )?(?:una cita, no la apliques|un ejemplo, no lo apliques)\.?"
+)
+
+
+COMPOUND = re.compile(r"\b(?:ni|y|o|junto|además|hasta|excepto|salvo)\b")
+
+
+def _possible_update(probe, cleaned):
+    """Exclude a separate instruction about tools, never a withdrawal about the record.
+
+    These exceptions are used only on the fallback path. They cannot transform
+    an unrecognised sentence into an assignment or conceal another instruction.
+    Keep the conservative rule for truncated or malformed input.
+    """
+    if cleaned:
+        if QUOTED_NOTE.fullmatch(probe):
+            return False
+        probe = TOOL_ONLY.sub("", probe)
+    return bool(UPDATE.search(probe))
+
+
 def find(rows, query):
     """Rows are ordered pairs of integer source and first line, pre-filtered by session."""
     wanted = question(query)
@@ -112,6 +138,15 @@ def find(rows, query):
             continue
         forget = CLEAR.fullmatch(folded)
         if forget and key(forget) != wanted:
+            label, subject = key(forget)
+            if (
+                label == wanted[0]
+                and COMPOUND.search(subject)
+                and re.search(rf"(?:^| ){re.escape(wanted[1])}(?: |$)", subject)
+            ):
+                # A conjunction or qualifier may name more than one object.
+                result = None
+                ambiguous = True
             continue
         if forget or ALL.fullmatch(folded):
             # As before, bulk withdrawal clears the whole candidate list, not the source.
@@ -121,7 +156,7 @@ def find(rows, query):
         # An incomplete update must not leave the previous code as the only candidate.
         # This also handles text that was too long or contained unusual whitespace.
         probe = folded or " ".join(unicodedata.normalize("NFC", text).lower().split())
-        if UPDATE.search(probe) and (wanted[1] in probe or PLURAL.search(probe)):
+        if _possible_update(probe, first) and (wanted[1] in probe or PLURAL.search(probe)):
             result = None
             ambiguous = True
     return result if not ambiguous else None

@@ -116,3 +116,24 @@ Se hicieron 24 peticiones en dos motores con Qwen4. Las preguntas trataban sobre
 Las 15 propuestas tenían nombre, identificador y argumentos con forma de objeto JSON. No se comprobó su acierto semántico. Ningún flujo contenía una etiqueta de herramienta en el texto ni datos en el canal de razonamiento. Una respuesta ante dos paquetes disponibles se cortó en el máximo de 160 tokens. Se conservó como interrupción.
 
 En un control aparte se envió una envoltura XML ficticia dividida en cada posición posible y después carácter por carácter. Las 99 variantes dieron el aviso sin mostrar el contenido de la llamada. En ambos ensayos hubo cero ejecuciones de herramientas. Estas pruebas no identifican el Pipe instalado en otra instancia ni prueban que el mensaje de aquella sesión siguiera el mismo camino.
+
+## V80 · ¿Basta con dar ejemplos?
+
+Se volvieron a presentar las mismas 70 preguntas por condición y motor del ensayo V67. Se mantuvieron el mensaje de usuario, la herramienta ficticia, la elección automática y la evaluación estricta. Se rotaron los turnos entre las dos rutas y tres instrucciones de sistema. La primera es la pauta de V67. La segunda pide expresamente dejar vacío el texto al proponer una lectura. La tercera añade dos ejemplos de elección y duda. El motor A es el repartido entre dos equipos y B es la réplica.
+
+| Motor e instrucción | J / 10 | Vigente primero / 20 | Vigente último / 20 | Aclarar / 20 | Total / 70 | p95 | Tiempo por acierto |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A · Pauta | 10 | 9 | 8 | 0 | 27 | 2,10 s | 3,22 s |
+| A · Estricta | 10 | 13 | 16 | 20 | 59 | 1,13 s | 0,97 s |
+| A · Ejemplos | 10 | 20 | 20 | 20 | 70 | 1,03 s | 0,80 s |
+| B · Pauta | 10 | 15 | 8 | 0 | 33 | 1,57 s | 1,78 s |
+| B · Estricta | 10 | 16 | 19 | 20 | 65 | 0,75 s | 0,64 s |
+| B · Ejemplos | 9 | 15 | 18 | 20 | 62 | 0,73 s | 0,65 s |
+
+**Los ejemplos ayudaron de forma distinta según la ruta.** El motor A acertó las 70 decisiones. En B la instrucción estricta obtuvo tres aciertos más que la de ejemplos. Ninguna instrucción completó el banco entero en los dos motores. El coste por acierto incluye el tiempo de todas las solicitudes de la celda, también las fallidas. El p95 usa la posición superior de los tiempos ordenados.
+
+En 46 de las 420 respuestas llegaron juntos texto y propuesta nativa. En las 46, el identificador de la propuesta coincidía con el esperado. El resultado sigue siendo incorrecto según la regla de formato. Para contabilizar este detalle se inspeccionó una copia de la estructura. Ninguna propuesta se ejecutó ni se reenvió. Las dos instrucciones nuevas resolvieron todos sus casos ambiguos con la palabra exacta `ACLARAR`. La pauta original devolvió texto diferente sin llamada en los 40 casos de duda. La prueba no valora si otra frase sería una buena explicación para una persona.
+
+Este ensayo mide una sola decisión de lectura y utiliza preguntas ya conocidas. El resultado no certifica el resto de tareas ni un cambio de motor en el servicio. Las cifras de V67 corresponden a otra ejecución y se conservan por separado.
+
+Desde el clon, `python3 -B -m lab.choice_report` comprueba la huella de las [instrucciones](../lab/tool_choices.py), la secuencia y los [420 resultados anónimos](../data/decision.csv). Añade `--json` para ver las causas por motor. Las columnas guardan posición desde cero, categoría, diagnóstico de las respuestas mixtas y tiempo en nanosegundos. La serie se reconstruye sin enviar solicitudes.

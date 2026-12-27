@@ -108,6 +108,22 @@ Las consultas se enviaron en grupos concurrentes. Hubo 13 respuestas con el cód
 
 Las 16 consultas tardaron una mediana de 0,374 s y un máximo de 0,439 s en completarse desde Python. La prueba usó el Gateway real en una instancia aislada y sin herramientas. No midió el tiempo de presentación en el navegador. Un ensayo independiente con SQLite temporal comprobó 256 búsquedas entre ocho identidades. El ajuste sigue limitado al laboratorio y al formato explícito descrito arriba.
 
+## Cambios mientras se resume otra conversación
+
+Se repitió la prueba en tres conversaciones con el mismo saludo. Dos personas compartían el identificador de chat y una de ellas tenía además otra conversación distinta. Una corrección en el segundo historial terminó mientras se resumía el primero. Se consultó el tercero antes de que terminara la respuesta al primero. La prueba inicial con anexos cortos no generó ningún resumen y se descartó para medir concurrencia.
+
+Con el [lector original de V69](../lab/archive/references_v69.py), pedir al asistente que prescindiera de las herramientas podía invalidar una referencia anterior. El lector también trataba una corrección citada y rechazada como una edición dudosa. Se ajustó el [reconocimiento de referencias](../lab/references.py) y se repitió el guion con otros códigos.
+
+| Serie | Anotaciones | Peticiones literales | Preguntas coloquiales | Mensajes correctamente separados |
+|---|---:|---:|---:|---:|
+| Inicial | 18/18 | 6/10 | 7/9 | 74/74 |
+| Ajuste, primera repetición | 18/18 | 10/10 | 9/9 | 74/74 |
+| Ajuste, segunda repetición | 18/18 | 10/10 | 9/9 | 74/74 |
+
+Las peticiones literales se resolvieron sin pasar por el modelo. En cada repetición con el ajuste se entregaron nueve identificadores y una respuesta de referencia desconocida tras la retirada. Las nueve preguntas coloquiales sí llegaron al motor en cada serie. Hubo dos resúmenes por serie y ninguna referencia cruzada entre conversaciones. Guardar correctamente una respuesta tampoco garantiza que sea exacta, como muestra la primera fila.
+
+Las frases de este ensayo siguen un guion y los identificadores se generan para cada repetición. Una petición ambigua de retirar el dato mantiene el resultado como desconocido. El código de prueba no instala un lector en otras conversaciones. Para comprobar los límites de las frases reconocidas, desde el clon ejecuta `python3 -B -m unittest discover -s tests -p test_reference_dialogue.py`.
+
 ## Verificar la gráfica
 
 Abre `docs/pausas.html` desde el clon o guarda ese único archivo en otro equipo. Elige el motor que hizo el resumen y una de las tres sesiones. Las barras 1 a 12 muestran el tiempo de respuesta visible. La 13 comienza al aprobar la operación. Las letras A, B y C corresponden a las tres consultas sobre datos anteriores. Puedes usar las flechas, Inicio y Fin.

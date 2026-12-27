@@ -16,6 +16,8 @@ En las [dos series nuevas de V64](docs/partes.md#resultados-de-v64), el lector d
 
 Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el navegador desde el clon. Puedes alternar entre aciertos, herramientas, p95 y segundos por acierto. «Ver cifras» muestra las ganancias y las pérdidas por familia.
 
+Si Open WebUI muestra `<tool_call>` o deja la respuesta vacía, [comprueba cómo llegó el mensaje](docs/flujo-chat.md) antes de repetir la acción. En el [ensayo de memoria entre conversaciones](docs/referencias.md#cambios-mientras-se-resume-otra-conversación) puedes ver qué ocurre al corregir un dato durante un resumen.
+
 ## Telemetría en directo
 
 [![Vista de demostración del panel 3D con dos modelos, memoria, tráfico y actividad](assets/panel.jpg)](docs/panel.md)

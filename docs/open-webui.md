@@ -4,6 +4,8 @@
 
 Esta función **Pipe** se instala de forma opcional en una instancia de pruebas de Open WebUI. Mantiene una sesión del agente por usuario y conversación. Si un modelo devuelve una llamada como texto, avisa para que se compruebe el estado de la tarea. Nunca interpreta ni ejecuta ese texto.
 
+Si aparecen etiquetas de herramienta, una respuesta vacía o dos chats que parecen compartir el saludo, sigue el [diagnóstico de la ruta del mensaje](flujo-chat.md). Permite distinguir una llamada escrita de una operación registrada y comprobar cómo se inició la sesión sin publicar los mensajes.
+
 ## ¿Está instalada la función que probaste?
 
 ### En el navegador y sin conexión

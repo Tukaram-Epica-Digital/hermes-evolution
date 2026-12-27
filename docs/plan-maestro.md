@@ -2,6 +2,10 @@
 
 [Comparador para abrir sin conexión](comparacion.html) · [Verificar las tablas](evaluacion.md#comparar-los-ensayos-desde-el-clon) · [Función para Open WebUI](open-webui.md)
 
+El [diagnóstico de Open WebUI](flujo-chat.md) cubre el texto que parece una herramienta, la falta de respuesta y la coincidencia entre sesiones que empiezan igual. El [ensayo de memoria](referencias.md#cambios-mientras-se-resume-otra-conversación) pasó de 31 a 37 aciertos en 37 turnos. Una segunda ejecución repitió los 37 aciertos. Son resultados del laboratorio. Sigue siendo necesario comprobar el cliente que utiliza cada persona antes de modificarlo.
+
+En la [prueba de instrucciones V80](llamadas.md) la pauta con ejemplos acertó 70 de 70 en el motor repartido y 62 de 70 en la réplica. Ninguna de las tres pautas satisfizo el criterio de la prueba en ambos motores. Se mantuvo la ruta existente.
+
 **Seguimiento de la revisión.** En el [ensayo V26](ensayo-v26.md), la validación por campos alcanzó la meta en V25 pero no en las dos series nuevas. Al [elegir datos presentes en la pregunta](ensayo-v27.md), V27 logró 396/400 en las dos siguientes series y 1.179/1.200 en conjunto. Volvió a fallar el umbral en V25 con 92 y 93 aciertos. Se mantienen los fallos al evaluar cualquier cambio de servicio.
 
 La [comparación de cronología V29](cronologia.md#resultados-de-v29) corrigió 17 errores de 160 consultas temporales sin perder otros aciertos. La nueva serie E quedó en 92 y 91 por motor, por debajo de los 94 exigidos. Los fallos de esa serie proceden de las preguntas de NVMe. Los mismos 37 errores de inventario, prioridad y lecturas de disco aparecen en ambos métodos. Se conserva el selector explícito para las consultas con estado y orden ya conocidos. No se cambia el perfil general del agente.
