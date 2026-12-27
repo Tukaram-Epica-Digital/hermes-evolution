@@ -8,6 +8,8 @@ Para ver datos medidos en vez del ejemplo, ejecuta `python3 -m viewer --replay` 
 
 ## Comprobar un parte sin conexión
 
+Si tienes campos etiquetados con coma decimal, el [lector de partes](partes.md) reconoce las posiciones y conserva hasta tres decimales. Para indicar tú el orden de tres enteros, sigue estos pasos.
+
 La [calculadora](../lab/readings.py) admite un texto breve en español con tres enteros de hasta nueve cifras, cada uno seguido de un espacio y `GiB`. Está pensada para una sola carga. Evita signos, decimales, otros números y unidades mezcladas. Usa primero `--mostrar` para ver las posiciones y confirma su significado al dar `--orden`.
 
 ```bash
