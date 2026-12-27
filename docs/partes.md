@@ -38,3 +38,25 @@ printf '%s\n' "$tabla" | python3 -m lab.receipts --stdin prioridad
 - La salida correcta es un objeto JSON en una línea. Si el lector devuelve el código 2, revisa el parte. También puedes indicar las posiciones de forma manual en las calculadoras de [lecturas](lecturas.md) e [inventario](inventario.md).
 
 La herramienta trabaja bajo petición desde la terminal. No se conecta a tus conversaciones ni modifica la configuración de Hermes. Sus reglas se prepararon con ejemplos conocidos. Para evaluar el acierto hay que distinguir esos ejemplos de los redactados una vez fijado el lector.
+
+## Comparación con el modelo
+
+El [lector publicado](https://github.com/Tukaram-Epica-Digital/hermes-evolution/tree/f35122e7b0ebb2ef28e0abb6aaac8318882aa905) se fijó antes de redactar las [series K y L](../lab/receipt_cases.py). Su SHA-256 es `705d00769a2d7e65513b9d22b32c47e6c8b1f5ee789e76c1f550f8017ad16b19`. Las dos series aportan 200 textos distintos a los 1.000 anteriores. Las creó el mismo equipo que redactó el lector y están orientadas a los formatos descritos.
+
+K incluye etiquetas breves. L combina frases reconocidas y variantes fuera de la gramática. En cada serie hay diez ejemplos de cada familia. Las tres familias del lector reúnen 60 de los 200 textos. Los otros 140 sirven para comprobar el resto de la ruta, incluidas 20 consultas ficticias de una herramienta de lectura. El integrador ya conoce el tipo de tarea.
+
+- **Consulta** usa el procedimiento de V29 con la auditoría de campos de V52. La serie de saldos ficticios es la misma que en B.
+- **Partes** intenta la lectura local para los tres tipos admitidos. Si el lector se abstiene, continúa por Consulta. Cuando hay resultado local se conserva incluso si es erróneo. La operación nunca interpreta una etiqueta de prueba como permiso de ejecución.
+
+La [prueba](../lab/receipt_trial.py) hace una medición independiente de cada ruta por pregunta y motor. La primera posición rota de forma equilibrada. Se permiten prefijos ya procesados. Ambos recorridos miden el tiempo desde la elección de ruta hasta el resultado, antes de auditar los campos. La cola previa al cliente queda fuera. Una cantidad final acertada con valores de entrada incorrectos cuenta como fallo. Una entrega exige una única consulta nativa al registro permitido y la devolución exacta del saldo. Los errores de transporte detienen el ensayo.
+
+```bash
+# Verificar las preguntas, las referencias y la huella sin red
+python3 -m lab.receipt_trial
+# Con dos motores locales de prueba que sirvan el mismo alias
+python3 -m lab.receipt_trial --model evolution-4b --ports 18231 18232
+```
+
+El protocolo completo suma 800 turnos en dos motores. El número de solicitudes al modelo depende de las lecturas locales. El [plan](plan-maestro.md) exige al menos 94 aciertos por cada 100 preguntas y las diez lecturas correctas en cada combinación de serie y motor. Además se comprobarán los errores de transporte, las pérdidas frente al control y los aciertos obtenidos solo por coincidencia. El ensayo se limita al laboratorio.
+
+Las diez series de V52 contienen preguntas conocidas durante el desarrollo. Sobre ellas se puede consultar qué habría cambiado al sustituir las respuestas admitidas por el lector y conservar todas las demás. Ese cálculo exploratorio reutiliza las respuestas de Consulta y excluye las comparaciones de tiempo.
