@@ -78,6 +78,8 @@ En inventario, Posiciones llegó a la cifra esperada en 89 ocasiones. Solo **76*
 
 Consulta cumplió las tres condiciones en 17 de las 20 combinaciones de banco y motor. Falló en E con ambos motores y en J con A. Posiciones solo cumplió en cinco. Sigue abierta la revisión de las peticiones con varias referencias. El [comparador](comparacion.html) permite abrir cada banco y ver el balance por familia.
 
+El [ensayo de propuestas de herramienta](llamadas.md#ensayo-v67) distingue los motivos de rechazo en las nuevas consultas y las mantiene separadas del registro original de V52.
+
 ### Recalcular las cifras desde el clon
 
 ```bash

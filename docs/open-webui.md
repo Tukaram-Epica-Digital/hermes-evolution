@@ -59,6 +59,8 @@ El proceso mantiene hasta 64 entradas durante cinco minutos. Admite repetir resp
 
 **Si ves un aviso de llamada sin confirmar**, contrasta la actividad de la sesión y la existencia del resultado. Un fragmento XML mostrado en un chat antiguo no prueba que haya ocurrido la acción. No pegues el fragmento en una terminal. El filtro trata las marcas de control conocidas y deja pasar ejemplos de texto admitidos. No es un comprobador general de la veracidad de lo escrito por el modelo.
 
+Para distinguir una propuesta nativa de una llamada escrita como texto entre el motor y el agente, consulta el [lector local de respuestas](llamadas.md). Sirve para examinar una respuesta completa sin ejecutar ninguna operación.
+
 ## Probar y retirar
 
 ```bash
