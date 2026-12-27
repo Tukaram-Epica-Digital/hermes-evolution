@@ -60,7 +60,27 @@ class InputPace(unittest.TestCase):
         self.assertEqual((out["input_span_n"], out["input_span_s"]), (24, 12))
         self.assertEqual(len(track.points), 25)
         out = track.observe(250.36, IDENTITY, report(501))
-        self.assertEqual((out["input_span_n"], out["input_span_s"]), (24, 11.86))
+        self.assertEqual(out["input_span_n"], 24)
+        self.assertAlmostEqual(out["input_span_s"], 11.86)
+
+    def test_rate_is_rounded_only_for_display(self):
+        data = dict(
+            active=1,
+            phase="active",
+            stamp=time.time(),
+            ctx=262144,
+            count=1,
+            input_done=210944,
+            input_reused=17692,
+            input_capacity=262144,
+            input_step_s=0.5,
+            input_step_n=0,
+            input_span_s=11.506699562072754,
+            input_span_n=6144,
+        )
+        after = server.clean(server.clean(data))
+        self.assertAlmostEqual(after["input_span_rate"], 533.9498060982878)
+        self.assertLess(after["input_span_rate"], 533.95)
 
     def test_gaps_and_identity_changes_restart(self):
         for at, identity, data in (

@@ -53,7 +53,8 @@ def clean(raw):
             break
         result[key + "_s"] = seconds
         result[key + "_n"] = tokens
-        result[key + "_rate"] = round(tokens / seconds, 2)
+        # Round once in the locale formatter. A second rounding can change the last digit.
+        result[key + "_rate"] = tokens / seconds
     return result
 
 
@@ -89,8 +90,8 @@ class Reading:
         result = dict(input_done=processed, input_reused=reused, input_capacity=capacity)
         if len(self.points) > 1:
             prev, done = self.points[-2]
-            result.update(input_step_s=round(at - prev, 6), input_step_n=processed - done)
+            result.update(input_step_s=at - prev, input_step_n=processed - done)
             first, base = self.points[0]
             if len(self.points) >= 3 and at - first >= 2:
-                result.update(input_span_s=round(at - first, 6), input_span_n=processed - base)
+                result.update(input_span_s=at - first, input_span_n=processed - base)
         return result

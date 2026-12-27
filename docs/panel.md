@@ -96,7 +96,7 @@ En una [prueba de visión de 256k](contexto-visual.md) aparecieron las siguiente
 
 | Entrada · 11,5 s | Últimos 0,50 s | Nuevos · caché | Contexto · tokens |
 |---:|---:|---:|---:|
-| 534,0 tok/s | 0,0 tok/s | 210.944 · 17.692 | 230.684 / 262.144 |
+| 533,9 tok/s | 0,0 tok/s | 210.944 · 17.692 | 230.684 / 262.144 |
 
 En ese medio segundo el contador permaneció quieto. En los 11,5 segundos anteriores el motor completó otros 6.144 tokens nuevos. De 962 muestras en dos consultas, 823 permitieron calcular la media. En **692 de las 823** el último intervalo marcó cero mientras la media seguía siendo positiva. Un contador puede avanzar a saltos entre lotes. La ocupación puede incluir un lote en curso.
 
