@@ -100,6 +100,8 @@ def recording():
                 process_mib=row["primary_mib"],
                 delta=gain,
                 read=row["process_bps"],
+                # The nine samples with slot telemetry all came from a single-slot process.
+                count=1 if row["input_capacity"] is not None else None,
                 ctx=row["input_capacity"],
                 occupied=row["occupied"],
                 active=row["active"],

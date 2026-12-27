@@ -1,3 +1,5 @@
+import { readoutData, frontSample } from './front.js'
+
 // GPU and I/O activity use independent measurements. Nothing flows while counters are stale.
 try {
   const T = await import('/three181.js')
@@ -254,6 +256,74 @@ try {
     group.visible = false
     return { group, rotors }
   }
+
+  function makeReadout(body) {
+    const face = texture(900, 220, () => {})
+    const board = mesh(
+      body,
+      new T.PlaneGeometry(1.99, 0.525),
+      plain(0xffffff, { map: face, transparent: true, depthWrite: false }),
+      0,
+      -0.085,
+      1.339,
+    )
+    board.visible = false
+    board.renderOrder = 3
+    return { face, board, key: '', value: null }
+  }
+
+  function paintReadout(display, reading, i) {
+    display.value = reading
+    if (!reading) return
+    const { kind, left, right, value, ratio, reuse } = reading
+    const key = [kind, left, right, value, ratio, reuse].join('|')
+    if (display.key === key) return
+    display.key = key
+    const g = display.face.image.getContext('2d')
+    g.clearRect(0, 0, 900, 220)
+    g.fillStyle = 'rgba(4,12,22,0.985)'
+    g.beginPath()
+    g.roundRect(4, 4, 892, 212, 29)
+    g.fill()
+    g.lineWidth = 5
+    g.strokeStyle = i ? '#3b728d' : '#956448'
+    g.stroke()
+    const tone =
+      kind === 'weights' ? '#ffcd76' : kind === 'net' ? '#8bdbff' : kind === 'idle' ? '#b8d2ea' : '#77ffda'
+    g.fillStyle = tone
+    g.textAlign = 'left'
+    g.font = 'bold 54px sans-serif'
+    g.fillText(left, 41, 73, 340)
+    g.textAlign = 'right'
+    g.font = 'bold 56px sans-serif'
+    g.fillText(right, 859, 73, 447)
+    g.textAlign = 'center'
+    g.fillStyle = '#f6fbff'
+    g.font = 'bold 67px sans-serif'
+    g.fillText(value, 450, 157, 830)
+    if (Number.isFinite(ratio)) {
+      g.fillStyle = '#334a5c'
+      g.fillRect(44, 179, 812, 15)
+      g.fillStyle = kind === 'idle' ? '#47d8c6' : tone
+      g.fillRect(44, 179, 812 * ratio, 15)
+      if (reuse > 0) {
+        g.fillStyle = '#ffc170'
+        g.fillRect(44, 179, 812 * reuse, 15)
+      }
+    }
+    display.face.needsUpdate = true
+  }
+
+  function showReadout(display, i, visible) {
+    const d = display.value
+    display.board.visible = !!(visible && d)
+    const key = 'face' + i
+    if (display.board.visible) {
+      const value = [d.kind, d.left, d.right, d.value].join('|')
+      if (canvas.dataset[key] !== value) canvas.dataset[key] = value
+    } else if (canvas.dataset[key] != null) delete canvas.dataset[key]
+  }
+
   function buildNode(i) {
     const chassis = add(new T.Group(), root, i ? 2.45 : -2.45, 0, 0)
     const body = add(new T.Group(), chassis),
@@ -407,6 +477,7 @@ try {
     add(tag, chassis, 0, 1.57, -0.25)
     return {
       chassis,
+      front: makeReadout(body),
       chip,
       modules,
       nvme,
@@ -512,6 +583,7 @@ try {
       u.read = m?.rpc ? 0 : Math.max(0, m?.read || 0)
       u.growth = Math.max(0, m?.delta || 0)
       const route = m?.rpc && r.routes?.find((x) => x.port === m.port)
+      paintReadout(u.front, readoutData(frontSample(r, i, state.flow[i], route)), i)
       const primary = route && state.flow[0]?.m
       const receiving = primary?.peers?.includes(m.port) && (primary?.loading || u.growth > 0)
       const tx = receiving && r.links?.[route.net]?.tx
@@ -535,6 +607,7 @@ try {
     const mix = state.paused || state.record?.pause ? 1 : 1 - Math.exp(-dt * 5.7)
     u.open += (target - u.open) * mix
     const o = u.open
+    showReadout(u.front, i, n && o > 0.72 && state.mode !== 'parts' && state.mode !== 'solid')
     const explode = state.mode === 'parts'
     u.spread += ((explode ? 1 : 0) - u.spread) * mix
     const lift = u.spread
@@ -660,11 +733,12 @@ try {
       (state.mode !== 'route' || manual || Math.abs(controls.target.x - u.chassis.position.x) < 3.13) &&
       (o > 0.55 || (!!n.storage.models.some((m) => m.gen?.active) && state.mode === 'solid'))
     if (u.tag.visible) {
-      const read = u.read > 0 ? ' ↓ ' + (u.read / 1e6).toFixed(1).replace('.',',') + ' MB/s' : ''
+      const readingOnFace = u.front.board.visible && ['io', 'weights'].includes(u.front.value?.kind)
+      const read = !readingOnFace && u.read > 0 ? ' ↓ ' + (u.read / 1e6).toFixed(1).replace('.',',') + ' MB/s' : ''
       const rawName = u.selected?.label || e?.model || 'Sin motor observado'
       // Keep the 3D label readable. The full model identifier remains in the cards.
       const concise = rawName
-        .replace(/-UD-Q.+|-Q8_0$|-Q4_K_M$/i, '')
+        .replace(/-UD-Q.+|-(?:AD-)?Q8_0$|-(?:AD-)?Q4_K_M$/i, '')
         .replace(/-abliterated$/i, '')
         .replace(/^Huihui-/i, '')
       const first =
@@ -687,10 +761,22 @@ try {
         ? '  ' + (u.selected.delta > 0 ? '+' : '') + u.selected.delta + ' MiB'
         : ''
       const process = u.selected?.mib != null ? gib(u.selected.mib) + ' GiB' : total
+      // A growing GPU allocation can overlap generation. Prioritize a current operation.
+      const prefix = u.selected?.rpc
+        ? first.startsWith('RPC ') ? '' : 'RPC · '
+        : u.front.value?.kind === 'active'
+          ? 'En uso · '
+          : u.front.value?.kind === 'input'
+            ? 'Entrada · '
+            : u.loading
+              ? u.loading + ' · '
+              : e?.kind === 'grow' && u.selected?.ready === true
+                ? 'Reserva · '
+                : label
       caption(
         u,
         i,
-        (u.loading ? u.loading + ' · ' : label) + first,
+        prefix + first,
         e?.kind === 'exit' && !u.selected
           ? 'Proceso liberado'
           : u.selected?.parts && !u.selected.paired

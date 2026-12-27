@@ -244,6 +244,7 @@ class Web(unittest.TestCase):
             "/three181.js",
             "/cells.js",
             "/context.js",
+            "/front.js",
         ):
             self.assertEqual(self.fetch(path)[0], 200)
         for path in ("/../gateway.py", "/.runtime/usage.sqlite3", "/metrics", "/probe.py"):

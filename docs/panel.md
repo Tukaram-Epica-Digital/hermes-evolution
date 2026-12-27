@@ -22,6 +22,23 @@ Pulsa **Generación** para ver el 4B produciendo tokens. **Liberación** muestra
 | 35B · 30,011 s | 5.447 MiB | 17.784 MiB | 24.476.237.824 B |
 | 35B · 54,517 s | 6.129 MiB | 19.441 MiB | 0 B |
 
+### Los indicadores del frontal
+
+![En el segundo 30, el proceso de la izquierda lee 956,65 MB por segundo y le quedan 22,80 GiB. La conexión hacia la derecha transporta 1,17 GB por segundo.](../assets/frontal.jpg)
+
+En **Memoria** o **Seguir carga** puedes leer los contadores en el frontal de las dos Spark. Puedes girar la escena y acercarte a una de ellas. En las vistas **Exterior** y **Despiece** se retiran los indicadores.
+
+| Momento | Qué muestra cada frontal |
+|---|---|
+| Carga del proceso | **Lectura** indica bytes físicos por segundo del proceso. Si se conoce el total al arrancar, la barra mide la fracción ya leída y la cifra indica cuánto quedaba. En directo, cuando el motor anuncia el progreso de los pesos, aparece **Pesos** en dorado. |
+| Trabajador RPC | **Enlace** indica el tráfico observado en la dirección 01 → 02 en la interfaz asociada. Puede incluir otros procesos. El trabajador comparte el trabajo del principal y no aporta otra ventana de contexto. |
+| Motor con contador de contexto | La cifra inferior da posiciones ocupadas y capacidad total. La barra turquesa usa ese límite. La parte dorada indica el prefijo reutilizado si se puede medir. En reposo se ve el porcentaje retenido. |
+| Petición activa | **Entrada** y **Salida** identifican el ritmo de tokens. La suma de salidas concurrentes lleva el signo ∑. El guion indica que aún falta una tasa comparable. |
+
+En [el segundo 9,5](http://127.0.0.1:18290/?at=9.5) se ven **62 de 4.096** posiciones y **56,4 tok/s**. En [el segundo 30](http://127.0.0.1:18290/?at=30) se ven los contadores de la imagen. Se cotejaron las 120 muestras, entre ellas 87 durante la carga, 104 con la conexión identificada y nueve con contexto medido. Las categorías se solapan. Al perder la señal o liberar un proceso, se retiran las lecturas que ya no están disponibles.
+
+Para comprobar los cálculos sin levantar el servidor usa `node --test tests/front.mjs`. El [código de los indicadores](../viewer/front.js) funciona con el flujo de muestras existente.
+
 ### Verificar una lectura concreta
 
 La orden siguiente devuelve la muestra más cercana. En caso de empate usa la anterior.

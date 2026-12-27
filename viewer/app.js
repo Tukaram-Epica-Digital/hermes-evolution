@@ -446,7 +446,12 @@ function render(src) {
   state.flow = src.nodes.map((n, i) => {
     changes(i, n, src)
     drawNode(i, visible[i], src.demo || src.peer)
-    return { m: models[i], loading: n && phases.has(n.phase) ? labels[n.phase] : null, show: !!n }
+    return {
+      m: models[i],
+      face: visible[i],
+      loading: n && phases.has(n.phase) ? labels[n.phase] : null,
+      show: !!n,
+    }
   })
   updateMap(visible, badge.textContent)
   state.guide =

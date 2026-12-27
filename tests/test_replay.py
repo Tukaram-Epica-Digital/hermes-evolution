@@ -43,6 +43,9 @@ class Playback(TestCase):
         self.assertEqual(len(data["frames"]), 120)
         self.assertEqual(sum(f["linked"] for f in data["frames"]), 104)
         self.assertTrue(all(f["recording"] and "usage" not in f for f in data["frames"]))
+        slots = [f["nodes"][0] for f in data["frames"] if f["nodes"][0].get("ctx")]
+        self.assertEqual(len(slots), 9)
+        self.assertTrue(all(node["count"] == 1 for node in slots))
 
     def test_raw_input_has_relative_time_and_numbers_only(self):
         raw = replay.TRACE.read_text(encoding="ascii").splitlines()

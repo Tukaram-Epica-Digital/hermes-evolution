@@ -16,6 +16,7 @@ STATIC = {
     "/": ("index.html", "text/html"),
     "/cells.js": ("cells.js", "text/javascript"),
     "/context.js": ("context.js", "text/javascript"),
+    "/front.js": ("front.js", "text/javascript"),
     "/playback.js": ("playback.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
     "/scene.js": ("scene.js", "text/javascript"),
