@@ -26,6 +26,8 @@ Pulsa **Contexto · 3D** en la tarjeta de cualquier motor para ver la ocupación
 
 Abre [Visión a 256k](docs/carga-256k.html) en el navegador desde el clon para ver cómo se llenó la caché del modelo visual. La [guía de la captura](docs/contexto-visual.md#ver-cómo-se-llenó-el-contexto) explica la diferencia entre memoria de GPU reservada, posiciones ocupadas y tokens procesados.
 
+¿Qué ocurre al cambiar de imagen? En [Caché 3D](docs/reutilizacion.html), pulsa **Reproducir en 3D** y después **Volver**. Verás cómo se vuelven a procesar 262.013 tokens. Los [resultados de los tres tamaños](docs/contexto-visual.md#recuperar-una-entrada-después-de-cambiar-de-imagen) separan reutilización, espera y exactitud.
+
 Con [el lector de partes](docs/partes.md) puedes calcular cuánto faltaba por leer en un instante de una carga terminada. Admite las cifras con coma decimal del panel y muestra el significado de cada campo. La [calculadora de lecturas del NVMe](docs/lecturas.md) permite indicar las posiciones a mano.
 
 Para consultar tu motor usa `python3 -m viewer --engine 18231`. La [guía del panel](docs/panel.md) explica cómo conectar otra máquina, ver las lecturas del NVMe y distinguir la memoria de la réplica de la del trabajador RPC. Al abrir un documento largo, la [banda de entrada](docs/panel.md#cómo-saber-si-está-leyendo-una-entrada-larga) muestra cuántos tokens está procesando el motor y cuántos ha reutilizado.

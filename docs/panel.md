@@ -218,3 +218,9 @@ En las tres respuestas nuevas, el motor contó tres tokens de salida. Al repetir
 La página usa archivos del clon, incluido [Three.js r181 y OrbitControls](../viewer/three181.js), con su licencia MIT en el encabezado. La sonda consulta los contadores y selecciona campos de las respuestas locales. Nunca entrega el cuerpo de `/slots` al navegador. Evita publicar capturas con nombres sensibles de modelos. El servidor escucha en `127.0.0.1` y no requiere una cuenta. En una máquina compartida, otros usuarios locales pueden acceder a ese puerto.
 
 Cierra con Ctrl+C el visor, cada sonda y el túnel que hayas abierto. Para dejar de registrar operaciones, omite la variable de estadísticas en los nuevos procesos. La base opcional de tiempos se puede retirar por separado cuando ya no se esté usando. No contiene el historial de la API.
+
+## Observar el cambio de tarea
+
+Abre [reutilizacion.html](reutilizacion.html) desde el clon y selecciona **Reproducir en 3D**. El visor usa 1.652 muestras de las Spark, junto con los resultados finales de 15 peticiones. Elige **Otra imagen** y después **Volver** para ver el momento en que el contexto vuelve a llenarse. La escala de 262.144 posiciones se mantiene fija. Puedes girar el mapa y avanzar muestra a muestra con las flechas de la barra de tiempo.
+
+Es una reproducción local. Los rótulos indican qué datos pertenecen al motor y cuáles a la GPU o al nodo completo. Consulta los [tiempos y aciertos después del cambio](contexto-visual.md#recuperar-una-entrada-después-de-cambiar-de-imagen) para comparar los tres tamaños.

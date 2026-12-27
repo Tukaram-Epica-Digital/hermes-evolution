@@ -138,3 +138,35 @@ Para probar el registro mayor, cambia `corto` por `largo`. Reserva un periodo tr
 El cliente vuelve a enviar la entrada en cada paso. Guarda tiempos de pared desde el envío hasta el primer contenido visible y hasta recibir la respuesta completa. La comprobación previa del presupuesto queda fuera. Cada solicitud debe coincidir con el recuento del motor. El cliente comprueba que se pueda explicar el total sumando entrada y salida y contrasta el contador de reutilización con el progreso cuando está disponible.
 
 La salida incluye un registro JSON por paso, sin texto del modelo. El código de salida 2 indica una ejecución incompleta. El 3 conserva las mediciones de una serie terminada con alguna respuesta incorrecta. Una repetición rápida puede contener exactamente el mismo error. Los [casos de prueba](../tests/test_vision_reuse.py) cubren contadores incoherentes, cortes y respuestas inesperadas.
+
+## Recuperar una entrada después de cambiar de imagen
+
+En la prueba de **Qwen3-VL-4B con 262.144 posiciones, Q8_0 y una sola secuencia**, el primer texto al repetir la entrada larga llegó en 0,269 s. Se reutilizaron 262.047 tokens y la respuesta volvió a ser incorrecta. Para comprobar qué pasaba al cambiar de tarea, se hizo una pregunta distinta sobre la clave central antes y después de mostrar una imagen azul.
+
+| Entrada al preguntar por el centro | Reutilizados antes | Primer texto antes | Reutilizados al volver | Primer texto al volver | Clave exacta antes y después |
+|---:|---:|---:|---:|---:|---|
+| 262.016 | 261.972 | 0,584 s | 3 | 411,415 s | Ninguna de las dos veces |
+| 130.439 | 130.395 | 0,316 s | 3 | 112,918 s | Ninguna de las dos veces |
+| 35.552 | 35.508 | 0,103 s | 35.551 | 0,350 s | Las dos veces |
+
+La entrada inicial, que pedía las tres claves, ocupó 262.048, 130.471 y 35.584 tokens respectivamente. Al repetirla de inmediato, el motor procesó solo un token nuevo en los tres tamaños. Con 130.471 y 35.584 devolvió todas las claves y el color. Cuando se le pidió solo la clave central del registro intermedio, agotó los 96 tokens de salida en los dos intentos.
+
+El motor comunicó al cambiar de imagen que había omitido guardar dos estados de **19.580,809 y 9.754,796 MiB** porque superaban los **8.192 MiB** del límite de la caché adicional. El tamaño del contexto se mantuvo en 262.144. Con el registro corto se conservó casi toda la entrada al regresar. El ensayo mantuvo el límite para dejar memoria disponible para los demás servicios.
+
+Los [15 turnos](../data/reutilizacion.csv) se midieron en el orden de la tabla, con una serie por tamaño y dos solicitudes de control de color antes del ensayo. Los tiempos se publican en microsegundos. Los avisos de tamaño se asocian al turno durante el que se registraron y pueden referirse a un estado anterior. Son tres observaciones y no permiten localizar un umbral general de recuperación. Si necesitas una referencia exacta, contrástala con el registro original o usa la [lectura por secciones](#tres-maneras-de-leer-las-mismas-12053-fichas).
+
+### Reproducir la transición con datos de las Spark
+
+Desde una copia local del proyecto, abre [reutilizacion.html](reutilizacion.html). Selecciona la serie de **262.048** y pulsa **Reproducir en 3D**. La animación se construye en el navegador a partir de las [muestras numéricas del panel](../data/retorno.csv). El reloj arranca en la primera muestra activa de la secuencia larga. La velocidad se reduce a ×1 durante el cambio de tarea. Puedes detener la reproducción, mover la barra con las flechas o seleccionar directamente **Repetir**, **Otra imagen** o **Volver**.
+
+- La altura de la curva turquesa compara las posiciones ocupadas con las 262.144 del contexto. La línea azul muestra la utilización de la GPU entre 0 y 100 %. Ambas escalas tienen el mismo origen temporal.
+- La vista de una petición terminada desglosa su entrada. Durante la reproducción se muestra el contador de posiciones del motor en cada instante. Puede incluir trabajo reservado por lotes y tokens de respuesta. El prefijo reutilizado figura en ámbar cuando hay una petición activa. Si el motor está en reposo se conserva la ocupación que comunica, sin suponer qué prefijo reutilizará después.
+- La memoria GPU del proceso aparece en MiB. La memoria en uso del nodo se obtiene restando la disponible a la total y se indica en GiB. Las dos cantidades se solapan. La potencia, temperatura y actividad de la GPU pueden incluir trabajo de otros procesos. El ritmo de salida es el observado entre muestras. Un guion indica que no hay una lectura aplicable.
+- La tabla de cinco peticiones emplea los recuentos finales de la API. El panel muestrea aproximadamente cada medio segundo, con desfase entre la sonda y la interfaz. No se asigna a una llamada el tiempo que hay entre dos muestras. La vista 3D solo utiliza lecturas guardadas.
+
+Los campos de `retorno.csv` emplean milisegundos desde el inicio de la captura, cantidades enteras de tokens y posiciones, actividad en porcentaje, temperatura en grados Celsius, potencia en centésimas de vatio, memoria del proceso en MiB, salida en centésimas de token por segundo y memoria del nodo en décimas de GiB. Los instantes son relativos. Puedes verificar la serie y volver a generar el visor desde los datos locales.
+
+```bash
+python3 scripts/reuse_view.py
+python3 scripts/reuse_view.py --write
+```

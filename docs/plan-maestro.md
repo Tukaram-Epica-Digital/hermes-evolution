@@ -12,6 +12,8 @@ En [V52](lecturas.md#resultados-de-v52), Consulta acertó **1.954 de 2.000** y P
 
 La [comprobación de capacidad](capacidad.md) ya se ha medido en dos equipos físicos con una réplica de referencia. El [panel 3D](panel.md) ayuda a distinguir ubicación del proceso, consumo y tráfico de cada ruta.
 
+En el [ensayo a 256k](contexto-visual.md#recuperar-una-entrada-después-de-cambiar-de-imagen), una repetición inmediata reutilizó 262.047 tokens y mantuvo la respuesta incorrecta. Al alternar con otra imagen, el motor omitió guardar un estado de 19,12 GiB. La [captura 3D](reutilizacion.html) permite ver el regreso al documento. Para comprobar un campo exacto, se mantiene la lectura de la fuente.
+
 ## Punto de partida V25
 
 [Inicio](../README.md) · [Fases de instalación](fases.md) · [Datos de V25](../data/v25.csv) · [Informe visual](revision-v25.html)
