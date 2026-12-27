@@ -107,3 +107,34 @@ python3 -m lab.fields --demo-image --model vision-local --port 18233 --require-g
 ```
 
 El primer comando hace nueve consultas, verifica cada campo contra su sección y exige una única respuesta por clave y un color común. El segundo localiza los campos con Python y muestra al modelo solo una imagen de prueba y una pregunta sobre su color. El modo `--demo-image` es independiente del lector de entrada estándar y no acepta etiquetas. Ninguna de las dos pruebas imprime las respuestas sin validar.
+
+## Cuánto se reutiliza al volver al documento
+
+Se pueden medir tres cosas distintas en una misma consulta.
+
+- **Capacidad de contexto** es el máximo de posiciones admitidas por secuencia. Hay que reservar espacio para la respuesta.
+- **Tokens de entrada reutilizados** son posiciones de la petición que el motor declara ya procesadas en `usage.prompt_tokens_details.cached_tokens`. El resto de la entrada se calcula restando esa cifra de `usage.prompt_tokens`. Los nuevos tokens de salida se cuentan aparte.
+- **Copia en memoria después de cambiar de tarea** depende del motor y de la memoria disponible para conservar estados anteriores. Que una consulta quepa entera en la secuencia no garantiza que el motor la pueda recuperar después de realizar otro trabajo.
+
+El [ensayo de reutilización](../lab/vision_reuse.py) construye registros sintéticos con una imagen y tres códigos. Ofrece tres tamaños, `corto`, `medio` y `largo`, con 1.624, 6.000 y 12.053 fichas respectivamente. En el motor del ensayo original, las entradas de los extremos medían 35.584 y 262.048 tokens. El recuento depende de la plantilla y el proyector de tu motor.
+
+```bash
+# Ver la huella y el orden sin conectarse a ningún servicio
+python3 -m lab.vision_reuse --size largo
+# Cinco solicitudes reales a un motor de pruebas local que admita imagen y una sola secuencia
+python3 -m lab.vision_reuse --run --size corto --port 18233 --model vision-local --require-gpu
+```
+
+Para probar el registro mayor, cambia `corto` por `largo`. Reserva un periodo tranquilo. La primera consulta puede llevar varios minutos y la quinta puede volver a procesar todo el registro. El cliente no vacía la caché, no crea ranuras y no cambia los límites de memoria. El experimento sí reemplaza la entrada de la secuencia activa y puede desplazar estados que conservaba el motor.
+
+| Paso | Qué envía el cliente | Qué permite comprobar |
+|---|---|---|
+| Leer | Registro, imagen y petición de tres claves y color | Tiempo inicial y acierto exacto con la caché existente |
+| Repetir | El mismo cuerpo | Cuánto se reutiliza sin intervenir otra tarea |
+| Centro | El mismo registro y la misma imagen, con una pregunta más corta al final | Qué sucede al conservar el prefijo y cambiar la pregunta |
+| Cambiar | Una imagen azul diferente y una pregunta de color | Que la secuencia efectivamente atendió otro contenido |
+| Volver | El cuerpo exacto de Centro | Cuánto del prefijo se conserva o recupera |
+
+El cliente vuelve a enviar la entrada en cada paso. Guarda tiempos de pared desde el envío hasta el primer contenido visible y hasta recibir la respuesta completa. La comprobación previa del presupuesto queda fuera. Cada solicitud debe coincidir con el recuento del motor. El cliente comprueba que se pueda explicar el total sumando entrada y salida y contrasta el contador de reutilización con el progreso cuando está disponible.
+
+La salida incluye un registro JSON por paso, sin texto del modelo. El código de salida 2 indica una ejecución incompleta. El 3 conserva las mediciones de una serie terminada con alguna respuesta incorrecta. Una repetición rápida puede contener exactamente el mismo error. Los [casos de prueba](../tests/test_vision_reuse.py) cubren contadores incoherentes, cortes y respuestas inesperadas.
