@@ -12,6 +12,8 @@ En [V52](lecturas.md#resultados-de-v52), Consulta acertó **1.954 de 2.000** y P
 
 En [V64](partes.md#resultados-de-v64), las dos rutas superaron el objetivo en los dos motores y en ambas series. Partes acertó 399 de 400 frente a 397 de Consulta. Ahorró 94 llamadas sin perder aciertos. Se conserva como opción para entradas con formato y tipo explícitos. El p95 empeoró en las cuatro combinaciones. Siguen abiertos el fallo de continuidad y la [selección de herramientas](llamadas.md) de J.
 
+En la [prueba de propuestas V67](llamadas.md#resultados-de-v67), una pauta hizo que los dos motores propusieran correctamente la consulta aislada de J. Solo 30 de 80 propuestas nuevas con un documento vigente cumplieron el formato. Hubo respuestas mixtas en 148 de los 280 turnos. Se descarta el cambio general. Ninguna de las propuestas se llevó a ejecución.
+
 La [comprobación de capacidad](capacidad.md) ya se ha medido en dos equipos físicos con una réplica de referencia. El [panel 3D](panel.md) ayuda a distinguir ubicación del proceso, consumo y tráfico de cada ruta.
 
 En el [ensayo a 256k](contexto-visual.md#recuperar-una-entrada-después-de-cambiar-de-imagen), una repetición inmediata reutilizó 262.047 tokens y mantuvo la respuesta incorrecta. Al alternar con otra imagen, el motor omitió guardar un estado de 19,12 GiB. La [captura 3D](reutilizacion.html) permite ver el regreso al documento. Para comprobar un campo exacto, se mantiene la lectura de la fuente.
