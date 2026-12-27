@@ -237,7 +237,14 @@ class Web(unittest.TestCase):
         self.assertIn("default-src 'none'", headers["Content-Security-Policy"])
 
     def test_static_list_and_local_origin(self):
-        for path in ("/app.js", "/style.css", "/scene.js", "/three181.js"):
+        for path in (
+            "/app.js",
+            "/style.css",
+            "/scene.js",
+            "/three181.js",
+            "/cells.js",
+            "/context.js",
+        ):
             self.assertEqual(self.fetch(path)[0], 200)
         for path in ("/../gateway.py", "/.runtime/usage.sqlite3", "/metrics", "/probe.py"):
             self.assertEqual(self.fetch(path)[0], 404)

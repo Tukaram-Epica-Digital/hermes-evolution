@@ -36,6 +36,24 @@ La [captura numérica](../data/swap.csv) guarda tiempos relativos en milisegundo
 
 El [lector](../viewer/replay.py) comprueba la huella y la continuidad de las dos cargas. Un proceso diferente empieza con su propio contador. La primera señal de carga acredita el estado observado, sin verificar la calidad de la respuesta.
 
+## Mapa de contexto en 3D
+
+Con el panel en marcha, pulsa **3D ↗** junto a **Contexto** en una tarjeta. Puedes entrar directamente en el [primer equipo](http://127.0.0.1:18290/?mapa=1) o en el [segundo](http://127.0.0.1:18290/?mapa=2). Las tarjetas muestran el número de tokens y omiten el texto de la conversación.
+
+| Para comprobar | Dónde mirar |
+|---|---|
+| Qué está midiendo | La esquina superior identifica el origen de la muestra. **En directo**, **Simulación** y **Grabación** comparten la misma geometría. |
+| Cuánto cabe | Las 256 celdas representan la capacidad total declarada por las sesiones. Si hay una de 262.144 posiciones, cada celda equivale a 1.024. Con una de 1.048.576, cada celda equivale a 4.096. La última celda puede estar ocupada en parte. |
+| Qué parte se ha reutilizado | El prefijo se marca en ámbar mientras hay una sola entrada en curso y contadores compatibles. La zona turquesa es el resto ocupado. Un motor en reposo puede conservar posiciones. |
+| Si la carga sigue avanzando | Consulta el gráfico y la duración observada. Pulsa **Ampliar escala** para distinguir cambios pequeños. Para leer una muestra, pulsa la curva o enfócala y usa las flechas. |
+| Qué pasa al cambiar de modelo | El historial se corta si cambia el proceso o la capacidad, si falta el contador o si hay una pausa de más de 2,5 s. Se usan hasta 90 muestras del último minuto. El trabajador RPC comparte la carga y carece de contador propio de sesiones. |
+
+El tablero se puede girar con el puntero o las flechas. Pulsa **↺ Vista** para recuperar el ángulo inicial y **Escape** para volver al panel. La ocupación es lógica. La memoria GPU del proceso también incluye pesos y otras reservas y puede mantenerse estable aunque se llene el contexto.
+
+Prueba el [instante de generación del 4B](http://127.0.0.1:18290/?mapa=1&at=9.5) con `python3 -m viewer --replay`. Hay 62 posiciones ocupadas de 4.096. Para seguir otra entrada casi hasta el límite abre la [captura de 256k](carga-256k.html) desde el clon. El [visor de esa captura](contexto-visual.md#ver-cómo-se-llenó-el-contexto) funciona también sin arrancar el servidor.
+
+Para comprobar el cálculo del mapa sin navegador usa `node --test tests/context.mjs` con Node 26. La prueba opcional verifica huecos, cambios de proceso y la separación de los contadores de entrada y ocupación.
+
 ## Ver una simulación sin motores
 
 Desde la raíz del clon ejecuta esta orden y abre [el panel local](http://127.0.0.1:18290/).

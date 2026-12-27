@@ -1,4 +1,6 @@
 // The server supplies numbers and short labels only. No HTML from a model enters the DOM.
+import { contextView } from './context.js'
+
 const $ = (s, p = document) => p.querySelector(s)
 const all = (s, p = document) => [...p.querySelectorAll(s)]
 const state = (window.panel = {
@@ -83,6 +85,8 @@ let previous = null,
 const named = (node) => node?.model?.replace(/\.gguf$/i, '') || node?.alias
 const speed = (node) => (node?.unified ? node.ram_mib : node?.gpu_total)
 const stampText = (ts) => (state.record ? '+' + value(ts, 's', 2) : stamp.format(new Date(ts * 1000)))
+
+const updateMap = contextView(cards, history, labels, number, value, stampText, named)
 
 function chart(path, points, field, base) {
   const values = points.map((v) => v?.[field])
@@ -174,7 +178,16 @@ function drawNode(i, n, hasPeer) {
   if (!n) points.length = 0
   else if (previous?.nodes[i] && n.version !== previous.nodes[i].version) points.push(null)
   if (n && n.stamp !== previous?.nodes[i]?.stamp) {
-    points.push({ gpu: n.gpu, tps: n.tps, process_mib: n.process_mib })
+    points.push({
+      gpu: n.gpu,
+      tps: n.tps,
+      process_mib: n.process_mib,
+      stamp: n.stamp,
+      version: n.version,
+      phase: n.phase,
+      ctx: n.ctx,
+      occupied: n.occupied,
+    })
     while (points.length > 90) points.shift()
   }
   all('.trace path', card).forEach((el, k) =>
@@ -427,15 +440,15 @@ function render(src) {
   const degraded =
     src.rpc && src.rpc !== 'observed' && src.nodes[0] && ['active', 'observed'].includes(src.nodes[0].phase)
   if (previous?.rpc !== src.rpc && previous && src.rpc) event(0, $('#rpcInfo').textContent, src.ts)
+  const visible = src.nodes.map((n, i) =>
+    i === 0 && degraded ? { ...n, phase: src.rpc === 'disconnected' ? 'no_rpc' : 'unknown_rpc' } : n,
+  )
   state.flow = src.nodes.map((n, i) => {
     changes(i, n, src)
-    drawNode(
-      i,
-      i === 0 && degraded ? { ...n, phase: src.rpc === 'disconnected' ? 'no_rpc' : 'unknown_rpc' } : n,
-      src.demo || src.peer,
-    )
+    drawNode(i, visible[i], src.demo || src.peer)
     return { m: models[i], loading: n && phases.has(n.phase) ? labels[n.phase] : null, show: !!n }
   })
+  updateMap(visible, badge.textContent)
   state.guide =
     follow && src.ts - follow.start < 15
       ? { move: true, node: follow.node, age: src.ts - follow.start }
@@ -469,6 +482,7 @@ function stale() {
   badge.dataset.state = 'offline'
   $('#clock').textContent = '—'
   for (let i = 0; i < 2; i++) drawNode(i, null, true)
+  updateMap([null, null], badge.textContent)
   $('#rpcBox').hidden = true
   drawLinks([null, null])
   drawUsage(null)

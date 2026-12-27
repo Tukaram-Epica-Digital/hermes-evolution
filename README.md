@@ -18,6 +18,8 @@ Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el 
 
 Ejecuta `python3 -m viewer --replay` en el clon para ver [el cambio real de 4B a 35B](docs/panel.md#ver-el-cambio-real-de-4b-a-35b). Abre [el seguimiento 3D](http://127.0.0.1:18290/?mode=route) o [el segundo 30](http://127.0.0.1:18290/?at=30) para comprobar las lecturas pendientes en el NVMe y la memoria que ocupa cada proceso. La grabación funciona sin pesos y sin conexión. Para una simulación con modelos ficticios usa `python3 -m viewer --demo`.
 
+Pulsa **Contexto · 3D** en la tarjeta de cualquier motor para ver la ocupación, el prefijo reutilizado y el ritmo de entrada. El [mapa de contexto](docs/panel.md#mapa-de-contexto-en-3d) adapta la escala al límite que declara el motor. Funciona en directo, en la simulación y en la grabación.
+
 Abre [Visión a 256k](docs/carga-256k.html) en el navegador desde el clon para ver cómo se llenó la caché del modelo visual. La [guía de la captura](docs/contexto-visual.md#ver-cómo-se-llenó-el-contexto) explica la diferencia entre memoria de GPU reservada, posiciones ocupadas y tokens procesados.
 
 Para interpretar un parte escrito con el tamaño del archivo y los contadores de una carga, usa la [calculadora de lecturas del NVMe](docs/lecturas.md). Permite revisar los tres campos y calcular la diferencia sin conectar un modelo.

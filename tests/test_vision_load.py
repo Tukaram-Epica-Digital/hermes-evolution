@@ -30,6 +30,10 @@ class VisionTrace(unittest.TestCase):
         raw = data.split("<script>")[1].split("</script>")[0]
         self.assertEqual(data.count("<script>"), 1)
         self.assertNotIn("fetch(", raw)
+        self.assertNotIn("import ", raw)
+        self.assertNotIn("export ", raw)
+        self.assertEqual(raw.count("function setupCapacityBoard("), 1)
+        self.assertIn("capacity / 256", raw)
         self.assertNotIn("https:", data)
         self.assertNotIn("__SAMPLES__", raw)
         sha = base64.b64encode(hashlib.sha256(raw.encode()).digest()).decode()

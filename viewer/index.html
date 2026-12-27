@@ -281,7 +281,9 @@
           class="gauge contextGroup"
           title="Suma de los tokens que mantienen las sesiones. Incluye las inactivas."
         >
-          <span class="contextLabel">Contexto · tokens</span><b class="context">—</b>
+          <button type="button" class="ctxOpen" aria-haspopup="dialog" aria-controls="contextView">
+            <span class="contextLabel">Contexto · tokens</span><span>3D ↗</span></button
+          ><b class="context">—</b>
         </div>
         <div class="rail ctxRail" role="presentation"><i></i></div>
         <dl>
@@ -310,6 +312,103 @@
         </dl>
       </section>
     </template>
+    <dialog id="contextView" aria-labelledby="mapHeading">
+      <div class="mapTop">
+        <div>
+          <p id="mapSource"></p>
+          <h2 id="mapHeading">Mapa de contexto</h2>
+        </div>
+        <button id="mapExit" type="button" autofocus>Cerrar ×</button>
+      </div>
+      <div id="mapPorts" role="group" aria-label="Equipo seleccionado">
+        <button type="button">Equipo 01</button><button type="button">Equipo 02</button>
+        <span id="mapTime"></span>
+      </div>
+      <div id="mapIdentity">
+        <div>
+          <h3 id="mapName"></h3>
+          <span id="mapInfo"></span>
+        </div>
+        <span id="mapPhase" aria-live="polite"></span>
+      </div>
+      <div id="mapCards">
+        <div class="mapCard mapProject">
+          <div class="mapLine">
+            <b>Posiciones lógicas</b>
+            <button type="button" id="mapReset" aria-label="Restablecer la vista">↺ Vista</button>
+          </div>
+          <div class="mapBox">
+            <canvas
+              tabindex="0"
+              role="img"
+              id="mapBoard"
+              aria-label="Ocupación del contexto. Arrastra o usa las flechas para girar."
+            ></canvas>
+            <span id="mapEmpty" hidden></span>
+          </div>
+          <div class="mapLegend">
+            <span>Prefijo reutilizado</span><span>Resto ocupado</span><span>Libre</span>
+          </div>
+          <p id="mapCell"></p>
+        </div>
+        <div class="mapCard mapStats">
+          <b>Ocupación del contexto</b>
+          <div class="mapLine"><strong id="mapUsed"></strong><em id="mapPercent"></em></div>
+          <div class="mapLine"><span id="mapTotal"></span><span id="mapFree"></span></div>
+          <div id="mapGauge" class="rail" role="presentation"><i></i><i></i></div>
+          <div id="mapCounters">
+            <div><span>Reutilizados</span><b id="mapReuse"></b><small>Entrada actual</small></div>
+            <div><span>Procesados</span><b id="mapInput"></b><small>Tokens nuevos</small></div>
+            <div><span id="mapRateLabel">Ritmo</span><b id="mapRate"></b><small id="mapPeriod"></small></div>
+            <div><span>GPU del equipo</span><b id="mapGpu"></b><small>Todos los procesos</small></div>
+          </div>
+          <div class="mapLine"><span>Memoria GPU del proceso</span><b id="mapMemory"></b></div>
+        </div>
+      </div>
+      <div class="mapCard" id="mapTimeline">
+        <div class="mapLine">
+          <b>Contexto ocupado</b><span id="mapExtent"></span
+          ><button type="button" id="mapZoom" aria-pressed="false">Ampliar escala</button>
+        </div>
+        <div class="mapGraph">
+          <div class="mapAxis"><span id="mapHigh"></span><span id="mapLow"></span></div>
+          <div class="mapValues">
+            <svg
+              viewBox="0 0 1000 100"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Historial de posiciones ocupadas"
+            >
+              <path d="M0 2H1000M0 26H1000M0 50H1000M0 74H1000M0 98H1000" stroke="#283b4c" stroke-width="1" />
+              <path id="mapArea" fill="#61e9d128" />
+              <path
+                id="mapCurve"
+                stroke="#71e9d9"
+                vector-effect="non-scaling-stroke"
+                stroke-width="2"
+                fill="none"
+              />
+              <path id="mapCursor" stroke="#ffcb92" vector-effect="non-scaling-stroke" stroke-width="1.5" />
+            </svg>
+            <input
+              id="mapPoint"
+              type="range"
+              min="0"
+              max="0"
+              value="0"
+              step="1"
+              aria-label="Consultar una muestra de ocupación"
+            />
+          </div>
+        </div>
+        <div id="mapReadout"></div>
+      </div>
+      <p class="mapNote" id="mapNote"></p>
+      <p class="mapNote">
+        La memoria GPU del proceso incluye pesos y otras reservas. Puede permanecer estable mientras se llena
+        el contexto. El mapa representa proporciones de ocupación.
+      </p>
+    </dialog>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

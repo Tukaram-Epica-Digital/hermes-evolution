@@ -1224,3 +1224,348 @@ summary {
     font-size: 11px;
   }
 }
+.ctxOpen {
+  background: transparent;
+  color: inherit;
+  padding: 2px 0;
+  border: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 450;
+  flex-wrap: wrap;
+}
+.ctxOpen span:last-child {
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #dcceff;
+  background: #262440;
+  font-size: 11px;
+  font-weight: 650;
+}
+.ctxOpen:hover {
+  color: white;
+  background: transparent;
+  text-decoration: underline;
+}
+#contextView {
+  width: min(97vw, 1100px);
+  max-width: 100%;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  border: 1px solid #284253;
+  background: #080e16;
+  border-radius: 20px;
+  padding: 0 clamp(14px, 2.1vw, 30px) 25px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+#contextView::backdrop {
+  background: #030b15d9;
+}
+body:has(#contextView[open]) {
+  overflow: hidden;
+}
+#contextView p,
+#contextView h2,
+#contextView h3 {
+  margin: 0;
+}
+#contextView b {
+  color: #d8e6f4;
+  font-weight: 580;
+  font-size: 14px;
+}
+#contextView button {
+  min-height: 34px;
+}
+#contextView .mapTop,
+#mapPorts,
+#mapIdentity,
+.mapLine,
+.mapLegend,
+.mapGraph {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+#contextView .mapTop {
+  position: sticky;
+  top: 0;
+  background: #080e16;
+  z-index: 2;
+  padding: 15px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+#mapSource {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#mapHeading {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+#mapPorts {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+#mapTime {
+  font-weight: 550;
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: auto;
+}
+#mapIdentity {
+  margin: 19px 0 14px;
+  flex-wrap: wrap;
+}
+#mapName {
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 610;
+  letter-spacing: -0.025em;
+}
+#mapPhase {
+  padding: 5px 12px;
+  border: 1px solid #246551;
+  background: #0a2b28;
+  color: #8ce4cf;
+  border-radius: 99px;
+  font-size: 13px;
+}
+#contextView:has(#mapEmpty:not([hidden])) #mapPhase {
+  background: #352717;
+  color: #ffd999;
+  border-color: #745025;
+}
+#mapInfo,
+.mapLine,
+.mapLegend,
+#mapCell,
+#mapReadout,
+#mapCounters span,
+#mapCounters small,
+.mapNote {
+  font-size: 13px;
+  color: var(--muted);
+}
+#mapCards {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 14px;
+}
+#contextView * {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mapCard {
+  background: var(--panel);
+  border: 1px solid #25374a;
+  border-radius: 17px;
+  padding: clamp(15px, 2vw, 24px);
+}
+.mapLine {
+  flex-wrap: wrap;
+}
+.mapProject {
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 40%, #1b3341 0%, #101b28 65%);
+}
+.mapBox {
+  position: relative;
+  min-height: 220px;
+  flex: 1;
+}
+#mapBoard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#mapBoard:active {
+  cursor: grabbing;
+}
+#mapEmpty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--gold);
+  text-align: center;
+}
+.mapLegend {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12px;
+}
+.mapLegend span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #55dece;
+  border-radius: 2px;
+  margin-right: 5px;
+}
+.mapLegend span:first-child::before {
+  background: #f8aa68;
+}
+.mapLegend span:last-child::before {
+  background: #243748;
+  border: 1px solid #3e586c;
+}
+#contextView #mapCell {
+  font-size: 12px;
+  text-align: center;
+  margin-top: 8px;
+}
+#mapUsed {
+  font-size: clamp(35px, 4vw, 56px);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+#mapPercent {
+  font-size: clamp(17px, 2vw, 23px);
+  font-style: normal;
+  color: var(--green);
+  font-weight: 650;
+}
+#mapGauge {
+  position: relative;
+  height: 9px;
+  margin: 12px 0 18px;
+}
+#mapGauge i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #55dece;
+  transition: none;
+}
+#mapGauge i + i {
+  background: #f8aa68;
+}
+#mapCounters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px solid var(--line);
+  margin: 14px 0;
+}
+#mapCounters > div {
+  display: grid;
+  gap: 4px;
+  padding-block: 12px;
+}
+#mapCounters > div:nth-child(even) {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+#mapCounters > div:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+#mapCounters b {
+  font-size: clamp(19px, 2.1vw, 23px);
+}
+#mapCounters #mapReuse {
+  color: var(--gold);
+}
+#mapCounters #mapInput {
+  color: var(--green);
+}
+#mapCounters small {
+  font-size: 12px;
+  color: #9eb3c6;
+}
+#mapTimeline {
+  margin-block: 14px;
+  padding-block: 14px;
+}
+.mapGraph {
+  align-items: stretch;
+  margin-top: 10px;
+}
+.mapAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+}
+.mapValues {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.mapValues svg {
+  width: 100%;
+  height: 74px;
+  display: block;
+}
+#mapPoint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+}
+.mapValues:has(:focus-visible) {
+  outline: 2px solid #86e2ec;
+}
+#mapReadout {
+  margin-top: 5px;
+  text-align: right;
+}
+#contextView .mapNote {
+  margin-top: 6px;
+  max-width: 92ch;
+}
+@media (max-width: 773px) {
+  #mapCards {
+    grid-template-columns: 1fr;
+  }
+  #contextView {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+  #mapExtent {
+    flex: 1 0 100%;
+    order: 3;
+  }
+  #mapHeading {
+    font-size: 17px;
+  }
+  .mapProject {
+    padding: 16px;
+  }
+  #mapTime {
+    font-size: 12px;
+  }
+  #contextView button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  #mapCounters > div:nth-child(even) {
+    padding-left: 8px;
+  }
+  .mapValues svg {
+    height: 60px;
+  }
+}

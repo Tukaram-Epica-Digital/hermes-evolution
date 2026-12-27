@@ -58,6 +58,12 @@ def read(raw):
 def component():
     marks = read(DATA.read_bytes())
     js = (ROOT / "scripts/vision_load.js").read_text(encoding="utf-8")
+    cells = (ROOT / "viewer/cells.js").read_text(encoding="utf-8")
+    binding = "export function setupCapacityBoard("
+    if cells.count(binding) != 1 or cells.count("export ") != 1 or "import " in cells:
+        raise ValueError("Revisa el módulo de proyección")
+    # Keep the downloadable document offline. It has no module loader.
+    js = cells.replace(binding, "function setupCapacityBoard(") + "\n" + js
     css = (ROOT / "scripts/vision_load.css").read_text(encoding="utf-8")
     for marker, content in (("__SAMPLES__", marks), ("__STYLES__", css)):
         if js.count(marker) != 1:
