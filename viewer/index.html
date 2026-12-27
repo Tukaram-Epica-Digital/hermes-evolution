@@ -75,6 +75,48 @@
               <button data-anchor="nvme">NVMe<span>—</span></button>
             </div>
           </div>
+          <div id="playback" hidden>
+            <div class="transport">
+              <button id="play">Reproducir</button>
+              <div id="traceSeek">
+                <svg
+                  id="loadHistory"
+                  viewBox="0 0 1000 52"
+                  role="img"
+                  aria-label="Memoria de proceso en la grabación. Motor en dorado y trabajador en azul. Escala de 0 a 20 GiB."
+                  preserveAspectRatio="none"
+                >
+                  <path class="grid" d="M0 2H1000M0 26H1000M0 50H1000" />
+                  <path class="mainMemory" />
+                  <path class="peerMemory" />
+                  <line id="playhead" x1="0" x2="0" y1="0" y2="52" />
+                </svg>
+                <input
+                  type="range"
+                  min="0"
+                  max="119"
+                  step="1"
+                  value="0"
+                  id="seek"
+                  aria-label="Instante de la grabación"
+                />
+              </div>
+              <output id="elapsed" for="seek">—</output>
+            </div>
+            <div class="historyKey">
+              <span>01 · Motor</span>
+              <span>02 · RPC</span>
+              <span>0 – 20 GiB</span>
+            </div>
+            <div class="chapters" role="group" aria-label="Momentos de la carga">
+              <button data-jump="6">Carga 4B</button>
+              <button data-jump="19">Generación</button>
+              <button data-jump="27">Liberación</button>
+              <button data-jump="33">Carga 35B</button>
+              <button data-jump="60">30 s</button>
+              <button data-jump="109">35B cargado</button>
+            </div>
+          </div>
           <div class="bottom">
             <div class="legend"><span>Lectura</span><span>Asignación GPU</span><span>Red</span></div>
             <p id="guide">Arrastra para girar · Pulsa un equipo para ampliar</p>
@@ -99,6 +141,18 @@
             <div id="rpcBox" hidden>
               <p id="rpcInfo"></p>
               <button id="peerView" aria-pressed="false">Destacar RPC en 02</button>
+            </div>
+          </section>
+          <section id="reading" hidden>
+            <h2>Lectura del proceso <small id="clipModel"></small></h2>
+            <p id="remainder">—</p>
+            <p id="whyRead">hasta la señal de carga</p>
+            <div id="readMeter" aria-hidden="true"><i></i></div>
+            <p id="readCurrent"></p>
+            <p id="readDetails"></p>
+            <div class="clipMemory">
+              <div>01 · Motor<b id="clipLocal">—</b></div>
+              <div>02 · RPC<b id="clipRemote">—</b></div>
             </div>
           </section>
           <section id="agent">
@@ -128,6 +182,13 @@
       <details>
         <summary>Cómo leer las mediciones</summary>
         <div class="notes">
+          <p id="clipHelp" hidden>
+            <b>Grabación de laboratorio.</b> El verde del NVMe indica lo que aún leerá el proceso hasta su
+            primera señal de carga, calculado al revisar la captura completa. El archivo queda en el disco. El
+            progreso de pesos en dorado lo comunica el motor. Cada proceso comparte memoria con el resto de
+            cargas de su equipo. El trabajador RPC conserva asignaciones propias incluso durante el cambio de
+            modelo. El guion indica que falta la medición.
+          </p>
           <p>
             <b>Modelo y motor.</b> El nombre proviene del archivo del proceso o del alias de la API. Se
             observa el estado HTTP y la sonda de sesiones. Acreditar una inferencia útil requiere una prueba
@@ -234,6 +295,8 @@
           <dd class="power">—</dd>
           <dt>Sesiones · cola</dt>
           <dd class="active">—</dd>
+          <dt hidden>Cambio del proceso</dt>
+          <dd class="gain" hidden>—</dd>
           <dt class="capacityLabel">Límite por sesión</dt>
           <dd class="taskCapacity">—</dd>
           <dt>Última generación</dt>

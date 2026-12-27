@@ -33,6 +33,9 @@ function bytes(x) {
   return value(x, 'B/s')
 }
 const labels = {
+  loaded: 'Cargado',
+  worker: 'RPC enlazado',
+  standby: 'Sin ruta observada',
   observed: 'En espera',
   active: 'En ejecución',
   init: 'Arrancando',
@@ -79,7 +82,7 @@ let previous = null,
   pollTimer
 const named = (node) => node?.model?.replace(/\.gguf$/i, '') || node?.alias
 const speed = (node) => (node?.unified ? node.ram_mib : node?.gpu_total)
-const stampText = (ts) => stamp.format(new Date(ts * 1000))
+const stampText = (ts) => (state.record ? '+' + value(ts, 's', 2) : stamp.format(new Date(ts * 1000)))
 
 function chart(path, points, field, base) {
   const values = points.map((v) => v?.[field])
@@ -126,6 +129,7 @@ function drawNode(i, n, hasPeer) {
   set(
     'model',
     heading ||
+      (state.record && status === 'missing' ? 'Entre cargas' : '') ||
       (status === 'absent'
         ? 'Segundo equipo'
         : status === 'disconnected'
@@ -188,7 +192,11 @@ function drawNode(i, n, hasPeer) {
   set('power', value(n?.watts, 'W', 1))
   set(
     'active',
-    n && valid(n.active) ? number(n.active) + '/' + number(n.count) + ' · ' + number(n.queued) : '—',
+    n && valid(n.active) && state.record
+      ? number(n.active) + ' · —'
+      : n && valid(n.active)
+        ? number(n.active) + '/' + number(n.count) + ' · ' + number(n.queued)
+        : '—',
   )
   set('contextLabel', n?.count > 1 ? 'Contexto total · tokens' : 'Contexto · tokens')
   set('context', n?.ctx ? number(n.occupied) + ' / ' + number(n.ctx) : '—')
@@ -235,6 +243,7 @@ function changes(i, n, src) {
     event(i, before ? 'Proceso nuevo · ' + (name || 'Sin identificar') : labels[n.phase], src.ts)
     if (before) follow = { node: i, start: src.ts }
   } else if (
+    (state.record && before.phase !== n.phase) ||
     phases.has(n.phase) !== phases.has(before.phase) ||
     alertStates.has(n.phase) !== alertStates.has(before.phase)
   ) {
@@ -254,7 +263,7 @@ function drawLinks(links) {
         'L' +
           (i + 1) +
           ' · ' +
-          (!r.up ? 'Inactivo' : valid(r.speed) ? value(r.speed / 1000, 'Gb/s') : 'Activo'),
+          (r.up === false ? 'Inactivo' : valid(r.speed) ? value(r.speed / 1000, 'Gb/s') : 'Activo'),
       )
   }
   const rdma = links.flatMap((link, index) =>
@@ -399,8 +408,8 @@ function render(src) {
   isDemo = src.demo
   const badge = $('#status')
   const any = src.nodes.some(Boolean)
-  badge.dataset.state = src.demo ? 'demo' : any ? 'live' : 'offline'
-  badge.textContent = src.demo ? 'Simulación' : any ? 'En directo' : 'Sin señal'
+  badge.dataset.state = src.recording ? 'demo' : src.demo ? 'demo' : any ? 'live' : 'offline'
+  badge.textContent = src.recording ? 'Grabación' : src.demo ? 'Simulación' : any ? 'En directo' : 'Sin señal'
   $('#clock').textContent = stampText(src.ts)
   const models = src.nodes.map((n) =>
     n && named(n)
@@ -414,7 +423,7 @@ function render(src) {
         }
       : null,
   )
-  const routes = remote(src, models)
+  const routes = src.recording ? state.record.route(src, models) : remote(src, models)
   const degraded =
     src.rpc && src.rpc !== 'observed' && src.nodes[0] && ['active', 'observed'].includes(src.nodes[0].phase)
   if (previous?.rpc !== src.rpc && previous && src.rpc) event(0, $('#rpcInfo').textContent, src.ts)
@@ -447,7 +456,8 @@ function render(src) {
     routes,
   }
   drawLinks(src.links)
-  drawUsage(src.usage)
+  if (src.recording) state.record.draw(src)
+  else drawUsage(src.usage)
   previous = src
   parts()
 }
@@ -465,9 +475,30 @@ function stale() {
   previous = null
   parts()
 }
+function playFrame(frames, k) {
+  // Rebuild the traces and event journal in recorded order after any jump.
+  if (previous !== frames[k - 1]) {
+    previous = null
+    follow = null
+    history.forEach((h) => h.splice(0))
+    $('#events').replaceChildren()
+    for (let j = 0; j < k; j++) {
+      const src = frames[j]
+      src.nodes.forEach((n, i) => {
+        changes(i, n, src)
+        const points = history[i]
+        if (previous && previous.nodes[i].version !== n.version) points.push(null)
+        points.push(n)
+        while (points.length > 90) points.shift()
+      })
+      previous = src
+    }
+  }
+  render(frames[k])
+}
 let pending = false
 async function poll() {
-  if (document.hidden || pending) return
+  if (document.hidden || pending || state.record) return
   pending = true
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), 3500)
@@ -475,6 +506,13 @@ async function poll() {
     const resp = await fetch('/sample', { cache: 'no-store', signal: abort.signal, redirect: 'error' })
     if (!resp.ok) throw Error('Muestra interrumpida')
     const src = await resp.json()
+    if (src.recording === true && src.demo === false && src.frames?.length === 120) {
+      const { playback } = await import('/playback.js')
+      state.record = playback(src.frames, { state, playFrame, $, all, number, value, memory })
+      offline = state.offline = false
+      state.record.start()
+      return
+    }
     if (!valid(src.ts) || typeof src.demo !== 'boolean' || src.nodes.length !== 2)
       throw Error('Formato desconocido')
     render(src)
@@ -485,7 +523,7 @@ async function poll() {
   } finally {
     pending = false
     clearTimeout(timer)
-    pollTimer = setTimeout(poll, 640)
+    if (!state.record) pollTimer = setTimeout(poll, 640)
   }
 }
 state.inspect = (i, part) => {
@@ -517,7 +555,7 @@ $('#pause').onclick = () => {
 }
 pause()
 setInterval(() => {
-  if (lastSuccess && performance.now() - lastSuccess > 4000) stale()
+  if (!state.record && lastSuccess && performance.now() - lastSuccess > 4000) stale()
 }, 500)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {

@@ -14,6 +14,7 @@ from .recent import counter
 
 STATIC = {
     "/": ("index.html", "text/html"),
+    "/playback.js": ("playback.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
     "/scene.js": ("scene.js", "text/javascript"),
     "/three181.js": ("three181.js", "text/javascript"),
@@ -109,6 +110,11 @@ def correlate(nodes, required):
 class Samples:
     def __init__(self, args):
         self.args = args
+        if args.replay:
+            from .replay import recording
+
+            self.recording = recording()
+            return
         self.sampler = probe.Probe(
             args.engine,
             args.link,
@@ -125,6 +131,8 @@ class Samples:
         self.refreshed = self.peered = None
 
     def snapshot(self, node_only=False):
+        if self.args.replay:
+            return None if node_only else self.recording
         if self.args.demo:
             return (
                 demo.sample(time.monotonic() - self.start, time.time()) if not node_only else None
@@ -219,12 +227,15 @@ class Handler(BaseHTTPRequestHandler):
 def options(argv=None):
     cli = argparse.ArgumentParser(description="Panel 3D de solo lectura y de acceso local.")
     cli.add_argument("--port", default=18290, type=int, help="Puerto del panel")
-    cli.add_argument("--engine", default=18231, type=int, help="Puerto local de llama-server")
+    cli.add_argument("--engine", type=int, help="Puerto local de llama-server")
     cli.add_argument(
         "--peer", type=int, help="Puerto local de la sonda remota a través del túnel SSH"
     )
     cli.add_argument(
         "--link", action="append", default=[], help="Interfaz a representar, hasta dos"
+    )
+    cli.add_argument(
+        "--replay", action="store_true", help="Reproducir la carga grabada de 4B a 35B"
     )
     cli.add_argument("--demo", action="store_true", help="Solo señales sintéticas")
     cli.add_argument("--probe-only", action="store_true", help="Solo métricas del equipo local")
@@ -247,6 +258,22 @@ def options(argv=None):
         help="Leer tiempos numéricos del registro propio del motor",
     )
     args = cli.parse_args(argv)
+    if args.replay and any(
+        (
+            args.engine is not None,
+            args.demo,
+            args.timings,
+            args.use_bind,
+            args.peer is not None,
+            args.link,
+            args.probe_only,
+            args.rpc is not None,
+            args.require_gpu,
+        )
+    ):
+        cli.error("La grabación solo admite elegir el puerto del panel")
+    if args.engine is None:
+        args.engine = 18231
     if args.demo and args.timings:
         cli.error("La demostración no utiliza registros")
     if args.demo and args.use_bind:
@@ -255,7 +282,11 @@ def options(argv=None):
         not 1024 <= args.rpc <= 65535 or args.demo or not (args.probe_only or args.peer)
     ):
         cli.error("Para RPC indica un puerto válido y una segunda sonda")
-    ports = [args.port, args.engine] + ([] if args.peer is None else [args.peer])
+    ports = (
+        [args.port]
+        if args.replay
+        else [args.port, args.engine] + ([] if args.peer is None else [args.peer])
+    )
     if len(set(ports)) != len(ports) or not all(1024 <= p <= 65535 for p in ports):
         cli.error("Usa puertos distintos de 1024 a 65535")
     if len(args.link) > 2 or len(set(args.link)) != len(args.link):
@@ -277,7 +308,15 @@ def serve(args):
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.samples = Samples(args)
         server.probe_only = args.probe_only
-        label = "DEMOSTRACIÓN" if args.demo else "Sonda" if args.probe_only else "Panel"
+        label = (
+            "GRABACIÓN"
+            if args.replay
+            else "DEMOSTRACIÓN"
+            if args.demo
+            else "Sonda"
+            if args.probe_only
+            else "Panel"
+        )
         print(f"{label} · http://127.0.0.1:{args.port}/", flush=True)
         try:
             server.serve_forever()

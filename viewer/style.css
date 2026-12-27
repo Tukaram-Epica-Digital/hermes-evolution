@@ -1047,3 +1047,180 @@ summary {
 #events strong.second {
   color: #86e6ff;
 }
+
+/* Local recording. The controls only appear with --replay. */
+#playback {
+  margin: 0 18px;
+  padding: 11px 14px;
+  border: 1px solid #2c4659;
+  border-radius: 12px;
+  background: #0a1620e0;
+}
+.transport,
+.chapters,
+.clipMemory {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#play {
+  color: var(--base);
+  background: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 106px;
+}
+#traceSeek {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+}
+#loadHistory {
+  width: calc(100% - 14px);
+  height: 44px;
+  margin-inline: 7px;
+  overflow: visible;
+}
+#loadHistory path,
+#loadHistory line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.75;
+}
+#loadHistory .grid {
+  stroke: #92acc32b;
+  stroke-width: 1;
+}
+#loadHistory .mainMemory {
+  stroke: var(--gold);
+}
+#loadHistory .peerMemory {
+  stroke: var(--ice);
+}
+#playhead {
+  stroke: var(--green);
+}
+.historyKey {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.historyKey span:first-child {
+  color: var(--gold);
+}
+.historyKey span:nth-child(2) {
+  color: var(--ice);
+}
+#seek {
+  min-width: 0;
+  width: 100%;
+  accent-color: var(--green);
+  cursor: pointer;
+  height: 26px;
+  margin: 0;
+}
+#elapsed {
+  white-space: nowrap;
+  color: var(--green);
+  font-size: 13px;
+}
+.chapters {
+  margin-top: 10px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chapters button {
+  flex: auto;
+  padding: 6px;
+  font-size: 12px;
+}
+.chapters [aria-current='step'] {
+  border-color: #4f899d;
+  background: #1c394b;
+  color: var(--ice);
+}
+#reading {
+  padding: 16px;
+  background: linear-gradient(145deg, #102531, #101a25);
+  font-size: 13px;
+  color: var(--muted);
+}
+#reading h2 {
+  color: var(--ink);
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+#clipModel {
+  color: var(--gold);
+}
+#remainder {
+  color: var(--green);
+  font-size: clamp(20px, 1.8vw, 28px);
+  font-weight: 600;
+  margin-top: 10px;
+  letter-spacing: -0.03em;
+}
+#readMeter {
+  height: 6px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 13px 0 8px;
+  background: #284153;
+}
+#readMeter i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+#readDetails {
+  font-size: 12px;
+  margin-top: 3px;
+  color: var(--gold);
+}
+.clipMemory {
+  border-top: 1px solid #2a414f;
+  margin-top: 14px;
+  padding-top: 10px;
+  font-size: 12px;
+}
+.clipMemory div {
+  flex: 1;
+}
+.clipMemory b {
+  display: block;
+  font-size: 15px;
+  color: var(--gold);
+}
+.clipMemory div:last-child b {
+  color: var(--ice);
+}
+@media (max-width: 560px) {
+  #playback {
+    margin: 0 9px;
+    padding: 10px;
+  }
+  .transport {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  #elapsed {
+    text-align: right;
+  }
+  #traceSeek {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 5px;
+  }
+  .chapters button {
+    padding: 7px 2px;
+    font-size: 11px;
+  }
+}

@@ -4,7 +4,39 @@
 
 ![Demostración sintética con un modelo en ejecución y otro cargando. El recuadro de cámara queda libre.](../assets/panel.jpg)
 
-## Ver la escena sin motores
+## Ver el cambio real de 4B a 35B
+
+Ejecuta esta orden en el clon y abre [el seguimiento 3D de la carga](http://127.0.0.1:18290/?mode=route). La vista **Grabación** usa 120 muestras medidas en dos equipos a lo largo de 59,519 segundos. Funciona incluso en un ordenador sin GPU de cálculo. El visor lee una sola captura incluida en el proyecto. El servidor de reproducción no consulta los sensores, motores ni registros del equipo.
+
+```bash
+python3 -m viewer --replay
+```
+
+Pulsa **Generación** para ver el 4B produciendo tokens. **Liberación** muestra cómo caen las asignaciones del motor y el trabajador. [**30 s**](http://127.0.0.1:18290/?mode=memory&at=30) detiene la reproducción durante la entrada del 35B. **35B cargado** avanza a la primera señal de carga del segundo modelo. Arrastra la barra para examinar las muestras en ambos sentidos. La línea dorada representa la asignación del proceso de inferencia y la azul la del trabajador RPC. Las dos usan la misma escala de 0 a 20 GiB. La línea de un proceso se interrumpe cuando desaparece. La gráfica y la lista de cambios se reconstruyen hasta el punto elegido. Con la preferencia del navegador de reducir movimiento, el recorrido empieza en pausa.
+
+| Punto observado | Proceso principal | Trabajador RPC | Lectura física del proceso pendiente hasta la señal |
+|---|---:|---:|---:|
+| 4B · 8,504 s | 1.931 MiB | 1.786 MiB | 0 B |
+| 4B · 13,506 s | 192 MiB | 334 MiB | 0 B |
+| Intervalo · 14,006 s | Ausente | 334 MiB | Sin proceso |
+| 35B · 30,011 s | 5.447 MiB | 17.784 MiB | 24.476.237.824 B |
+| 35B · 54,517 s | 6.129 MiB | 19.441 MiB | 0 B |
+
+### Verificar una lectura concreta
+
+La orden siguiente devuelve la muestra más cercana. En caso de empate usa la anterior.
+
+```bash
+python3 -m viewer.replay --at 30
+```
+
+El proceso había leído 11.170.271.232 bytes. Al recibir la señal de carga llevaba 35.646.509.056. La resta da **22,80 GiB pendientes**. La banda verde del NVMe se reduce hasta desaparecer. La cifra requiere conocer el final de una carga ya observada. Tras la señal hubo otras lecturas, que se muestran aparte. El archivo de pesos se conserva en disco. En ese mismo instante el motor comunicó un **30,6 % de los pesos**, una medida distinta. La asignación de memoria puede adelantarse a ambas.
+
+La [captura numérica](../data/swap.csv) guarda tiempos relativos en milisegundos, contadores del proceso en bytes, velocidades en bytes por segundo, memoria en MiB o GiB según el nombre de la columna y avance de pesos en partes por millón. Un campo vacío indica que no se recibió ese dato. Durante la grabación solo el 4B aportó contadores de sesión. El indicador RPC se activa al observar el enlace con el trabajador asociado. El tráfico y el uso de memoria del equipo incluyen otras cargas. Las lecturas de red ya incluyen la parte RDMA.
+
+El [lector](../viewer/replay.py) comprueba la huella y la continuidad de las dos cargas. Un proceso diferente empieza con su propio contador. La primera señal de carga acredita el estado observado, sin verificar la calidad de la respuesta.
+
+## Ver una simulación sin motores
 
 Desde la raíz del clon ejecuta esta orden y abre [el panel local](http://127.0.0.1:18290/).
 
