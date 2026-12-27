@@ -2,6 +2,8 @@
 
 Una conexión correcta puede terminar en un motor que sigue cargando, una ventana demasiado corta o una instancia solo CPU. El cliente de referencia incluye comprobaciones opcionales para decidir qué servidor acepta el trabajo antes de enviarle una pregunta. El motor local de la [instalación](instalacion.md) ofrece una sola secuencia de 65.536 tokens.
 
+Para capturas y documentos con imágenes puedes [medir la entrada visual](contexto-visual.md) con el proyector de un servidor compatible. En los ensayos, una petición con una sola imagen varió de 46 a 2.070 tokens al cambiar la resolución.
+
 ## Comprobar la capacidad
 
 ```bash

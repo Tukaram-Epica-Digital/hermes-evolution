@@ -29,6 +29,7 @@ Desde el clon, ejecuta `python3 -m viewer --demo` y abre [el panel local](http:/
 | Empezar sin configurar el servidor a mano | Preparar un perfil aislado en `.runtime/`, abrir el motor solo en el equipo local y conectar Hermes con una ventana de 65.536 tokens. |
 | Saber si el sistema responde bien | Probar seis situaciones de enrutamiento, comparar cuatro respuestas exactas y hacer una consulta real a través de Hermes. Prueba el [banco original](benchmark.py) o [400 ejercicios con tres perfiles](docs/ensayo-v26.md). |
 | Seguir trabajando si un motor no arranca | Con una [réplica ya configurada](docs/instalacion.md#dos-nodos), elegir el primer servidor disponible que anuncia el modelo solicitado **antes** de enviar la consulta. |
+| Calcular el coste de las imágenes | [Probar el recuento visual y la lectura por secciones](docs/contexto-visual.md). En el ensayo a 256k el motor admitió toda la entrada y perdió una referencia central. |
 | Comprobar que cabe la petición | [Verificar capacidad, GPU y conexiones RPC](docs/capacidad.md). El modo opcional de recuento usa la plantilla del motor y reserva espacio para la salida. |
 | Mantener el servicio activo | El [modo gestionado](docs/servicios.md) instala el motor y una API local con reinicio automático, autenticación y memoria opcional por sesión. |
 | Resolver cálculos con un modelo pequeño | El [modo asistido](docs/servicios.md#comparar-el-cálculo-asistido) deja al modelo elegir la operación y a Python hacer las cuentas. En 100 ejercicios conocidos el 4B pasó de 48 a 100 aciertos. |

@@ -1,0 +1,99 @@
+# Cuánto ocupa una imagen en el contexto
+
+[Inicio](../README.md) · [Mediciones de dos configuraciones](../data/vision.csv) · [Comprobar el motor](capacidad.md) · [Código de las imágenes](../lab/vision_context.py) · [Lectura por secciones](../lab/vision_sections.py)
+
+Una foto de 112 × 112 y otra de 1920 × 1080 recibieron la misma estimación de texto de 20 tokens. Al renderizar la pregunta con el proyector del modelo, el coste real fue de **46 y 2.070 tokens**. El tamaño del archivo PNG tampoco mide el coste de entrada.
+
+## Resultados en una DGX Spark
+
+Usamos Qwen3-VL-4B-Instruct UD-Q4_K_XL con el mismo proyector F16 en dos motores temporales, una sola secuencia por proceso y Flash Attention. Ambos se probaron por separado en la misma máquina. El segundo motor conservó los pesos y cambió el tipo de la caché de claves y valores. La reserva de esta caché es independiente del tamaño del GGUF en disco.
+
+| Medición | 32.768 posiciones · KV F16 | 262.144 posiciones · KV Q8_0 |
+|---|---:|---:|
+| Memoria atribuida al proceso GPU al arrancar | 8.503 MiB | 24.702 MiB |
+| Cómputos de entrada iguales a `usage.prompt_tokens` | 16/16 | 16/16 |
+| Color de la última imagen correcto | 16/16 | 16/16 |
+| Mediana de la comprobación de entrada | 73,3 ms | 74,8 ms |
+| Mediana de la respuesta directa | 233,7 ms | 236,1 ms |
+
+Cada caso pide una sola palabra y admite 24 tokens de salida. Hay doce casos de una imagen, tres de dos y uno de tres. La entrada incluyó la pregunta y la plantilla completa. Con tres imágenes de 896 × 896 el contador llegó a 2.386 tokens. Las cifras corresponden a estos ejemplos y esta versión del motor. El fichero de datos conserva las dos pasadas directas y repite en ambas la estimación inicial del mismo clasificador. El tiempo de comprobación incluye la confirmación de capacidad e identidad posterior al recuento.
+
+En la copia de prueba del enrutador, las 16 consultas también llegaron una sola vez al motor de 32.768 con los mismos recuentos. Ante una suma superior al límite por una posición, el intermediario rechazó la petición con HTTP 413 antes de generar. El enrutador privado queda fuera del instalador público.
+
+## Comprobar tu motor
+
+El generador incorpora únicamente datos sintéticos y crea los PNG en memoria. Desde la raíz del clon, puedes consultar el diseño de ambas pruebas sin abrir conexiones ni descargar modelos.
+
+```bash
+python3 -m lab.vision_context
+python3 -m lab.vision_sections
+```
+
+Para probar imágenes necesitas un modelo visual compatible, su proyector y una versión de llama.cpp con `/v1/chat/completions/input_tokens` y `/slots`. La instalación de texto no descarga los pesos visuales. Si ya cuentas con los archivos y has verificado sus huellas, indica sus rutas en `GGUF` y `MMPROJ`. Este ejemplo asume el directorio de compilación CUDA del proyecto, el mismo modelo de la tabla y un puerto libre.
+
+```bash
+.runtime/cuda/bin/llama-server --model "${GGUF:?Indica el GGUF visual}" \
+  --mmproj "${MMPROJ:?Indica el proyector compatible}" --alias vision-local \
+  --host 127.0.0.1 --port 18233 --gpu-layers all --flash-attn on \
+  --ctx-size 262144 --parallel 1 --cache-type-k q8_0 --cache-type-v q8_0 --jinja
+```
+
+Revisa el contexto nativo, el tipo de caché admitido y la memoria disponible antes de ampliar el tamaño. En esta máquina, mantener simultáneamente el auxiliar habitual y la copia grande activó la protección de memoria de otro servicio de laboratorio. Comprueba el margen para el resto de cargas y la memoria de trabajo de una solicitud larga. El valor observado al arrancar solo describe ese instante.
+
+En otra terminal, `--run` llama al contador. Al añadir `--verify` pide además una respuesta por caso. Si tu servidor ya existe, usa su puerto y el único identificador anunciado por `/v1/models`.
+
+```bash
+python3 -m lab.vision_context --port 18233 --model vision-local --run --require-gpu
+python3 -m lab.vision_context --port 18233 --model vision-local --run --require-gpu --verify
+```
+
+Se imprime un JSON sin imágenes ni respuestas del modelo. El código 2 indica una comprobación incompleta. El 3 identifica una discrepancia en la entrada o un fallo de respuesta. El 0 indica que pasaron los controles solicitados. El servidor de ejemplo se detiene con Ctrl+C.
+
+## Qué ocurrió al llenar la ventana
+
+En el motor de 262.144 posiciones se preparó un registro sintético con una clave al principio, otra en el centro y otra al final. Se pidió copiar las tres y añadir el color de la imagen. Se reservaron 96 tokens para la salida. Se comparó el contador anterior a cada petición con los tokens de entrada de la respuesta.
+
+| Entrada | Tiempo total | Claves correctas | Color |
+|---|---:|---:|---|
+| 35.584 tokens | 13,306 s | 3 de 3 | Correcto |
+| 262.048 tokens | 406,163 s | 2 de 3 | Correcto |
+
+La segunda entrada ocupó el presupuesto exacto. La validación local rechazó una reserva adicional de un token. El modelo declaró haber recibido los 262.048 y perdió la clave central. **Tener espacio para leer todo el documento no asegura recuperar cada dato.** La primera respuesta útil de la prueba grande llegó tras 404,158 s. Un cliente que abandona la solicitud a los dos minutos no llega a ver el resultado.
+
+La herramienta de visión instalada de Hermes también se probó en un directorio de usuario temporal. Recibió un documento similar de 11.500 fichas con la misma imagen. La única solicitud llegó íntegra al motor, con 249.899 tokens y 378,445 s de espera en la conexión local. Recuperó el color y dos claves. También perdió la central. En esta configuración el tiempo de espera del cliente de visión se amplió de 120 a 900 s. Esta decisión depende de los tiempos observados en el equipo.
+
+## Tres maneras de leer las mismas 12.053 fichas
+
+Volvimos a usar el documento sintético de 695.334 caracteres de la prueba de 262.048 tokens, incluida la misma imagen. Las dos alternativas se diseñaron después de conocer el fallo de la entrada completa.
+
+| Método | Tokens de entrada al modelo | Tiempo observado | Resultado |
+|---|---:|---:|---|
+| Documento completo e imagen | 262.048 | 406,163 s | Se perdió la clave central. |
+| Nueve secciones y la imagen en cada una | 263.058 | 88,573 s | Dos respuestas no pasaron la validación y en la quinta faltó la clave central. Se rechazó el conjunto. |
+| Búsqueda local de campos y pregunta visual independiente | 46 | 0,702 s | Se recuperaron las claves de las líneas 3, 6.031 y 12.061 y el color correcto. |
+
+Los tiempos de la primera fila abarcan la generación tras el recuento. Los otros dos incluyen controles y cálculo local, desde el documento ya construido. Hubo reutilización de entrada y no se controló el estado previo de la caché entre métodos. La última fila exige campos literales, únicos y con etiquetas conocidas. El resultado demuestra la utilidad de localizar claves explícitas en este caso. La lectura libre de contratos, informes e imágenes complejas requiere otra evaluación.
+
+### Leer campos de un registro propio en el equipo
+
+[El lector](../lab/fields.py) recibe UTF-8 por entrada estándar y devuelve solo el código y la línea de cada etiqueta pedida. En este modo no realiza llamadas al modelo ni necesita una GPU. Pide solo los campos que estás autorizado a consultar.
+
+```bash
+python3 -m lab.fields LOTE ZONA <<'DATOS'
+Inventario de prueba
+CLAVE LOTE = A17-B
+CLAVE NOTA = X36
+CLAVE ZONA = OESTE4
+DATOS
+```
+
+Se esperan `A17-B` en la línea 2 y `OESTE4` en la 4. Usa el formato literal `CLAVE ETIQUETA = CODIGO`. La etiqueta empieza por una letra ASCII mayúscula y admite hasta 48 letras mayúsculas, cifras, guiones y guiones bajos. El código empieza por una letra ASCII o una cifra y admite hasta 96 caracteres alfanuméricos, puntos, barras, guiones y guiones bajos. Se permiten hasta 64 etiquetas en 4 MiB. Si falta un campo solicitado o se repite, incluso con el mismo valor, la consulta falla sin devolver un resultado parcial.
+
+### Repetir las dos alternativas con los datos sintéticos
+
+```bash
+python3 -m lab.vision_sections --run --model vision-local --port 18233 --require-gpu
+python3 -m lab.fields --demo-image --model vision-local --port 18233 --require-gpu
+```
+
+El primer comando hace nueve consultas, verifica cada campo contra su sección y exige una única respuesta por clave y un color común. El segundo localiza los campos con Python y muestra al modelo solo una imagen de prueba y una pregunta sobre su color. El modo `--demo-image` es independiente del lector de entrada estándar y no acepta etiquetas. Ninguna de las dos pruebas imprime las respuestas sin validar.
