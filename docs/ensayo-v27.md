@@ -77,4 +77,6 @@ Al [emparejar los resultados](../data/v27-pairs.csv) por ejercicio y motor, se c
 
 Las 16 pérdidas se concentran en registros. En 17 consultas de esa familia los datos seleccionados dieron una referencia incorrecta, aunque superaron las comprobaciones. En otras cuatro de inventario se rechazaron los campos antes del cálculo. El registro de prueba conserva la etapa del error. Las respuestas originales no se almacenaron.
 
+El [ensayo de inventario](inventario.md) propone asignar la función de cada cantidad por su posición en el parte. Permite calcular las existencias sin enviar las cifras al modelo.
+
 La siguiente comprobación [separa las filas de la pregunta](cronologia.md). Permite medir si la selección temporal mejora cuando Qwen solo tiene que interpretar la pregunta. Para operaciones que ya indican el estado y el orden, la consulta explícita evita esa inferencia. El resultado de V27 por sí solo deja abierta la promoción al servicio habitual.
