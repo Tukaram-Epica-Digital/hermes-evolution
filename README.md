@@ -2,6 +2,8 @@
 
 # Hermes Evolution
 
+[Community y perfiles privados](EDITIONS.md)
+
 **Elige un perfil y un solo comando instala Hermes Agent, compila llama.cpp, descarga un modelo Qwen y comprueba que el agente responde en tu equipo.** Puedes empezar con un PC Linux sin GPU, usar una DGX Spark o añadir una segunda máquina como réplica. La inferencia se ejecuta en tu hardware y no requiere una clave de API de pago.
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**

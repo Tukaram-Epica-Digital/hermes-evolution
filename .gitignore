@@ -6,3 +6,10 @@ __pycache__/
 *.gguf
 *.sqlite*
 *.log
+
+/private/
+*.db
+*.db-*
+profile.json
+*.pem
+*.key
