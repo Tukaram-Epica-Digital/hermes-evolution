@@ -14,6 +14,8 @@ En [V64](partes.md#resultados-de-v64), las dos rutas superaron el objetivo en lo
 
 En la [prueba de propuestas V67](llamadas.md#resultados-de-v67), una pauta hizo que los dos motores propusieran correctamente la consulta aislada de J. Solo 30 de 80 propuestas nuevas con un documento vigente cumplieron el formato. Hubo respuestas mixtas en 148 de los 280 turnos. Se descarta el cambio general. Ninguna de las propuestas se llevó a ejecución.
 
+En [tres chats temporales](referencias.md#correcciones-en-tres-chats-simultáneos) se probaron correcciones, retiradas y una cita. Los 16 resultados de catálogo coincidieron con el historial. En la [prueba de respuesta por fragmentos](llamadas.md#prueba-con-la-función-de-open-webui), el Pipe avisó de las 15 propuestas nativas recibidas en la reproducción y señaló un cierre por longitud. Las comprobaciones de la instalación de cada usuario siguen siendo independientes.
+
 La [comprobación de capacidad](capacidad.md) ya se ha medido en dos equipos físicos con una réplica de referencia. El [panel 3D](panel.md) ayuda a distinguir ubicación del proceso, consumo y tráfico de cada ruta.
 
 En el [ensayo a 256k](contexto-visual.md#recuperar-una-entrada-después-de-cambiar-de-imagen), una repetición inmediata reutilizó 262.047 tokens y mantuvo la respuesta incorrecta. Al alternar con otra imagen, el motor omitió guardar un estado de 19,12 GiB. La [captura 3D](reutilizacion.html) permite ver el regreso al documento. Para comprobar un campo exacto, se mantiene la lectura de la fuente.

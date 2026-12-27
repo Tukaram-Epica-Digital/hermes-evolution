@@ -14,7 +14,7 @@ python3 -m lab.tool_audit --stdin <<'JSON'
 JSON
 ```
 
-El lector acepta un objeto completo de Chat Completions en UTF-8 de hasta 64 KiB. No combina eventos de streaming. Para tramas de Open WebUI, consulta [la prueba del Pipe](open-webui.md#mensajes-herramientas-y-confirmaciones). Mantén fuera del clon las respuestas privadas. El lector no imprime datos de entrada ni argumentos.
+El lector acepta un objeto completo de Chat Completions en UTF-8 de hasta 64 KiB. Para eventos recibidos por fragmentos, usa el [lector de SSE](#cuando-la-respuesta-llega-por-fragmentos). Para tramas de Open WebUI, consulta [la prueba del Pipe](open-webui.md#mensajes-herramientas-y-confirmaciones). Mantén fuera del clon las respuestas privadas. El lector no imprime datos de entrada ni argumentos.
 
 | Categoría | Qué se observó en la respuesta |
 |---|---|
@@ -72,3 +72,47 @@ Para revisar las 280 propuestas sin llamar al modelo, usa el [registro por turno
 python3 -m lab.tool_report
 python3 -m lab.tool_report --json
 ```
+
+## Cuando la respuesta llega por fragmentos
+
+El [lector de SSE](../lab/tool_stream.py) distingue una etiqueta que ya viaja en el texto de una propuesta nativa dentro de `delta.tool_calls`. Acepta una respuesta completa de Chat Completions por la entrada estándar. Si guardas una captura propia, mantenla fuera del repositorio. Usa un archivo local sin credenciales ni mensajes privados. Este ejemplo se puede ejecutar sin conexión.
+
+```bash
+python3 -m lab.tool_stream --stdin <<'SSE'
+data: {"choices":[{"index":0,"delta":{"content":"<tool_"}}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"call>"},"finish_reason":"stop"}]}
+
+data: [DONE]
+
+SSE
+```
+
+Para ese ejemplo devuelve `visible_markup: true` y `native_calls: 0`. Detecta la etiqueta al reunir dos fragmentos. Una mención literal en una explicación puede activar el mismo indicador.
+
+| Lectura | Cómo interpretarla |
+|---|---|
+| `visible` y `visible_markup` | Hay texto en `content` y, en el segundo caso, una marca de protocolo conocida. |
+| `visible_think_tag` | El campo de contenido contiene una etiqueta literal `think` de apertura o de cierre. |
+| `reasoning_markup` | Se encontró una marca en los campos de razonamiento. Estos campos se examinan por separado del texto visible. |
+| `native_calls` | Número de índices de llamada recibidos. Los fragmentos sucesivos de una llamada cuentan una sola vez. |
+| `call_objects` | Hay identificador, nombre y argumentos que forman un objeto JSON en todas las llamadas. Si no hay propuestas, figura `null`. Comprueba aparte el esquema, el destino y el permiso. |
+| `finish` | Motivo de fin comunicado por el motor. `length` puede dejar una llamada incompleta. |
+| `executed` | Es falso porque este lector no ejecuta nada. Para verificar un efecto real hace falta evidencia del agente o del destino. |
+
+El programa se limita a un flujo de una sola respuesta, con hasta 2 MiB, 8.192 tramas de datos y 32 índices de función. Requiere el cierre y `[DONE]`. Si el flujo es inválido, devuelve 2 sin imprimir la petición, las respuestas, las funciones ni los argumentos. Los eventos de aprobación del Gateway se tratan en el [Pipe](open-webui.md#mensajes-herramientas-y-confirmaciones). Mantén las aprobaciones en su entorno habitual.
+
+### Prueba con la función de Open WebUI
+
+Se hicieron 24 peticiones en dos motores con Qwen4. Las preguntas trataban sobre el estado de dos documentos o la elección de recursos para un juego de navegador. Se reunieron 1.169 tramas de datos. El lector comprobó los flujos completos. A continuación cada respuesta se volvió a presentar en memoria al Pipe 1.5.0, simulando solo el transporte HTTP. En el uso habitual el Gateway se encarga de las propuestas y puede entregar un resultado final diferente al Pipe.
+
+| Qué llegó del motor | Flujos | Qué ocurrió al reproducirlos directamente en el Pipe |
+|---|---:|---|
+| Propuesta nativa con texto | 12 | El Pipe avisó de que faltaba confirmar la operación. |
+| Propuesta nativa sin texto | 3 | Apareció el mismo aviso. |
+| Texto y cierre ordinario | 8 | El Pipe entregó texto. |
+| Cierre por longitud | 1 | El Pipe indicó que la respuesta estaba incompleta. |
+
+Las 15 propuestas tenían nombre, identificador y argumentos con forma de objeto JSON. No se comprobó su acierto semántico. Ningún flujo contenía una etiqueta de herramienta en el texto ni datos en el canal de razonamiento. Una respuesta ante dos paquetes disponibles se cortó en el máximo de 160 tokens. Se conservó como interrupción.
+
+En un control aparte se envió una envoltura XML ficticia dividida en cada posición posible y después carácter por carácter. Las 99 variantes dieron el aviso sin mostrar el contenido de la llamada. En ambos ensayos hubo cero ejecuciones de herramientas. Estas pruebas no identifican el Pipe instalado en otra instancia ni prueban que el mensaje de aquella sesión siguiera el mismo camino.

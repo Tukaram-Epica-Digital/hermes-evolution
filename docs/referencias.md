@@ -94,6 +94,20 @@ Los [datos de entrega](../data/referencias-locales.json) contienen solo categor�
 
 El [lector de notas](../lab/recall.py) demuestra el reconocimiento y la devolución del código sin abrir bases de datos del usuario. La prueba en el Gateway se limitó al entorno temporal. Ningún cambio en el instalador activa esta ruta.
 
+## Correcciones en tres chats simultáneos
+
+Se probaron dos usuarios ficticios y tres conversaciones en un Gateway temporal de Hermes. Dos chats pertenecían al mismo usuario y el tercer chat repetía el identificador de uno de ellos con otro usuario. Se usó un catálogo de prueba y la función Pipe 1.5.0 desde Python.
+
+| Tipo de turno | Cotejo con la respuesta esperada y el historial | Llamadas al modelo |
+|---|---:|---:|
+| Registro, modificación, retirada y cita | 12/12 | 12 |
+| Consulta del catálogo | 16/16 | 0 |
+| Pregunta aritmética ordinaria | 3/3 | 3 |
+
+Las consultas se enviaron en grupos concurrentes. Hubo 13 respuestas con el código vigente y tres con `DESCONOCIDA`. Se respetaron las retiradas individual y general, el conflicto entre dos valores y la distinción entre los expedientes 7 y 75. Una cita entre comillas no cambió el valor. Al volver tras la operación aritmética, las tres referencias siguieron separadas.
+
+Las 16 consultas tardaron una mediana de 0,374 s y un máximo de 0,439 s en completarse desde Python. La prueba usó el Gateway real en una instancia aislada y sin herramientas. No midió el tiempo de presentación en el navegador. Un ensayo independiente con SQLite temporal comprobó 256 búsquedas entre ocho identidades. El ajuste sigue limitado al laboratorio y al formato explícito descrito arriba.
+
 ## Verificar la gráfica
 
 Abre `docs/pausas.html` desde el clon o guarda ese único archivo en otro equipo. Elige el motor que hizo el resumen y una de las tres sesiones. Las barras 1 a 12 muestran el tiempo de respuesta visible. La 13 comienza al aprobar la operación. Las letras A, B y C corresponden a las tres consultas sobre datos anteriores. Puedes usar las flechas, Inicio y Fin.
