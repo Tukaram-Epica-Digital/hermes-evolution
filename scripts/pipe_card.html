@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-%SCRIPT_SHA%'; style-src 'sha256-%STYLE_SHA%'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comprobar el Pipe · Hermes Evolution</title>
+    <link rel="icon" href="data:," />
+    <style>%STYLE%</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Hermes Evolution</div>
+        <span class="mode">Sin conexión</span>
+      </header>
+      <h1>¿Qué versión del Pipe tienes?</h1>
+      <p class="lead">Compara una copia de la función de Open WebUI con las versiones conocidas de Hermes. El archivo se lee en este navegador. El comprobador no ejecuta el código ni lo envía.</p>
+      <div id="unavailable" role="alert">Guarda esta página en tu equipo y ábrela como archivo local en un navegador con JavaScript y Web Crypto.</div>
+      <div class="cards">
+        <section>
+          <div class="top"><span class="idx">01</span><h2>Elige tu exportación</h2></div>
+          <p>Usa el archivo de la función que corresponde al modelo elegido en el chat. Evita exportar conversaciones.</p>
+          <label for="key">Identificador de la función <small>Opcional</small></label>
+          <input type="text" id="key" autocomplete="off" spellcheck="false" maxlength="160" placeholder="Para listas JSON con varias funciones" disabled aria-describedby="hint" />
+          <small id="hint">Déjalo vacío si usas un archivo Python.</small>
+          <input id="source" type="file" accept=".py,.json" hidden disabled />
+          <button type="button" class="primary" id="pick" disabled>Seleccionar archivo <span aria-hidden="true">＋</span></button>
+          <small>Python o JSON · UTF-8 · Hasta 2 MiB por archivo</small>
+        </section>
+        <section id="out" data-state="idle" aria-labelledby="outTitle">
+          <div class="top"><span class="idx">02</span><h2 id="outTitle">Compara el código</h2></div>
+          <div id="live" role="status" aria-live="polite" aria-atomic="true">
+            <h3 id="result">Esperando un archivo</h3>
+            <dl>
+              <div><dt>Versión</dt><dd id="version">—</dd></div>
+              <div><dt>Estado en la copia</dt><dd id="active">—</dd></div>
+            </dl>
+            <p id="advice">Se comprueba el contenido completo por SHA-256. El número escrito en el encabezado por sí solo no identifica el código.</p>
+          </div>
+          <div class="actions"><button type="button" id="reset" disabled>Limpiar</button></div>
+        </section>
+      </div>
+      <aside>
+        <h2>Si el chat muestra <code>&lt;tool_call&gt;</code></h2>
+        <p>Comprueba primero si la acción tuvo efecto antes de repetirla. Con una conversación nueva, pide una respuesta sin herramientas y revisa si llega al Gateway. Una copia activa no garantiza que el chat use esa función.</p>
+        <details>
+          <summary>¿Qué versiones reconoce?</summary>
+          <p>El comprobador conoce las copias de laboratorio 1.4.0 y 1.4.1, y el Pipe 1.5.0 publicado en el proyecto. El estado se lee del campo <code>is_active</code> si está presente. Un archivo <code>.py</code> no guarda ese estado.</p>
+          <p>Si difieren únicamente los saltos de línea de Windows o la marca inicial UTF-8, el resultado se indica por separado. Conserva la configuración anterior antes de cualquier intervención.</p>
+        </details>
+      </aside>
+    </main>
+    <script>%SCRIPT%</script>
+  </body>
+</html>

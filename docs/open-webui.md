@@ -6,7 +6,19 @@ Esta función **Pipe** se instala de forma opcional en una instancia de pruebas 
 
 ## ¿Está instalada la función que probaste?
 
-Conserva una exportación autorizada en un directorio privado **fuera del clon**. Desde la raíz del proyecto compara el archivo local con la huella de esta revisión. La [comprobación](../scripts/check_pipe.py) usa la biblioteca estándar de Python, lee los datos como bytes y termina sin importar la función ni consultar el servidor.
+### En el navegador y sin conexión
+
+Guarda [comprobar-pipe.html](comprobar-pipe.html) y abre el archivo descargado desde el navegador. Si has clonado el repositorio, abre directamente `docs/comprobar-pipe.html`. La selección de archivos se habilita en una pestaña local `file:` con JavaScript y Web Crypto. No necesita instalar Hermes ni levantar un servidor.
+
+1. Elige la copia Python de la función o su exportación JSON. Para una lista con varias funciones, escribe antes el identificador de una sola. El límite es de 2 MiB en UTF-8. Conserva los archivos privados en el equipo de origen.
+2. Lee el resultado. Una coincidencia exacta reconoce el Pipe 1.5.0 o una de las dos copias de laboratorio anteriores, 1.4.0 y 1.4.1. Si solo cambian la marca UTF-8 o los finales de línea, se indica por separado. Una copia distinta requiere revisión. El comprobador lee la huella de todo el código sin importarlo.
+3. Revisa el estado de la copia. Si el JSON incluye `is_active`, la página indica si figuraba activa al exportarla. El Python por sí mismo no contiene el estado. Comprueba por separado la selección del chat y el destino del Gateway.
+
+La página se probó en Chromium con la red desactivada. Reconoció las tres copias, rechazó claves JSON repetidas, tamaños excesivos y selecciones ambiguas. Para cotejar la página con sus [fuentes](../scripts/pipe_card.py) usa `python3 -B scripts/pipe_card.py`. El botón **Limpiar** retira el resultado y el identificador de la página.
+
+### En la terminal
+
+La comprobación de terminal solo acepta como exacta la 1.5.0 publicada. Conserva una exportación autorizada en un directorio privado **fuera del clon**. Desde la raíz del proyecto compara el archivo local con la huella de esta revisión. La [comprobación](../scripts/check_pipe.py) usa la biblioteca estándar de Python, lee los datos como bytes y termina sin importar la función ni consultar el servidor.
 
 ```bash
 python3 -IB scripts/check_pipe.py integrations/openwebui_pipe.py
