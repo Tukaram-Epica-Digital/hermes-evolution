@@ -357,7 +357,7 @@
           <div class="mapLine"><span id="mapTotal"></span><span id="mapFree"></span></div>
           <div id="mapGauge" class="rail" role="presentation"><i></i><i></i></div>
           <div id="mapCounters">
-            <div><span>Reutilizados</span><b id="mapReuse"></b><small>Entrada actual</small></div>
+            <div><span>Reutilizados</span><b id="mapReuse"></b><small>En la muestra</small></div>
             <div><span>Procesados</span><b id="mapInput"></b><small>Tokens nuevos</small></div>
             <div><span id="mapRateLabel">Ritmo</span><b id="mapRate"></b><small id="mapPeriod"></small></div>
             <div><span>GPU del equipo</span><b id="mapGpu"></b><small>Todos los procesos</small></div>
@@ -390,6 +390,22 @@
               />
               <path id="mapCursor" stroke="#ffcb92" vector-effect="non-scaling-stroke" stroke-width="1.5" />
             </svg>
+            <svg
+              id="mapMixChart"
+              viewBox="0 0 1000 30"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Entrada reutilizada y nueva por muestra"
+            >
+              <path id="mapProcessedBars" fill="#50dacb"></path>
+              <path id="mapReusedBars" fill="#fcb46e"></path>
+              <path
+                id="mapMixCursor"
+                stroke="#fff"
+                vector-effect="non-scaling-stroke"
+                stroke-width="1.5"
+              ></path>
+            </svg>
             <input
               id="mapPoint"
               type="range"
@@ -402,6 +418,20 @@
           </div>
         </div>
         <div id="mapReadout"></div>
+        <div id="mapMixLine">
+          <div class="mapMixKey"><span>Reutilizada</span><span>Nueva</span></div>
+          <span id="mapMix"></span>
+        </div>
+        <div id="mapActions">
+          <button type="button" id="mapLast">Última entrada</button>
+          <button type="button" id="mapMax">Pico de reutilización</button>
+          <button type="button" id="mapResume" hidden>Reanudar seguimiento</button>
+        </div>
+        <p class="mapNote">
+          Cada barra compara los tokens reutilizados con los nuevos ya procesados. Los huecos indican que no
+          se observó una entrada con datos. Pulsa una barra para fijar el mapa en ese instante. Usa las
+          flechas para recorrer las muestras y Fin para volver.
+        </p>
       </div>
       <p class="mapNote" id="mapNote"></p>
       <p class="mapNote">

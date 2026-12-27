@@ -187,6 +187,14 @@ function drawNode(i, n, hasPeer) {
       phase: n.phase,
       ctx: n.ctx,
       occupied: n.occupied,
+      count: n.count,
+      active: n.active,
+      input_capacity: n.input_capacity,
+      input_reused: n.input_reused,
+      input_done: n.input_done,
+      input_step_rate: n.input_step_rate,
+      input_span_rate: n.input_span_rate,
+      input_span_s: n.input_span_s,
     })
     while (points.length > 90) points.shift()
   }
@@ -412,6 +420,9 @@ function remote(src, models) {
   return Number.isInteger(a.rpc_net) ? [{ net: a.rpc_net, port: 'worker' }] : []
 }
 function render(src) {
+  // A partial sample may have neither adapters nor transfer rates.
+  // Never publish a row that can interrupt the 3D animation loop.
+  const links = Array.isArray(src.links) ? src.links.slice(0, 2) : [null, null]
   if (isDemo !== null && isDemo !== src.demo) {
     previous = null
     follow = null
@@ -470,10 +481,10 @@ function render(src) {
           }
         : null,
     ),
-    links: src.links,
+    links,
     routes,
   }
-  drawLinks(src.links)
+  drawLinks(links)
   if (src.recording) state.record.draw(src)
   else drawUsage(src.usage)
   previous = src
@@ -532,7 +543,12 @@ async function poll() {
       state.record.start()
       return
     }
-    if (!valid(src.ts) || typeof src.demo !== 'boolean' || src.nodes.length !== 2)
+    if (
+      !valid(src.ts) ||
+      typeof src.demo !== 'boolean' ||
+      !Array.isArray(src.nodes) ||
+      src.nodes.length !== 2
+    )
       throw Error('Formato desconocido')
     render(src)
     lastSuccess = performance.now()

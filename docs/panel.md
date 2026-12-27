@@ -65,6 +65,10 @@ Con el panel en marcha, pulsa **3D ↗** junto a **Contexto** en una tarjeta. Pu
 | Si la carga sigue avanzando | Consulta el gráfico y la duración observada. Pulsa **Ampliar escala** para distinguir cambios pequeños. Para leer una muestra, pulsa la curva o enfócala y usa las flechas. |
 | Qué pasa al cambiar de modelo | El historial se corta si cambia el proceso o la capacidad, si falta el contador o si hay una pausa de más de 2,5 s. Se usan hasta 90 muestras del último minuto. El trabajador RPC comparte la carga y carece de contador propio de sesiones. |
 
+Para revisar un instante, pulsa la curva o una barra. El mapa se fija en la muestra elegida. La memoria del proceso, los tokens y el uso de GPU cambian juntos. Con las flechas recorres las muestras. **Última entrada** busca la última con contadores válidos. **Pico** busca la que más tokens reutilizó. Para volver pulsa **Reanudar seguimiento** o la tecla Fin sobre el gráfico.
+
+La altura ámbar de cada barra indica la parte reutilizada de la entrada ya observada. La turquesa indica los tokens nuevos procesados hasta ese instante. Usa la curva superior para leer la ocupación total de la sesión. Un hueco puede corresponder a una consulta que terminó entre dos muestras. El [ensayo de reutilización](contexto-visual.md#cuánto-se-reutiliza-al-volver-al-documento) permite comparar los recuentos finales de la API al cambiar de tarea.
+
 El tablero se puede girar con el puntero o las flechas. Pulsa **↺ Vista** para recuperar el ángulo inicial y **Escape** para volver al panel. La ocupación es lógica. La memoria GPU del proceso también incluye pesos y otras reservas y puede mantenerse estable aunque se llene el contexto.
 
 Prueba el [instante de generación del 4B](http://127.0.0.1:18290/?mapa=1&at=9.5) con `python3 -m viewer --replay`. Hay 62 posiciones ocupadas de 4.096. Para seguir otra entrada casi hasta el límite abre la [captura de 256k](carga-256k.html) desde el clon. El [visor de esa captura](contexto-visual.md#ver-cómo-se-llenó-el-contexto) funciona también sin arrancar el servidor.

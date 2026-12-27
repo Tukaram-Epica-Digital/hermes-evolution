@@ -27,6 +27,7 @@ export function readContext(node, history) {
       !counter(node.version) ||
       r.version !== node.version ||
       r.ctx !== capacity ||
+      r.count !== node.count ||
       stamp - r.stamp > 60 ||
       (prev === null ? r.stamp !== stamp || r.occupied !== occupied : prev <= r.stamp || prev - r.stamp > 2.5)
     )
@@ -58,6 +59,40 @@ export function readContext(node, history) {
     reuseLabel: input ? reused : null,
     delta: input && node.count === 1 ? occupied - reused - done : null,
   }
+}
+
+// Pair only points that readContext accepted for this process and this minute.
+// A selected point is immutable even as the live ring buffer advances.
+export function samplesOf(node, history) {
+  const overview = readContext(node, history)
+  if (!overview) return []
+  const recent = history.slice(-overview.rows.length)
+  return overview.rows.map((row, i) => {
+    const data = i === overview.rows.length - 1 ? node : recent[i]
+    const metrics = readContext(data, [])
+    const count = metrics.input ? metrics.reuseLabel + metrics.done : 0
+    return { ...row, data: { ...data }, fraction: count > 0 ? metrics.reuseLabel / count : null }
+  })
+}
+export function cacheBars(points) {
+  const reused = [],
+    processed = []
+  let last = null,
+    peak = null
+  const w = Math.min(14, 640 / Math.max(1, points.length))
+  for (const point of points) {
+    if (point.fraction === null) continue
+    const x = Math.max(0, point.x - w / 2)
+    const width = Math.min(w, 1000 - x).toFixed(2)
+    const y = 30 * (1 - point.fraction)
+    const left = x.toFixed(2)
+    if (y < 30) reused.push('M' + left + ' 30V' + y.toFixed(2) + 'h' + width + 'V30Z')
+    if (y > 0) processed.push('M' + left + ' 0V' + y.toFixed(2) + 'h' + width + 'V0Z')
+    if (point.data.input_reused > 0 && (!peak || point.data.input_reused >= peak.data.input_reused))
+      peak = point
+    last = point
+  }
+  return { last, peak, reused: reused.join(''), processed: processed.join('') }
 }
 
 const $ = (id) => document.getElementById('map' + id)
@@ -94,6 +129,7 @@ export function contextView(cards, history, labels, number, value, stampText, na
   }
   function show(i) {
     selected = i
+    pinned = null
     slider.value = slider.max
     if (!box.open) {
       opener = document.activeElement
@@ -112,20 +148,88 @@ export function contextView(cards, history, labels, number, value, stampText, na
   box.addEventListener('close', () => {
     if (box.open) return
     snapshot = null
+    pinned = null
+    marks = []
+    points = []
     url(false)
     if (opener?.matches('button')) opener.focus({ preventScroll: true })
     else cards[selected].querySelector('.ctxOpen').focus({ preventScroll: true })
     opener = null
   })
 
+  function timestamp(ts) {
+    const label = stampText(ts)
+    return label.startsWith('+') || !pinned
+      ? label
+      : label + '.' + String(Math.trunc(ts * 1000) % 1000).padStart(3, '0')
+  }
   let marks = []
+  let points = [],
+    pinned = null
+  function follow() {
+    pinned = null
+    slider.value = slider.max
+    render()
+  }
+  function hold(mark) {
+    const node = current[selected]
+    if (!mark || !node || !counter(node.version)) return
+    pinned = {
+      version: node.version,
+      name: named(node),
+      capacity: node.ctx,
+      count: node.count,
+      origin,
+      frame: mark.data,
+      end: points.at(-1).ts,
+    }
+    slider.value = mark.x
+    render()
+  }
+  function choose() {
+    if (slider.value === slider.max) return follow()
+    if (!marks.length) return
+    const t = +slider.value
+    hold(marks.reduce((a, b) => (Math.abs(a.x - t) <= Math.abs(b.x - t) ? a : b)))
+  }
+  $('Resume').onclick = follow
+  function proportions() {
+    const { last, peak, reused, processed } = cacheBars(marks)
+    $('ReusedBars').setAttribute('d', reused)
+    $('ProcessedBars').setAttribute('d', processed)
+    $('Max').disabled = !peak
+    $('Last').disabled = !last
+    $('Last').onclick = () => hold(last)
+    $('Max').onclick = () => hold(peak)
+    put(
+      'Max',
+      peak
+        ? 'Pico · ' + number(peak.data.input_reused) + ' reutilizados'
+        : last
+          ? 'Pico · 0 reutilizados'
+          : 'Sin reutilización medida',
+    )
+    $('Resume').hidden = !pinned
+    const total = snapshot?.reuseLabel + snapshot?.done
+    const pct = total ? (100 * snapshot.reuseLabel) / total : null
+    const label = pct > 99.9 && pct < 100 ? '>99,9 %' : pct > 0 && pct < 0.1 ? '<0,1 %' : value(pct, '%', 1)
+    put(
+      'Mix',
+      total
+        ? label + ' de la entrada observada reutilizada'
+        : last
+          ? 'Selecciona una entrada para ver el reparto'
+          : 'Sin entradas observadas',
+    )
+  }
+
   function inspect() {
     const pos = Number(slider.value)
     const mark = marks.length
       ? marks.reduce((a, b) => (Math.abs(a.x - pos) <= Math.abs(b.x - pos) ? a : b))
       : null
     const text = mark
-      ? stampText(mark.ts) +
+      ? timestamp(mark.ts) +
         ' · ' +
         number(mark.n) +
         ' posiciones · ' +
@@ -135,16 +239,21 @@ export function contextView(cards, history, labels, number, value, stampText, na
     put('Readout', text)
     const x = mark ? Math.max(1, Math.min(999, mark.x)) : 0
     $('Cursor').setAttribute('d', mark ? 'M' + x + ' 0V100' : '')
+    $('MixCursor').setAttribute('d', mark && pinned ? 'M' + x + ' 0V30' : '')
   }
-  slider.oninput = inspect
+  slider.oninput = choose
   slider.onkeydown = (e) => {
+    if (e.key === 'End') {
+      e.preventDefault()
+      return follow()
+    }
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) || marks.length < 2) return
     e.preventDefault()
     const forward = e.key === 'ArrowRight' || e.key === 'ArrowUp'
     const t = +slider.value
     const next = forward ? marks.find((m) => m.x > t + 0.5) : marks.findLast((m) => m.x < t - 0.5)
     slider.value = String(next?.x ?? (forward ? 1000 : 0))
-    inspect()
+    choose()
   }
   $('Zoom').onclick = () => {
     zoom = !zoom
@@ -153,7 +262,7 @@ export function contextView(cards, history, labels, number, value, stampText, na
     timeline()
   }
   function timeline() {
-    const series = snapshot?.rows || []
+    const series = points
     const lo = series[0]?.ts,
       span = series.at(-1)?.ts - lo
     const vals = series.map((m) => m.n)
@@ -183,6 +292,7 @@ export function contextView(cards, history, labels, number, value, stampText, na
     const single = marks.length === 1
     $('Curve').setAttribute('d', single ? path + 'h-8' : path)
     $('Area').setAttribute('d', marks.length > 1 ? path + 'L1000 98L0 98Z' : '')
+    proportions()
     inspect()
   }
   function pace(node) {
@@ -210,18 +320,34 @@ export function contextView(cards, history, labels, number, value, stampText, na
   }
   function render() {
     if (!box.open) return
-    const node = current[selected]
-    snapshot = readContext(node, history[selected])
+    const live = current[selected]
+    if (
+      pinned &&
+      (!present(live) ||
+        live.version !== pinned.version ||
+        named(live) !== pinned.name ||
+        live.ctx !== pinned.capacity ||
+        live.count !== pinned.count ||
+        live.stamp < pinned.end ||
+        origin !== pinned.origin)
+    ) {
+      pinned = null
+      slider.value = slider.max
+    }
+    const node = pinned?.frame ?? live
+    if (!pinned) points = samplesOf(live, history[selected])
+    snapshot = readContext(node, [])
     const has = !!snapshot
     const n = snapshot?.occupied
     const cap = snapshot?.capacity
     const pct = has ? (100 * n) / cap : null
     const change = snapshot?.delta
-    const liveName = named(node)
+    const liveName = named(live)
     const status = labels[node?.phase] || 'Sin señal'
     switches.forEach((b, k) => b.setAttribute('aria-pressed', String(selected === k)))
-    put('Source', origin)
-    put('Time', valid(node?.stamp) ? stampText(node.stamp) : null)
+    put('Source', pinned ? (origin === 'En directo' ? 'Muestra fijada' : origin + ' · Fijado') : origin)
+    box.classList.toggle('mapLocked', !!pinned)
+    put('Time', valid(node?.stamp) ? timestamp(node.stamp) : null)
     put('Name', liveName || 'Equipo 0' + (selected + 1))
     put(
       'Info',
@@ -275,7 +401,9 @@ export function contextView(cards, history, labels, number, value, stampText, na
               number(Math.abs(change)) +
               ' posiciones. Los contadores se actualizan por lotes.'
             : snapshot.input
-              ? 'Los datos de entrada corresponden a la única sesión activa. La ocupación incluye las posiciones conservadas en las demás sesiones.'
+              ? node.count === 1
+                ? 'La ocupación y los contadores de entrada corresponden a la única sesión de este motor.'
+                : 'Los datos de entrada corresponden a la única sesión activa. La ocupación incluye las posiciones conservadas en las demás sesiones.'
               : 'La reutilización y el procesado se muestran durante la lectura de entrada. El motor puede conservar posiciones en reposo.',
     )
     timeline()

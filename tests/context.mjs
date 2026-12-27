@@ -1,7 +1,7 @@
 // Optional browser-independent checks. Run with node --test tests/context.mjs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readContext } from '../viewer/context.js'
+import { readContext, samplesOf, cacheBars } from '../viewer/context.js'
 
 const row = {
   phase: 'active',
@@ -98,4 +98,57 @@ test('chart covers at most sixty continuous seconds', () => {
   const view = readContext(rows.at(-1), rows)
   assert.equal(view.rows.at(-1).ts - view.rows[0].ts, 60)
   assert.equal(view.rows.length, 121)
+})
+
+test('keeps only the current minute and the current process when marking an input', () => {
+  const past = { ...row, stamp: 16, version: 2 }
+  const before = { ...row, stamp: 17, input_reused: 0 }
+  const frame = { ...row }
+  const marks = samplesOf(frame, [past, before, frame])
+  assert.equal(marks.length, 2)
+  assert.equal(marks[0].fraction, 0)
+  assert.equal(marks[1].fraction, 17692 / (17692 + 210944))
+  frame.input_reused = 0
+  assert.equal(marks[1].data.input_reused, 17692)
+  assert.equal(samplesOf(null, [row]).length, 0)
+  assert.equal(samplesOf(row, [past, row]).length, 1)
+  assert.equal(samplesOf(row, [{ ...row, stamp: 17, count: 2 }, row]).length, 1)
+  assert.equal(samplesOf(row, [{ ...row, stamp: 11 }, row]).length, 1)
+  assert.equal(samplesOf(row, [])[0].data.stamp, 18)
+})
+
+test('reuse bars leave missing or idle observations blank and distinguish zero from missing', () => {
+  const data = [
+    { ...row, stamp: 14, input_reused: 0 },
+    { ...row, stamp: 15, input_reused: 140 },
+    { ...row, stamp: 16, input_reused: 155 },
+    { ...row, stamp: 17, phase: 'observed', active: 0 },
+    { ...row, input_done: null },
+  ]
+  const points = samplesOf(data.at(-1), data).map((mark, i) => ({ ...mark, x: i * 220 }))
+  const bars = cacheBars(points)
+  assert.deepEqual(
+    points.map((m) => m.fraction === null),
+    [false, false, false, true, true],
+  )
+  assert.equal(bars.last.ts, 16)
+  assert.equal(bars.peak.data.input_reused, 155)
+  assert.equal(bars.processed.split('M').length, 4)
+  assert.equal(bars.reused.split('M').length, 3)
+  assert.equal(cacheBars(points.slice(0, 1)).peak, null)
+  assert.equal(cacheBars(points.slice(-2)).last, null)
+})
+
+test('full reuse draws a single known fraction and a later tie wins', () => {
+  const data = [
+    { ...row, stamp: 17, input_done: 0 },
+    { ...row, input_done: 0 },
+  ]
+  const points = samplesOf(data[1], data).map((point, i) => ({ ...point, x: 1000 * i }))
+  const bars = cacheBars(points)
+  assert.equal(bars.processed, '')
+  assert.equal(bars.peak.ts, 18)
+  assert(!bars.reused.includes('NaN'))
+  const empty = { ...row, input_done: 0, input_reused: 0 }
+  assert.equal(samplesOf(empty, [])[0].fraction, null)
 })

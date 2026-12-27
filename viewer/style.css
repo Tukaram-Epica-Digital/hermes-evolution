@@ -1569,3 +1569,82 @@ body:has(#contextView[open]) {
     height: 60px;
   }
 }
+
+/* The histogram refers only to the measured part of an active input. */
+#mapMixChart {
+  margin-top: 5px;
+  height: 24px;
+  background: #0b1521;
+  border-radius: 4px;
+}
+.mapAxis {
+  margin-bottom: 29px;
+}
+#mapMixLine,
+.mapMixKey,
+#mapActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+#mapMixLine {
+  color: var(--muted);
+  justify-content: space-between;
+  font-size: 12px;
+  margin: 12px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.mapMixKey span:before {
+  content: '';
+  display: inline-block;
+  vertical-align: 1px;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: #fcb46e;
+}
+.mapMixKey span + span:before {
+  background: #50dacb;
+}
+#mapActions {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#mapActions button {
+  min-height: 34px;
+  padding: 7px 12px;
+  font-size: 12px;
+  max-width: 100%;
+  white-space: normal;
+}
+#mapActions button:disabled {
+  color: #8295a9;
+  border-color: #27394b;
+  cursor: default;
+  opacity: 1;
+}
+#mapResume:not([hidden]) {
+  margin-left: auto;
+  color: #a4ffea;
+  border-color: #427f7f;
+  background: #11343a;
+}
+.mapLocked #mapSource,
+.mapLocked #mapTime {
+  color: #ffc58c;
+}
+@media (max-width: 580px) {
+  #mapMixLine,
+  #mapActions {
+    justify-content: center;
+  }
+  #mapActions button {
+    flex: 1 1 auto;
+  }
+  #mapMix {
+    width: 100%;
+    text-align: center;
+  }
+}
