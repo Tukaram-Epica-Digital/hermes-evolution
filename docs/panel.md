@@ -76,6 +76,8 @@ Las lecturas de GPU requieren `nvidia-smi` y una GPU visible. Las sondas de red 
 |---|---|
 | Modelo | Archivo del proceso identificado por el puerto o alias de `/v1/models`. Los nombres de archivo se reducen al último componente. Un nombre por sí solo no identifica los pesos de forma inequívoca. |
 | Tokens por segundo | Diferencia de tokens decodificados entre dos muestras de las mismas tareas activas. Al cambiar una tarea se espera otra lectura. Las respuestas rápidas pueden terminar entre muestras. |
+| Entrada | Velocidad de procesamiento de tokens nuevos en la tarea activa. La banda violeta incluye el último intervalo y la media reciente. |
+| Contexto | Suma de posiciones ocupadas y capacidad total declaradas por las sesiones, incluso cuando están inactivas. Si las capacidades difieren, se indica también la de la sesión más pequeña. La barra se expresa en tokens. |
 | Salida reciente | Diferencia entre contadores de generación de la misma instancia en un tramo observado de hasta 60 s. La media del tramo incluye la espera. También se desglosa la entrada procesada y la reutilizada si hay datos. |
 | Última generación | Con `--timings`, solo si coinciden tarea, tiempos y número de tokens de las tres líneas del motor. El tiempo total incluye la entrada. |
 | Generación media y acumulados | Métricas que anuncia llama.cpp en `/metrics`. El arranque del clon las habilita. Otros servidores pueden carecer de ellas. |
@@ -85,6 +87,22 @@ Las lecturas de GPU requieren `nvidia-smi` y una GPU visible. Las sondas de red 
 | Agente | Hasta 128 operaciones medidas del clon. El p50 y el p95 incluyen errores y excluyen las respuestas servidas desde la caché. El contador de Hermes corresponde a procesos `agent`. La API y las consultas directas cuentan aparte. |
 
 Los guiones indican falta de evidencia. Una desconexión interrumpe las curvas. La amplitud de las partículas representa actividad y sentido del flujo, sin equivalencia fija entre cada partícula y un número de bytes.
+
+## Cómo saber si está leyendo una entrada larga
+
+Mientras una sola tarea procesa la entrada y todavía no ha generado ningún token, la tarjeta enseña la banda violeta **Entrada**. La primera columna mide la media de hasta doce segundos. La segunda mide únicamente el último intervalo. La tercera separa los tokens nuevos y los que el motor reutilizó. Un guion indica que falta una lectura válida.
+
+En una [prueba de visión de 256k](contexto-visual.md) aparecieron las siguientes cifras al reproducir los contadores registrados.
+
+| Entrada · 11,5 s | Últimos 0,50 s | Nuevos · caché | Contexto · tokens |
+|---:|---:|---:|---:|
+| 534,0 tok/s | 0,0 tok/s | 210.944 · 17.692 | 230.684 / 262.144 |
+
+En ese medio segundo el contador permaneció quieto. En los 11,5 segundos anteriores el motor completó otros 6.144 tokens nuevos. De 962 muestras en dos consultas, 823 permitieron calcular la media. En **692 de las 823** el último intervalo marcó cero mientras la media seguía siendo positiva. Un contador puede avanzar a saltos entre lotes. La ocupación puede incluir un lote en curso.
+
+Para medir la entrada usamos la variación de `n_prompt_tokens_processed` de `/slots`. Excluimos `n_prompt_tokens_cache`. La media requiere al menos tres lecturas y dos segundos. Se descarta el tramo si cambia el proceso, el modelo, la tarea, el tamaño de sesión o la entrada reutilizada, si el contador retrocede o si pasan más de tres segundos. Al iniciar la generación, la banda se oculta. Los servidores sin estos campos conservan los demás indicadores.
+
+Prueba la secuencia con `python3 -m viewer --demo`. En la primera tarjeta, la lectura empieza en el segundo diez y la generación en el quince. La tabla recoge una muestra de una de las dos consultas reales. La demostración del visor usa datos sintéticos.
 
 ## Cómo ver una respuesta más corta que el intervalo de muestreo
 

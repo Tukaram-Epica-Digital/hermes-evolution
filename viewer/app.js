@@ -151,6 +151,13 @@ function drawNode(i, n, hasPeer) {
           : 'Esperando otra muestra'),
   )
   set('rate', number(n?.tps, 1))
+  const reading = n?.active === 1 && valid(n.input_done) && valid(n.input_reused)
+  $('.inputBar', card).hidden = !reading
+  set('inputSpan', valid(n?.input_span_s) ? 'Entrada · ' + value(n.input_span_s, 's', 1) : 'Leyendo entrada')
+  set('inputRate', value(n?.input_span_rate, 'tok/s', 1))
+  set('inputStep', valid(n?.input_step_s) ? 'Últimos ' + value(n.input_step_s, 's', 2) : 'Último intervalo')
+  set('inputNow', value(n?.input_step_rate, 'tok/s', 1))
+  set('inputTokens', reading ? number(n.input_done) + ' · ' + number(n.input_reused) : '—')
   const recent = valid(n?.recent_s) && valid(n?.recent_output)
   $('.recent', card).hidden = !recent
   set('recentSpan', recent ? 'Salida · ' + value(n.recent_s, 's', 1) : 'Salida')
@@ -183,7 +190,15 @@ function drawNode(i, n, hasPeer) {
     'active',
     n && valid(n.active) ? number(n.active) + '/' + number(n.count) + ' · ' + number(n.queued) : '—',
   )
+  set('contextLabel', n?.count > 1 ? 'Contexto total · tokens' : 'Contexto · tokens')
   set('context', n?.ctx ? number(n.occupied) + ' / ' + number(n.ctx) : '—')
+  set(
+    'capacityLabel',
+    n?.count > 1 && n.ctx_min * n.count < n.ctx ? 'Sesión más pequeña' : 'Límite por sesión',
+  )
+  set('taskCapacity', value(n?.ctx_min, 'tok'))
+  gauge($('.ctxRail', card), n?.occupied, n?.ctx)
+  $('.ctxRail', card).hidden = !valid(n?.occupied) || !n?.ctx
   set('lastRate', value(n?.last_tps, 'tok/s', 1))
   set('lastTokens', valid(n?.last_n) ? value(n.last_n, 'tok') + ' · ' + value(n.last_seconds, 's', 2) : '—')
   $('.lastRate', card).title = valid(n?.last_age) ? 'Hace ' + value(n.last_age, 's') : ''

@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import demo, probe, usage
+from . import demo, probe, reading, usage
 from .recent import counter
 
 STATIC = {
@@ -20,7 +20,7 @@ STATIC = {
     "/style.css": ("style.css", "text/css"),
 }
 ROOT = Path(__file__).parent
-NUMBERS = "cpu gpu temp watts gpu_total gpu_mib process_mib ram_mib used_mib count active ctx occupied tps queued decode generated prompt read disk_read disk_write stamp sample_s version progress last_n last_tps last_seconds last_age".split()
+NUMBERS = "cpu gpu temp watts gpu_total gpu_mib process_mib ram_mib used_mib count active tps queued decode generated prompt read disk_read disk_write stamp sample_s version progress last_n last_tps last_seconds last_age".split()
 PHASES = (
     "missing",
     "init",
@@ -68,6 +68,8 @@ def clean(raw):
         }
     )
     data.update(delta=probe.number(raw.get("delta"), -1e9), phase=raw["phase"])
+    data.update(reading.context(raw))
+    data.update(reading.clean(raw))
     recent = recent_counts(raw)
     if recent:
         data.update(recent)

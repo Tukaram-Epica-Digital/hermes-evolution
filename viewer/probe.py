@@ -13,7 +13,8 @@ import time
 from pathlib import Path
 
 from . import timing
-from .recent import Recent
+from .reading import Reading
+from .recent import Recent, counter
 
 PROC = Path("/proc")
 SYS = Path("/sys")
@@ -215,30 +216,42 @@ def slots(data):
     """Keep only numbers. Some llama-server builds include prompts in the /slots payload."""
     if not isinstance(data, list) or not data or len(data) > 1024:
         return None
-    busy = {}
+    busy, ids = {}, set()
+    entry = None
     ctx = used = 0
     for s in data:
         if not isinstance(s, dict) or type(s.get("is_processing")) is not bool:
             return None
-        slot, cap = number(s.get("id")), number(s.get("n_ctx"))
-        if slot is None or not cap:
+        slot, cap = s.get("id"), s.get("n_ctx")
+        if not counter(slot) or slot in ids or not counter(cap) or not cap:
             return None
+        ids.add(slot)
         ctx += cap
-        used += number(s.get("n_prompt_tokens")) or 0
+        occupied = s.get("n_prompt_tokens")
+        used = (
+            used + occupied if used is not None and counter(occupied) and occupied <= cap else None
+        )
         if s["is_processing"]:
-            tid = number(s.get("id_task"))
+            tid = s.get("id_task")
+            if not counter(tid):
+                tid = None
             token = s.get("next_token")
             n = (
-                number(token[0].get("n_decoded"))
-                if isinstance(token, list) and token and isinstance(token[0], dict)
+                token[0].get("n_decoded")
+                if isinstance(token, list) and len(token) == 1 and isinstance(token[0], dict)
                 else None
             )
-            busy[(slot, tid)] = n if tid is not None else None
+            busy[(slot, tid)] = n if tid is not None and counter(n) else None
+            done, reuse = s.get("n_prompt_tokens_processed"), s.get("n_prompt_tokens_cache")
+            if busy[(slot, tid)] == 0 and counter(done) and counter(reuse) and done + reuse <= cap:
+                entry = (slot, tid, cap, reuse, done)
     return dict(
         active=len(busy),
         count=len(data),
         ctx=ctx,
+        ctx_min=min(s["n_ctx"] for s in data),
         occupied=used,
+        entry=entry if len(busy) == 1 else None,
         busy=busy,
         ceiling=max(
             (number(s.get("id_task")) for s in data if number(s.get("id_task")) is not None),
@@ -332,11 +345,12 @@ def engine(port, proc, card, require_gpu, use_bind=False):
         return result
     result.update(alias=alias, model=proc.get("weights") or alias)
     _, data = get(port, "/slots", host=host)
+    slot_at = time.monotonic()
     observed = slots(data)
     if not observed:
         result["phase"] = "no_slots"
         return result
-    result.update(observed)
+    result.update(observed, slot_at=slot_at)
     _, content = get(port, "/metrics", as_json=False, host=host)
     result.update(metrics(content))
     result["phase"] = "active" if result["active"] else "observed"
@@ -390,6 +404,7 @@ class Probe:
         self.require_gpu = require_gpu
         self.prev = None
         self.recent = Recent()
+        self.reading = Reading()
         self.version = 0
 
     def observe(self):
@@ -419,6 +434,8 @@ class Probe:
             disks=disks,
             links=[link(iface) for iface in self.links],
             busy=point.pop("busy"),
+            slot_at=point.pop("slot_at", None),
+            entry=point.pop("entry", None),
         )
         node = dict(
             **card,
@@ -443,6 +460,7 @@ class Probe:
             self.version += 1
         node["version"] = self.version
         node.update(self.recent.observe(raw.get("metrics_at", raw["at"]), raw["identity"], node))
+        node.update(self.reading.observe(raw.get("slot_at"), raw["identity"], raw.get("entry")))
         node["sample_s"] = round(dt, 3) if valid else None
 
         def rate(a, b):

@@ -574,6 +574,7 @@ body.hideCam aside {
 .meters > div:nth-child(3) path {
   stroke: var(--gold);
 }
+.inputBar,
 .recent {
   display: flex;
   align-items: baseline;
@@ -585,6 +586,7 @@ body.hideCam aside {
   background: #0b141e;
   font-variant-numeric: tabular-nums;
 }
+.inputBar div,
 .recent div {
   min-width: 0;
   flex: 1 1 110px;
@@ -592,14 +594,23 @@ body.hideCam aside {
   gap: 3px;
   overflow-wrap: anywhere;
 }
+.inputBar small,
 .recent small {
   color: var(--muted);
   font-size: 12px;
 }
+.inputBar strong,
 .recent strong {
   font-size: 14px;
   font-weight: 550;
   color: #e7f2fe;
+}
+.inputBar {
+  background: #1c2036;
+  border-inline-start: 3px solid #bcadff;
+}
+.inputBar .inputRate {
+  color: #d3cbff;
 }
 .recent .recentOut {
   color: var(--accent);
@@ -633,6 +644,12 @@ dl {
   border-radius: inherit;
   background: var(--accent);
   transition: width 0.34s linear;
+}
+.contextGroup {
+  flex-wrap: wrap;
+}
+.rail.ctxRail i {
+  background: #bcadff;
 }
 .rail.gpuRail i {
   background: var(--gold);

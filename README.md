@@ -16,7 +16,7 @@ Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el 
 
 [![Vista de demostración del panel 3D con dos modelos, memoria, tráfico y actividad](assets/panel.jpg)](docs/panel.md)
 
-Desde el clon, ejecuta `python3 -m viewer --demo` y abre [el panel local](http://127.0.0.1:18290/). Para consultar tu motor usa `python3 -m viewer --engine 18231`. La [guía del panel](docs/panel.md) explica cómo conectar otra máquina, ver las lecturas del NVMe y distinguir la memoria de la réplica de la del trabajador RPC.
+Desde el clon, ejecuta `python3 -m viewer --demo` y abre [el panel local](http://127.0.0.1:18290/). Para consultar tu motor usa `python3 -m viewer --engine 18231`. La [guía del panel](docs/panel.md) explica cómo conectar otra máquina, ver las lecturas del NVMe y distinguir la memoria de la réplica de la del trabajador RPC. Al abrir un documento largo, la [banda de entrada](docs/panel.md#cómo-saber-si-está-leyendo-una-entrada-larga) muestra cuántos tokens está procesando el motor y cuántos ha reutilizado.
 
 ## ¿Qué ganas frente a instalar Hermes Agent por tu cuenta?
 

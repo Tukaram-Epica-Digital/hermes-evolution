@@ -16,7 +16,9 @@ def sample(t, stamp):
         amount = 3650 if alias == "Delta 4B" else 16400
         pct = min(1, u / 8) if u < 22 else max(0, (26 - u) / 4)
         rate = round(56 + 6 * math.cos(u + 2 * i), 1)
-        output = round(max(0, min(11, u - 10)) * 55)
+        reading = 10 <= u < 15
+        processed = int(u - 10) * 512 if reading else 2560 if u >= 15 else 0
+        output = round(max(0, min(6, u - 15)) * 55)
         observed = round(u - 8, 3) if ready and u >= 8.5 else None
         nodes.append(
             dict(
@@ -46,16 +48,17 @@ def sample(t, stamp):
                 disk_write=2160241,
                 active=int(active),
                 count=1,
-                tps=rate if active else 0,
+                tps=rate if active and not reading else 0,
                 ctx=65536,
-                occupied=round(u * 67),
+                ctx_min=65536,
+                occupied=processed + output + (80 if u >= 10 else 0),
                 prompt=6250,
                 generated=7690 + output,
                 recent_s=observed,
                 recent_output=output if observed else None,
                 recent_rate=round(output / observed, 3) if observed else None,
-                recent_prompt=(584 if u >= 10 else 0) if observed else None,
-                recent_cached=(80 if u >= 10 else 0) if observed else None,
+                recent_prompt=(processed if u >= 15 else 0) if observed else None,
+                recent_cached=(80 if u >= 15 else 0) if observed else None,
                 decode=55 if ready else None,
                 last_n=96 if ready else None,
                 last_tps=58.6 if ready else None,
@@ -67,6 +70,13 @@ def sample(t, stamp):
                 progress=round(pct, 3) if loading else None,
             )
         )
+        if reading:
+            node = nodes[-1]
+            node.update(input_done=processed, input_reused=80, input_capacity=65536)
+            if u >= 10.5:
+                node.update(input_step_s=0.5, input_step_rate=1024 if u % 1 < 0.5 else 0)
+            if u >= 12:
+                node.update(input_span_s=2, input_span_rate=512)
     links = [
         dict(
             up=True,

@@ -192,6 +192,17 @@
             </svg>
           </div>
         </div>
+        <div class="inputBar" role="group" aria-label="Lectura de la entrada de la tarea activa" hidden>
+          <div title="Media de los tokens nuevos durante este tramo continuo">
+            <small class="inputSpan">Leyendo entrada</small><strong class="inputRate">—</strong>
+          </div>
+          <div title="El motor puede procesar la entrada por lotes">
+            <small class="inputStep">Último intervalo</small><strong class="inputNow">—</strong>
+          </div>
+          <div title="Tokens nuevos procesados y tokens reutilizados en la tarea activa">
+            <small>Nuevos · caché</small><strong class="inputTokens">—</strong>
+          </div>
+        </div>
         <div class="recent" role="group" aria-label="Cambios recientes de los contadores del motor" hidden>
           <div><small class="recentSpan">Salida</small><strong class="recentOut">—</strong></div>
           <div title="Incluye los intervalos en reposo">
@@ -205,6 +216,13 @@
         <div class="rail" role="presentation"><i></i></div>
         <div class="gauge"><span class="assignedLabel">Asignación GPU</span><b class="assigned">—</b></div>
         <div class="rail gpuRail" role="presentation"><i></i></div>
+        <div
+          class="gauge contextGroup"
+          title="Suma de los tokens que mantienen las sesiones. Incluye las inactivas."
+        >
+          <span class="contextLabel">Contexto · tokens</span><b class="context">—</b>
+        </div>
+        <div class="rail ctxRail" role="presentation"><i></i></div>
         <dl>
           <dt>Lectura del proceso</dt>
           <dd class="read">—</dd>
@@ -216,8 +234,8 @@
           <dd class="power">—</dd>
           <dt>Sesiones · cola</dt>
           <dd class="active">—</dd>
-          <dt>Contexto · tokens</dt>
-          <dd class="context">—</dd>
+          <dt class="capacityLabel">Límite por sesión</dt>
+          <dd class="taskCapacity">—</dd>
           <dt>Última generación</dt>
           <dd class="lastRate">—</dd>
           <dt>Última salida</dt>
