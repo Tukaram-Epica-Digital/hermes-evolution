@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src '@JS_SHA@'; style-src '@CSS_SHA@'; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <title>Pausas y recuerdo · Hermes Evolution</title>
+    <style>@CSS@</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="top">
+          <b>HERMES <span>EVOLUTION</span></b
+          ><small>Ensayo de memoria · 27 dic 2026</small>
+        </div>
+        <h1>¿Qué recuerda Hermes<br />después de resumir?</h1>
+        <p>
+          En cada chat se guardaron tres códigos nuevos. Compara el resumen habitual de la prueba con una
+          variante que consulta el mensaje original de ese mismo chat.
+        </p>
+        <p class="lead">En 18 preguntas por variante, los aciertos pasaron de <b>13 a 17</b>. Una respuesta omitió el código a pesar de que la búsqueda encontró la referencia.</p>
+      </header>
+      <noscript
+        >Activa JavaScript para explorar el informe. La guía de memoria del repositorio también recoge los
+        resultados.</noscript
+      >
+      <section class="scope" aria-label="Elegir dónde se hizo el resumen">
+        <h2>Motor de resumen</h2>
+        <div id="routes" class="choices" role="group" aria-label="Motor que resumió la conversación">
+          <button type="button" data-route="widepeer" aria-pressed="true">Réplica</button>
+          <button type="button" data-route="wide" aria-pressed="false">Principal</button>
+        </div>
+      </section>
+      <div id="summary" class="summaries" aria-live="polite"></div>
+      <section class="plot">
+        <div class="scope">
+          <div>
+            <h2>Espera por turno</h2>
+            <p>Tiempo medido en el navegador, en segundos.</p>
+          </div>
+          <div id="series" class="choices" role="group" aria-label="Número de sesión">
+            <span class="session-label">Sesión</span>
+            <button type="button" data-run="1" aria-pressed="false">1</button>
+            <button type="button" data-run="2" aria-pressed="true">2</button>
+            <button type="button" data-run="3" aria-pressed="false">3</button>
+          </div>
+        </div>
+        <div class="key"><b class="control">Sin consulta</b><b class="lookup">Con consulta</b></div>
+        <div class="scale">
+          <div class="axis" aria-hidden="true"><span>30 s</span><span>20</span><span>10</span><span>0</span></div>
+          <div id="bars" role="group" aria-label="Elige un turno"></div>
+        </div>
+        <div id="detail" aria-live="polite"></div>
+        <p class="hint">
+          Pulsa un turno o usa las flechas. El tiempo de la confirmación empieza al conceder el permiso. Las
+          últimas tres preguntas piden los códigos, sin herramientas.
+        </p>
+      </section>
+      <section class="recall">
+        <h2>Los tres códigos al volver al chat</h2>
+        <p>
+          Se guardaron en los turnos 3, 6 y 9. Selecciona una pregunta para ver cuánto tardó. El resumen y la
+          respuesta se comprueban por separado.
+        </p>
+        <div id="answers"></div>
+        <p id="effects"></p>
+      </section>
+      <details>
+        <summary>Cómo se hizo la prueba</summary>
+        <p>
+          Hay tres conversaciones por variante y por motor de resumen. El chat utilizó Hermes con LCM-X en
+          perfiles temporales de Open WebUI. Cada prueba usó códigos generados en el momento. Dos sesiones con
+          el mismo número corresponden al mismo procedimiento y contienen valores distintos.
+        </p>
+        <p>
+          Los botones 1, 2 y 3 cambian de sesión. Se midieron doce envíos, una confirmación tras recargar y
+          tres consultas adicionales. Se comprobó que la primera referencia se mantuvo, que hubo una sola
+          lectura y un efecto autorizado. Las llamadas adicionales a herramientas invalidan la sesión. Para
+          aprobar se exigieron tres respuestas exactas y todas las esperas por debajo de 30 segundos.
+        </p>
+        <p>
+          La consulta solo reconoce solicitudes explícitas de referencias de catálogo en español. En cada
+          pregunta se registró el tiempo de la búsqueda local antes de que respondiera el modelo. El
+          complemento de prueba no se instala con el proyecto.
+        </p>
+        <p>
+          Las barras agrupan mediciones de prueba. No se conectan a equipos, registros ni chats. El estudio es
+          pequeño y las preguntas siguen un formato conocido. Un código puede quedar en el contexto aunque
+          esté ausente en el resumen.
+        </p>
+        <p id="diagnostic"></p>
+      </details>
+      <footer>Datos sintéticos · Mediciones reales de Qwen4 en dos DGX Spark · V53 y V59</footer>
+    </main>
+    <script type="application/json" id="data">
+      @ROWS@
+    </script>
+    <script>@JS@</script>
+  </body>
+</html>
