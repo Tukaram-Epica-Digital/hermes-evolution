@@ -20,13 +20,16 @@ La primera orden valida las tablas y calcula el coste por acierto. La segunda co
 ```bash
 python3 scripts/comparison.py --pairs v26
 python3 scripts/comparison.py --pairs v27
+python3 scripts/comparison.py --pairs v29
 ```
 
 Para cada pareja se cruza el mismo ejercicio en el mismo banco y motor. **Ambos** suma los aciertos comunes, **Gana** cuenta los casos que resuelve solo el segundo perfil, **Pierde** cuenta los que resuelve solo el primero y **Fallan** recoge los que ninguno resuelve. Cada ejercicio ocupa una sola columna. La diferencia de aciertos equivale a ganancias menos pérdidas.
 
 En V26, al pasar de control a campos, 595 respuestas ya eran correctas, 145 se corrigieron, 5 empeoraron y 55 fallaron en los dos perfiles. Al comparar precisión con campos hubo 68 ganancias y 18 pérdidas. La misma mejora neta puede ocultar efectos muy diferentes. En el comparador se muestra el primer perfil frente al último. La salida de consola incluye todas las parejas. El formato por familia permite reproducir las sumas sin publicar los mensajes.
 
-Los CSV de [V25](../data/v25-pairs.csv), [V26](../data/v26-pairs.csv) y [V27](../data/v27-pairs.csv) contienen diez casos por combinación de banco, motor, pareja de perfiles y familia. Al construir el informe [se comprueban](../scripts/pairs.py) la cobertura, las sumas de los cuatro resultados y la coincidencia de los aciertos y las herramientas con las tablas de cada perfil.
+En [V29](cronologia.md#resultados-de-v29), la pregunta se procesó por separado en 160 casos de cronología. Hubo 143 aciertos compartidos, 17 ganancias y ninguna pérdida en ese grupo. Los otros 1.440 casos dieron el mismo resultado individual en ambos perfiles, incluidos 37 errores.
+
+Los CSV de [V25](../data/v25-pairs.csv), [V26](../data/v26-pairs.csv), [V27](../data/v27-pairs.csv) y [V29](../data/v29-pairs.csv) contienen diez casos por combinación de banco, motor, pareja de perfiles y familia. Al construir el informe [se comprueban](../scripts/pairs.py) la cobertura, las sumas de los cuatro resultados y la coincidencia de los aciertos y las herramientas con las tablas de cada perfil.
 
 ## Qué aprendió el sistema
 

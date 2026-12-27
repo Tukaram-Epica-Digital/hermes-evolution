@@ -4,7 +4,9 @@
 
 **Seguimiento de la revisión.** En el [ensayo V26](ensayo-v26.md), la validación por campos alcanzó la meta en V25 pero no en las dos series nuevas. Al [elegir datos presentes en la pregunta](ensayo-v27.md), V27 logró 396/400 en las dos siguientes series y 1.179/1.200 en conjunto. Volvió a fallar el umbral en V25 con 92 y 93 aciertos. Se mantienen los fallos al evaluar cualquier cambio de servicio.
 
-La siguiente comparación aísla la [interpretación de consultas temporales](cronologia.md). Las 16 regresiones de V27 pertenecen a esa familia. La [comprobación de capacidad](capacidad.md) ya se ha medido en dos equipos físicos con una réplica de referencia. El [panel 3D](panel.md) ayuda a distinguir ubicación del proceso, consumo y tráfico de cada ruta.
+La [comparación de cronología V29](cronologia.md#resultados-de-v29) corrigió 17 errores de 160 consultas temporales sin perder otros aciertos. La nueva serie E quedó en 92 y 91 por motor, por debajo de los 94 exigidos. Los fallos de esa serie proceden de las preguntas de NVMe. Los mismos 37 errores de inventario, prioridad y lecturas de disco aparecen en ambos métodos. Se conserva el selector explícito para las consultas con estado y orden ya conocidos. No se cambia el perfil general del agente.
+
+La [comprobación de capacidad](capacidad.md) ya se ha medido en dos equipos físicos con una réplica de referencia. El [panel 3D](panel.md) ayuda a distinguir ubicación del proceso, consumo y tráfico de cada ruta.
 
 ## Punto de partida V25
 

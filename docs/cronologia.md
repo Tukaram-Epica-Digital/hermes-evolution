@@ -62,3 +62,28 @@ python3 -m lab.compare --trial v29 --events --banks E F --limit 3 \
 ```
 
 Solo un banco completo permite comprobar el objetivo por condición de 94 aciertos de 100, diez lecturas correctas y cero fallos de transporte. La comparación corta muestra la integración. Los tiempos se miden por tarea y se dividen por los aciertos para comparar el coste. El [comparador](comparacion.html) incluye los ensayos ya cerrados.
+
+## Resultados de V29
+
+Se midieron **3.200 primeras respuestas** con Qwen4 de 35B y dos motores. Se comparó la [selección de V27](ensayo-v27.md) con la consulta que interpreta solo la pregunta. La aplicación conoce la familia de tarea, valida los campos y realiza la operación. Cada caso usa una llamada. Un rechazo también cuenta como fallo. Las preguntas y las claves de respuesta se fijaron antes de medir. Los bancos E y F son nuevos, aunque comparten plantillas con bancos anteriores.
+
+| Aciertos por cada 100 preguntas | Selección A | Selección B | Consulta A | Consulta B |
+|---|---:|---:|---:|---:|
+| V4 | 100 | 100 | 100 | 100 |
+| V25 | 92 | 93 | 100 | 100 |
+| A | 99 | 99 | 100 | 100 |
+| B | 100 | 100 | 100 | 100 |
+| C | 97 | 94 | 97 | 94 |
+| D | 100 | 100 | 100 | 100 |
+| E | 92 | 91 | 92 | 91 |
+| F | 94 | 95 | 94 | 95 |
+
+**Cronología.** Con las filas y la pregunta en el mismo mensaje se acertaron 143 de 160 tareas. Al separar las filas se acertaron 160. Las 17 ganancias corresponden a V25 y A. El tiempo mediano por consulta bajó de 0,733 a 0,415 segundos, y el p95 de 1,024 a 0,719. Los 40 casos temporales nuevos de E y F se resolvieron ya con el primer método. La ganancia en los bancos conocidos no demuestra una mejora en preguntas inéditas.
+
+**Prueba completa.** La selección acertó 1.546 de 1.600 y la consulta 1.563. El p95 del conjunto pasó de 1,479 a 1,539 segundos y el coste por acierto de 0,809 a 0,772 segundos. Los tiempos incluyen la validación y admiten reutilización de caché. Los dos perfiles completaron las 160 lecturas de prueba autorizadas y no tuvieron fallos de transporte. La consulta cumple el mínimo en 14 de 16 combinaciones de banco y motor frente a 12 con selección. Se mantiene la configuración habitual de Hermes.
+
+**Errores pendientes.** Para los otros 1.440 casos se repitió el mismo código y cada par dio el mismo veredicto. Los 37 fallos se reparten entre inventario en C (9), asignación de cifras de NVMe en E (17) y prioridad en F (11). Tanto en inventario como en NVMe se rechazaron los campos antes del cálculo. En prioridad falló el resultado en nueve casos y el formato en otros dos. Las nuevas series suman 372 de 400 en ambos perfiles.
+
+**Ensayo separado con 4B.** Al recibir solo la pregunta, Qwen3.5 de 4B resolvió 42 de las 80 consultas temporales de un motor. Se abstuvo en las otras 38 por estado indeterminado. Por banco, los aciertos fueron 10, 0, 10, 10, 5, 0, 4 y 3 en el orden de la tabla. Para ese perfil conviene indicar explícitamente el estado y el orden siempre que se conozcan.
+
+Consulta las [mediciones por motor](../data/v29.csv), los [pares por familia](../data/v29-pairs.csv) o el [comparador sin conexión](comparacion.html). Para comprobar las sumas desde el clon usa `python3 scripts/comparison.py --pairs v29`.

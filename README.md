@@ -6,9 +6,9 @@
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
-**[Panel 3D](docs/panel.md) · [Comparar V26 y V27](docs/ensayo-v27.md) · [Plan maestro](docs/plan-maestro.md) · [Comparador sin conexión](docs/comparacion.html) · [Mediciones descargables](data/v27.csv)**
+**[Panel 3D](docs/panel.md) · [Consulta de registros](docs/cronologia.md#resultados-de-v29) · [Plan maestro](docs/plan-maestro.md) · [Comparador sin conexión](docs/comparacion.html) · [Mediciones descargables](data/v29.csv)**
 
-En dos DGX Spark, al limitar la selección de datos a los valores de la pregunta, Qwen4 pasó de 1.087 a **1.179 aciertos de 1.200**. Mejoró en 108 preguntas y perdió 16 que el método anterior resolvía. Todas las pérdidas se concentran en registros de eventos. El [ensayo V27](docs/ensayo-v27.md) muestra qué cambió y dónde sigue fallando. El [plan](docs/plan-maestro.md) explica qué se conserva en servicio.
+En dos DGX Spark, Qwen4 pasó de 143 a **160 aciertos en 160 consultas de registros** cuando recibió solo la pregunta y la aplicación ordenó los eventos. Frente al [método de V27](docs/ensayo-v27.md), la comparación completa pasó de 1.546 a 1.563 aciertos de 1.600. Ambos métodos siguieron por debajo del objetivo en las nuevas preguntas de lectura de disco. El [plan maestro](docs/plan-maestro.md) explica qué se mantiene en servicio.
 
 Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el navegador desde el clon. Puedes alternar entre aciertos, herramientas, p95 y segundos por acierto. «Ver cifras» muestra las ganancias y las pérdidas por familia.
 

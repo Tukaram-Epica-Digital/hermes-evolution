@@ -184,6 +184,9 @@ body {
 .he-report .contracts {
   --c: var(--mint);
 }
+.he-report .intent {
+  --c: #c7a6ff;
+}
 .he-report .evidence {
   --c: var(--amber);
 }

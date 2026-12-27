@@ -40,6 +40,18 @@ class Paired(unittest.TestCase):
             (672, 68, 18, 42),
         )
 
+    def test_v29_only_event_cases_improve(self):
+        study = next(t for t in report.TRIALS if t.slug == "v29")
+        with (report.DATA / "v29-pairs.csv").open() as source:
+            data = pairs.load_pairs(source, study.banks, study.methods, report.load(study))
+        results = pairs.by_family(pairs.subset(data, "evidence", "intent"))
+        self.assertEqual(pairs.combine(results.values()), (1546, 17, 0, 37))
+        self.assertEqual(pairs.combine([results["log"]]), (143, 17, 0, 0))
+        self.assertEqual(
+            {k: v.miss for k, v in results.items() if v.miss},
+            {"inventario": 9, "nvme": 17, "prioridad": 11},
+        )
+
     def test_impossible_pairs_fail(self):
         rows = self.csv.splitlines()
         for source in (

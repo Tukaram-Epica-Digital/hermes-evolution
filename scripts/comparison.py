@@ -48,11 +48,19 @@ TRIALS = (
         ("contracts", "evidence"),
         "C y D añaden dos series de prueba. Selección restringe los valores al texto de origen en 210 tareas. Las demás conservan la función de V26. Las diez lecturas de cada grupo tienen permiso previo.",
     ),
+    Trial(
+        "v29",
+        "¿Ayuda separar la pregunta de las filas?",
+        ("v4", "v25", "A", "B", "C", "D", "E", "F"),
+        ("evidence", "intent"),
+        "E y F incorporan nuevas preguntas. Consulta envía solo la pregunta al modelo en los registros. La aplicación filtra y ordena los eventos. Las otras nueve familias usan el mismo método en ambos perfiles.",
+    ),
 )
 METHODS = {
     "control": ("Control", "Petición de referencia."),
     "precision": ("Precisión", "Instrucciones adicionales para la respuesta."),
     "contracts": ("Campos", "Validación y cálculo de la aplicación."),
+    "intent": ("Consulta", "Categoría y orden a partir de la pregunta."),
     "evidence": ("Selección", "Elección entre los datos presentes en el texto."),
 }
 METRICS = (
