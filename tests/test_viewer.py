@@ -242,6 +242,7 @@ class Web(unittest.TestCase):
             "/style.css",
             "/scene.js",
             "/three181.js",
+            "/budget.js",
             "/cells.js",
             "/context.js",
             "/front.js",

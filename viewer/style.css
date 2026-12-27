@@ -1648,3 +1648,204 @@ body:has(#contextView[open]) {
     text-align: center;
   }
 }
+
+/* Output budget */
+.contextPlan {
+  container: budget / inline-size;
+  background: #101e2c;
+  border: 1px solid #2b4157;
+  border-radius: 12px;
+  margin-block: 12px;
+  color: #e4f2ff;
+  font-size: 13px;
+  line-height: 1.5;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.contextPlan summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  cursor: pointer;
+  gap: 4px 12px;
+  list-style: none;
+  font-weight: 700;
+}
+.contextPlan summary::-webkit-details-marker {
+  display: none;
+}
+.contextPlan summary span::before {
+  content: '+';
+  display: inline-block;
+  color: #65efdc;
+  width: 1.5em;
+}
+.contextPlan[open] summary span::before {
+  content: '−';
+}
+.contextPlan summary b {
+  margin-left: auto;
+  color: #a0c8ff;
+  font-size: 12px;
+}
+.contextPlan button:focus-visible,
+.contextPlan input:focus-visible,
+.contextPlan summary:focus-visible {
+  outline: 2px solid #ffbd80;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.contextPlan .cpBody {
+  border-top: 1px solid #2b4157;
+  padding: 15px 16px;
+}
+.cpBody .cpTools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.cpBody label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #bcd2ea;
+  font-size: 12px;
+  font-weight: 600;
+}
+.contextPlan .cpBody input,
+.contextPlan .cpBody button {
+  appearance: none;
+  background: #0a1422;
+  color: #e4f2ff;
+  border: 1px solid #35516c;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  line-height: 1.45;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 36px;
+  max-width: 100%;
+  margin: 0;
+  width: auto;
+}
+.contextPlan .cpBody input {
+  cursor: text;
+  width: 100%;
+  font-size: 16px;
+  min-height: 40px;
+}
+.contextPlan .cpTools button {
+  min-height: 40px;
+}
+.contextPlan input::placeholder {
+  opacity: 1;
+  color: #93acbf;
+}
+.contextPlan .cpBody button[aria-pressed='true'] {
+  background: #a1cdff;
+  color: #0a1422;
+  font-weight: 700;
+}
+.contextPlan .cpBody button:disabled,
+.contextPlan .cpBody input:disabled {
+  color: #a6bdd5;
+  border-color: #223851;
+  cursor: default;
+  background: #152537;
+}
+.contextPlan .cpBody button:hover:enabled {
+  border-color: #6bf2d8;
+}
+.contextPlan .cpBody input[aria-invalid='true'] {
+  border-color: #ffac82;
+}
+.cpBody .cpChoices,
+.cpBody .cpTotals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+.cpBody .cpMeter {
+  display: flex;
+  height: 8px;
+  background: #293c51;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 17px;
+}
+.cpBody .cpMeter[hidden] {
+  display: none;
+}
+.cpBody [data-b='used'] {
+  background: #54e4ce;
+}
+.cpBody [data-b='out'] {
+  background: #a1cdff;
+}
+.cpBody [data-b='base'] {
+  color: #64ead4;
+}
+.cpBody [data-b='res'] {
+  color: #a1cdff;
+  margin-left: 10px;
+}
+.cpBody [data-b='delta'] {
+  margin-left: auto;
+  color: #f2f5fd;
+}
+.cpBody .cpTotals span:empty {
+  display: none;
+}
+.contextPlan[data-state='over'] .cpMeter {
+  outline: 1px solid #ff926c;
+  outline-offset: 2px;
+}
+.contextPlan:is([data-state='over'], [data-state='overflow'], [data-state='output'], [data-state='input'])
+  [data-b='delta'] {
+  color: #ffb695;
+}
+.contextPlan .cpBody p {
+  margin: 0;
+  color: #a6bcd4;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+}
+@container budget (max-width:510px) {
+  .contextPlan summary b {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .cpBody .cpTools {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .cpBody .cpTools label {
+    grid-template-rows: 1fr auto;
+  }
+  .cpBody .cpTools button {
+    grid-column: 1/-1;
+  }
+  .cpBody .cpTotals {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cpBody .cpTotals [data-b] {
+    margin-left: 0;
+  }
+}
+@container budget (max-width:320px) {
+  .cpBody .cpTools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contextPlan .cpBody,
+  .contextPlan summary {
+    padding: 10px;
+  }
+}

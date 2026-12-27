@@ -14,6 +14,7 @@ from .recent import counter
 
 STATIC = {
     "/": ("index.html", "text/html"),
+    "/budget.js": ("budget.js", "text/javascript"),
     "/cells.js": ("cells.js", "text/javascript"),
     "/context.js": ("context.js", "text/javascript"),
     "/front.js": ("front.js", "text/javascript"),

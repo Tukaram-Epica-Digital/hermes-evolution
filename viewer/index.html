@@ -365,6 +365,45 @@
           <div class="mapLine"><span>Memoria GPU del proceso</span><b id="mapMemory"></b></div>
         </div>
       </div>
+      <details class="contextPlan">
+        <summary>
+          <span>Planificar la respuesta</span>
+          <b data-b="mini">Sin lectura</b>
+        </summary>
+        <div class="cpBody">
+          <div class="cpTools">
+            <label
+              >Tokens de salida
+              <input data-b="output" inputmode="numeric" autocomplete="off" spellcheck="false" value="8192" />
+            </label>
+            <label
+              >Entrada completa
+              <input
+                data-b="input"
+                inputmode="numeric"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Ocupación"
+              />
+            </label>
+            <button type="button" data-b="reset">Usar ocupación</button>
+          </div>
+          <div
+            data-b="options"
+            class="cpChoices"
+            role="group"
+            aria-label="Ejemplos de reserva para la salida"
+          ></div>
+          <div class="cpMeter" aria-hidden="true" data-b="gauge">
+            <i data-b="used"></i><i data-b="out"></i>
+          </div>
+          <div class="cpTotals">
+            <span data-b="base"></span><span data-b="res"></span>
+            <b data-b="delta"></b>
+          </div>
+          <p data-b="help"></p>
+        </div>
+      </details>
       <div class="mapCard" id="mapTimeline">
         <div class="mapLine">
           <b>Contexto ocupado</b><span id="mapExtent"></span

@@ -1,5 +1,6 @@
 // Read from the same sample and history as the node cards. Never query a model.
 import { setupCapacityBoard } from './cells.js'
+import { planReply } from './budget.js'
 
 const counter = (x) => Number.isSafeInteger(x) && x >= 0
 const valid = Number.isFinite
@@ -106,6 +107,7 @@ export function contextView(cards, history, labels, number, value, stampText, na
   const box = document.getElementById('contextView')
   const switches = Array.from($('Ports').querySelectorAll('button'))
   const slider = $('Point')
+  const budget = planReply(box.querySelector('.contextPlan'))
   const opts = new URL(location.href).searchParams
   let snapshot = null,
     origin = 'Esperando señal',
@@ -367,6 +369,10 @@ export function contextView(cards, history, labels, number, value, stampText, na
     )
     put('Total', has ? 'de ' + number(cap) + ' posiciones' : 'Capacidad pendiente')
     put('Free', has ? number(cap - n) + ' libres' : '')
+    budget(
+      has ? { capacity: cap, occupied: n, slots: node.count } : null,
+      JSON.stringify([selected, liveName, node?.version, cap, node?.count]),
+    )
     const rails = $('Gauge').children
     rails[0].style.width = (pct ?? 0) + '%'
     rails[1].style.width = (has ? (100 * snapshot.reused) / cap : 0) + '%'

@@ -75,6 +75,23 @@ Prueba el [instante de generación del 4B](http://127.0.0.1:18290/?mapa=1&at=9.5
 
 Para comprobar el cálculo del mapa sin navegador usa `node --test tests/context.mjs` con Node 26. La prueba opcional verifica huecos, cambios de proceso y la separación de los contadores de entrada y ocupación.
 
+### Planificar la respuesta
+
+En **Contexto · 3D**, abre **Planificar la respuesta**. El visor toma el límite de la secuencia seleccionada. Puedes elegir una reserva de ejemplo o escribir el número exacto de tokens de salida. La entrada máxima equivale al límite menos la reserva. El valor inicial de 8.192 es un ejemplo que puedes cambiar.
+
+| Límite del motor | Entrada propuesta | Salida prevista | Resultado |
+|---:|---:|---:|---|
+| 262.144 | 262.048 | 96 | Límite exacto |
+| 262.144 | 262.048 | 97 | Falta 1 token |
+| 262.144 | 253.952 | 8.192 | Límite exacto |
+| 1.048.576 | 253.952 | 8.192 | Sobran 786.432 tokens |
+
+Con el campo de entrada vacío se utiliza la ocupación de la muestra, que puede incluir posiciones de la respuesta en curso y trabajo por lotes. Para planificar otra conversación, escribe la entrada completa ya contada, con historial, plantilla, imágenes y definiciones de herramientas. Consulta [cómo medir entradas de visión](contexto-visual.md#comprobar-tu-motor).
+
+La barra representa la entrada en turquesa y la salida prevista en azul hasta el límite. Si se supera, el aviso indica cuántos tokens faltan. Al cambiar de proceso o de equipo se borra la entrada manual y se conserva la salida elegida. Sin una secuencia individual confirmada, el cálculo se suspende.
+
+El cálculo ocurre en la pestaña. No realiza peticiones, no crea reservas y no modifica la configuración. Los límites de una interfaz o un enrutador pueden ser más bajos que los del motor. Que una entrada quepa tampoco garantiza el [recuerdo de una referencia](contexto-visual.md#recuperar-una-entrada-después-de-cambiar-de-imagen).
+
 ## Ver una simulación sin motores
 
 Desde la raíz del clon ejecuta esta orden y abre [el panel local](http://127.0.0.1:18290/).

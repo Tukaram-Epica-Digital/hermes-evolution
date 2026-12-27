@@ -22,7 +22,7 @@ Ejecuta `python3 -m viewer --replay` en el clon para ver [el cambio real de 4B a
 
 Los [indicadores en el frontal de cada Spark](docs/panel.md#los-indicadores-del-frontal) muestran el progreso de carga, las posiciones de contexto y los tok/s. El trabajador RPC muestra el tráfico del enlace que lo conecta al principal.
 
-Pulsa **Contexto · 3D** en la tarjeta de cualquier motor para ver la ocupación, el prefijo reutilizado y el ritmo de entrada. El [mapa de contexto](docs/panel.md#mapa-de-contexto-en-3d) adapta la escala al límite que declara el motor. Funciona en directo, en la simulación y en la grabación.
+Pulsa **Contexto · 3D** en la tarjeta de cualquier motor para ver la ocupación, el prefijo reutilizado y el ritmo de entrada. El [mapa de contexto](docs/panel.md#mapa-de-contexto-en-3d) adapta la escala al límite que declara el motor. Funciona en directo, en la simulación y en la grabación. Abre [Planificar la respuesta](docs/panel.md#planificar-la-respuesta) para calcular cuántos tokens puedes dedicar a la entrada y comprobar si te queda espacio para la salida.
 
 Abre [Visión a 256k](docs/carga-256k.html) en el navegador desde el clon para ver cómo se llenó la caché del modelo visual. La [guía de la captura](docs/contexto-visual.md#ver-cómo-se-llenó-el-contexto) explica la diferencia entre memoria de GPU reservada, posiciones ocupadas y tokens procesados.
 
