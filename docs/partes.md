@@ -57,6 +57,48 @@ python3 -m lab.receipt_trial
 python3 -m lab.receipt_trial --model evolution-4b --ports 18231 18232
 ```
 
-El protocolo completo suma 800 turnos en dos motores. El número de solicitudes al modelo depende de las lecturas locales. El [plan](plan-maestro.md) exige al menos 94 aciertos por cada 100 preguntas y las diez lecturas correctas en cada combinación de serie y motor. Además se comprobarán los errores de transporte, las pérdidas frente al control y los aciertos obtenidos solo por coincidencia. El ensayo se limita al laboratorio.
+El protocolo completo suma 800 turnos en dos motores. El número de solicitudes al modelo depende de las lecturas locales. El [plan](plan-maestro.md) exige al menos 94 aciertos por cada 100 preguntas y las diez lecturas correctas en cada combinación de serie y motor. Además se comprueban los errores de transporte, las pérdidas frente al control y los aciertos obtenidos solo por coincidencia. El ensayo se limita al laboratorio.
 
 Las diez series de V52 contienen preguntas conocidas durante el desarrollo. Sobre ellas se puede consultar qué habría cambiado al sustituir las respuestas admitidas por el lector y conservar todas las demás. Ese cálculo exploratorio reutiliza las respuestas de Consulta y excluye las comparaciones de tiempo.
+
+## Resultados de V64
+
+En los 400 casos de cada ruta, **Partes acertó 399 y Consulta 397**. Las dos vías cumplieron los criterios en las cuatro combinaciones de serie y motor. Cada vía obtuvo 40/40 lecturas de herramienta, cero errores de transporte y cero aciertos aparentes por campos equivocados. Las 94 lecturas locales acertaron. Correspondían a 30 partes de NVMe, 30 de inventario y 34 de prioridad. En los otros 26 partes el lector cedió la consulta al modelo.
+
+| Serie y motor | Aciertos | Llamadas al modelo | Mediana en s | p95 en s | Segundos por acierto |
+|---|---:|---:|---:|---:|---:|
+| K · A | 100 → 100 | 100 → 70 | 0,911 → 0,593 | 1,668 → 1,706 | 0,962 → 0,679 |
+| K · B | 99 → 100 | 100 → 70 | 0,615 → 0,459 | 1,243 → 1,274 | 0,674 → 0,502 |
+| L · A | 99 → 99 | 100 → 83 | 0,852 → 0,772 | 1,624 → 1,773 | 0,925 → 0,801 |
+| L · B | 99 → 100 | 100 → 83 | 0,570 → 0,471 | 1,158 → 1,277 | 0,634 → 0,542 |
+
+Las flechas van de Consulta a Partes. El motor A usaba dos máquinas y el B compartía la segunda. Se alternaron las peticiones en serie. Los dos aciertos nuevos proceden de prioridad en B. Ambas rutas fallaron la misma pregunta de continuidad en L del motor A. No hubo pérdidas al emplear el lector ni cambios de acierto en las preguntas restantes.
+
+La suma de tiempos medidos pasó de 317,26 a 251,59 s, un **20,7 % menos**. Se evitaron 94 de las 400 llamadas. La mediana descendió en las cuatro comparaciones, pero el p95 aumentó entre 31 y 149 milisegundos. Una única medición por caso no permite atribuir ese aumento al lector ni prometer menor espera en las peticiones lentas.
+
+El resultado respalda el uso opcional de partes con formato conocido. Para texto libre sigue siendo importante que el lector pueda abstenerse. La prueba no cambia el perfil general del agente.
+
+### Qué habría cambiado en V52
+
+Se tomaron las 2.000 respuestas de Consulta ya publicadas, se aplicó el lector a las mismas preguntas y se sustituyó el resultado únicamente cuando se pudo resolver localmente. Las otras 1.618 se conservaron. Se usaron estas series durante el desarrollo. Esta comprobación es retrospectiva y no permite estimar velocidades.
+
+| Familia | Resultados sustituidos | Errores que corrige | Pérdidas |
+|---|---:|---:|---:|
+| Lecturas de NVMe | 180 | 18 | 0 |
+| Inventario | 140 | 9 | 0 |
+| Prioridad en una tabla | 62 | 12 | 0 |
+
+El total cambiaría de **1.954 a 1.993 aciertos de 2.000**. En E las dos rutas llegarían a 100/100 desde 92 y 90. El criterio completo pasaría de 17/20 a 19/20 condiciones. Se conserva el problema de la herramienta en J del motor A. Pasaría de 96 a 97 aciertos con 9/10 lecturas válidas. Este lector no toma decisiones de autorización.
+
+### Reproducir la comprobación
+
+Abre [comparacion.html](comparacion.html) desde el clon o compara los turnos desde la terminal. Se usan el [orden y resultado de cada turno](../data/v64-turnos.csv), los [totales](../data/v64.csv) y las [parejas](../data/v64-pairs.csv). La última columna del registro por turno contiene la duración en nanosegundos.
+
+```bash
+python3 -m lab.receipt_report
+python3 -m lab.receipt_report --json
+python3 scripts/comparison.py --pairs v64
+python3 scripts/comparison.py --check
+```
+
+El [informe](../lab/receipt_report.py) verifica el orden de las solicitudes, los casos en que la lectura local estaba habilitada y los contadores de llamadas y herramientas. Separa las ganancias y las pérdidas atribuibles a la lectura local de las variaciones observadas al volver a preguntar al modelo.

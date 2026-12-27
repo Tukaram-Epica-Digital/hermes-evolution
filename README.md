@@ -12,6 +12,8 @@ En dos DGX Spark, Qwen4 pasó de 143 a **160 aciertos en 160 consultas de regist
 
 En la [prueba de 4.000 respuestas](docs/lecturas.md#resultados-de-v52), el método de consulta obtuvo **1.954 de 2.000 aciertos**. Pedir al modelo que eligiera posiciones redujo los aciertos a 1.779. Se descarta esa variante. Una de las condiciones con 96 aciertos quedó fuera del objetivo por una lectura de herramienta fallida.
 
+En las [dos series nuevas de V64](docs/partes.md#resultados-de-v64), el lector de partes acertó en las 94 consultas que pudo resolver por sí mismo. La ruta completa pasó de 397 a **399 de 400 aciertos** y redujo en un 23,5 % las llamadas al modelo. Mejoró la mediana de tiempo y subió el percentil 95.
+
 Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el navegador desde el clon. Puedes alternar entre aciertos, herramientas, p95 y segundos por acierto. «Ver cifras» muestra las ganancias y las pérdidas por familia.
 
 ## Telemetría en directo

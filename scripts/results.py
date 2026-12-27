@@ -27,6 +27,15 @@ def throughput():
         print(f"{slots:5} {draft:6} {clients:9} {median(rates):6.2f}")
 
 
+def valid_calls(key, n, calls):
+    bank, _, mode = key
+    if mode == "receipts":
+        # Only V64 includes local answers. Its frozen reader handles 30 and 17 cases.
+        expected = {"K": 30, "L": 17}
+        return bank in expected and calls == n - expected[bank]
+    return n <= calls <= n + 10
+
+
 def quality(source, banks, modes):
     """Validate dimensions, ranges and coverage before printing any results."""
     expected = set(product(banks, ("A", "B"), modes))
@@ -44,7 +53,7 @@ def quality(source, banks, modes):
             and 0 <= tools <= 10
             and tools <= correct <= n - 10 + tools
             and 0 <= errors <= n - correct
-            and n <= calls <= n + 10
+            and valid_calls(key, n, calls)
             and 0 < p50 <= p95 <= total
             and math.isfinite(total)
         ):
@@ -80,3 +89,4 @@ if __name__ == "__main__":
     print_quality(
         "v52.csv", ("v4", "v25", "A", "B", "C", "D", "E", "F", "I", "J"), ("intent", "positions")
     )
+    print_quality("v64.csv", ("K", "L"), ("intent", "receipts"))

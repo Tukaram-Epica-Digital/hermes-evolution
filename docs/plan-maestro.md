@@ -10,6 +10,8 @@ La [prueba específica de inventario V44](inventario.md#qué-ocurrió-en-las-472
 
 En [V52](lecturas.md#resultados-de-v52), Consulta acertó **1.954 de 2.000** y Posiciones 1.779. Las dos series nuevas dieron 390 y 328 aciertos sobre 400 respectivamente. Se descarta el clasificador de posiciones. Consulta cumple en 17 de 20 condiciones. En una petición con dos justificantes, el motor A falló la etapa de herramienta y evitó leer el saldo de prueba. Queda por resolver ese caso además de las lecturas de disco de E. El [lector de partes](partes.md) tiene su propia prueba con entradas nuevas.
 
+En [V64](partes.md#resultados-de-v64), las dos rutas superaron el objetivo en los dos motores y en ambas series. Partes acertó 399 de 400 frente a 397 de Consulta. Ahorró 94 llamadas sin perder aciertos. Se conserva como opción para entradas con formato y tipo explícitos. El p95 empeoró en las cuatro combinaciones. Siguen abiertos el fallo de continuidad y la [selección de herramientas](llamadas.md) de J.
+
 La [comprobación de capacidad](capacidad.md) ya se ha medido en dos equipos físicos con una réplica de referencia. El [panel 3D](panel.md) ayuda a distinguir ubicación del proceso, consumo y tráfico de cada ruta.
 
 En el [ensayo a 256k](contexto-visual.md#recuperar-una-entrada-después-de-cambiar-de-imagen), una repetición inmediata reutilizó 262.047 tokens y mantuvo la respuesta incorrecta. Al alternar con otra imagen, el motor omitió guardar un estado de 19,12 GiB. La [captura 3D](reutilizacion.html) permite ver el regreso al documento. Para comprobar un campo exacto, se mantiene la lectura de la fuente.

@@ -22,6 +22,7 @@ python3 scripts/comparison.py --pairs v26
 python3 scripts/comparison.py --pairs v27
 python3 scripts/comparison.py --pairs v29
 python3 scripts/comparison.py --pairs v52
+python3 scripts/comparison.py --pairs v64
 ```
 
 Para cada pareja se cruza el mismo ejercicio en el mismo banco y motor. **Ambos** suma los aciertos comunes, **Gana** cuenta los casos que resuelve solo el segundo perfil, **Pierde** cuenta los que resuelve solo el primero y **Fallan** recoge los que ninguno resuelve. Cada ejercicio ocupa una sola columna. La diferencia de aciertos equivale a ganancias menos pérdidas.
@@ -30,9 +31,11 @@ En V26, al pasar de control a campos, 595 respuestas ya eran correctas, 145 se c
 
 En [V29](cronologia.md#resultados-de-v29), la pregunta se procesó por separado en 160 casos de cronología. Hubo 143 aciertos compartidos, 17 ganancias y ninguna pérdida en ese grupo. Los otros 1.440 casos dieron el mismo resultado individual en ambos perfiles, incluidos 37 errores.
 
-Los CSV de [V25](../data/v25-pairs.csv), [V26](../data/v26-pairs.csv), [V27](../data/v27-pairs.csv), [V29](../data/v29-pairs.csv) y [V52](../data/v52-pairs.csv) contienen diez casos por combinación de banco, motor, pareja de perfiles y familia. Al construir el informe [se comprueban](../scripts/pairs.py) la cobertura, las sumas de los cuatro resultados y la coincidencia de los aciertos y las herramientas con las tablas de cada perfil.
+Los CSV de [V25](../data/v25-pairs.csv), [V26](../data/v26-pairs.csv), [V27](../data/v27-pairs.csv), [V29](../data/v29-pairs.csv), [V52](../data/v52-pairs.csv) y [V64](../data/v64-pairs.csv) contienen diez casos por combinación de banco, motor, pareja de perfiles y familia. Al construir el informe [se comprueban](../scripts/pairs.py) la cobertura, las sumas de los cuatro resultados y la coincidencia de los aciertos y las herramientas con las tablas de cada perfil.
 
 En [V52](lecturas.md#resultados-de-v52) también se puede reconstruir el resultado por turno y comprobar las coincidencias accidentales con `python3 -m lab.field_report`. Los criterios para las cifras se endurecieron en los dos perfiles. Las tablas de las versiones anteriores conservan sus propios criterios.
+
+En [V64](partes.md#resultados-de-v64), `python3 -m lab.receipt_report` separa los cambios debidos a las lecturas locales de las variaciones en las consultas al modelo. El mismo informe permite comprobar qué habría cambiado al aplicar el lector sobre V52. Solo las series K y L tienen mediciones de tiempo de las dos vías.
 
 ## Qué aprendió el sistema
 

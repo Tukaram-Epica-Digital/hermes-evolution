@@ -184,6 +184,9 @@ body {
 .he-report .contracts {
   --c: var(--mint);
 }
+.he-report .receipts {
+  --c: #71edcf;
+}
 .he-report .positions {
   --c: #ffa9bd;
 }

@@ -62,11 +62,19 @@ TRIALS = (
         ("intent", "positions"),
         "I y J añaden dos bancos. Posiciones oculta las cifras de carga e inventario y pide su función. En partes con separadores, recibe solo la pregunta de prioridad. En V52 se exigen los campos correctos en ambos perfiles, incluso si un error da el mismo resultado final.",
     ),
+    Trial(
+        "v64",
+        "¿Qué mejora al leer directamente los campos etiquetados?",
+        ("K", "L"),
+        ("intent", "receipts"),
+        "K y L son dos series nuevas. Partes resolvió localmente 30 de 100 preguntas de K y 17 de 100 de L por motor. Las demás siguieron la ruta Consulta. El reloj incluye la decisión local. Solicitudes cuenta los envíos al modelo. Los aciertos se miden sobre las cien preguntas.",
+    ),
 )
 METHODS = {
     "control": ("Control", "Petición de referencia."),
     "precision": ("Precisión", "Instrucciones adicionales para la respuesta."),
     "contracts": ("Campos", "Validación y cálculo de la aplicación."),
+    "receipts": ("Partes", "Lectura local de campos inequívocos."),
     "positions": ("Posiciones", "Orden de los campos y búsqueda de prioridad."),
     "intent": ("Consulta", "Categoría y orden a partir de la pregunta."),
     "evidence": ("Selección", "Elección entre los datos presentes en el texto."),
@@ -173,13 +181,18 @@ def totals(rows, method):
     requests = sum(r[2] for r in selected)
     seconds = sum(r[6] for r in selected)
     cost = num(seconds / correct if correct else None, 3)
+    local = (
+        f"<div><dt>Sin modelo</dt><dd>{n * 100 - requests}</dd></div>"
+        if method == "receipts"
+        else ""
+    )
     return (
         f'<article class="summary {method}"><h3>{METHODS[method][0]}</h3>'
         f'<p class="quantity">{num(correct)}<small> / {num(n * 100)} aciertos</small></p>'
         f'<p class="summary-info">{escape(METHODS[method][1])}</p>'
         f"<dl><div><dt>Herramientas</dt><dd>{tools} / {n * 10}</dd></div>"
         f"<div><dt>Objetivo de calidad</dt><dd>{ready} / {n}</dd></div>"
-        f"<div><dt>Solicitudes</dt><dd>{num(requests)}</dd></div>"
+        f"<div><dt>Solicitudes</dt><dd>{num(requests)}</dd></div>{local}"
         f"<div><dt>s por acierto</dt><dd>{cost}</dd></div></dl></article>"
     )
 
@@ -211,11 +224,14 @@ def card(trial, bank, engine, rows, limits, group_pairs):
     more = ""
     for tag, r in group:
         hits, tools, calls, errors, median, p95, total = r
+        local = (
+            f"<div><dt>Sin modelo</dt><dd>{100 - calls}</dd></div>" if tag == "receipts" else ""
+        )
         more += (
             f'<div class="readout"><strong>{METHODS[tag][0]}</strong><dl>'
             f"<div><dt>Aciertos</dt><dd>{hits} / 100</dd></div><div><dt>Herramientas</dt><dd>{tools} / 10</dd></div>"
             f"<div><dt>Mediana</dt><dd>{num(median, 3)} s</dd></div><div><dt>P95</dt><dd>{num(p95, 3)} s</dd></div>"
-            f"<div><dt>Total</dt><dd>{num(total, 3)} s</dd></div><div><dt>Solicitudes</dt><dd>{calls}</dd></div>"
+            f"<div><dt>Total</dt><dd>{num(total, 3)} s</dd></div><div><dt>Solicitudes</dt><dd>{calls}</dd></div>{local}"
             f"<div><dt>Errores de transporte</dt><dd>{errors}</dd></div></dl></div>"
         )
     more += comparison(group_pairs, trial.methods[0], trial.methods[-1])
