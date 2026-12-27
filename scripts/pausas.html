@@ -19,10 +19,9 @@
         </div>
         <h1>¿Qué recuerda Hermes<br />después de resumir?</h1>
         <p>
-          En cada chat se guardaron tres códigos nuevos. Compara el resumen habitual de la prueba con una
-          variante que consulta el mensaje original de ese mismo chat.
+          En cada chat se guardaron tres códigos nuevos. Compara el resumen habitual, la búsqueda del código para que el modelo lo copie y la entrega directa desde el mensaje original.
         </p>
-        <p class="lead">En 18 preguntas por variante, los aciertos pasaron de <b>13 a 17</b>. Una respuesta omitió el código a pesar de que la búsqueda encontró la referencia.</p>
+        <p class="lead">De 18 preguntas por variante, hubo <b>13 aciertos</b> con el resumen habitual, <b>17</b> al añadir una consulta y <b>@DIRECT@</b> con entrega directa.</p>
       </header>
       <noscript
         >Activa JavaScript para explorar el informe. La guía de memoria del repositorio también recoge los
@@ -49,9 +48,9 @@
             <button type="button" data-run="3" aria-pressed="false">3</button>
           </div>
         </div>
-        <div class="key"><b class="control">Sin consulta</b><b class="lookup">Con consulta</b></div>
+        <div class="key"><b class="control">Resumen</b><b class="lookup">Consulta y modelo</b><b class="literal">Entrega directa</b></div>
         <div class="scale">
-          <div class="axis" aria-hidden="true"><span>30 s</span><span>20</span><span>10</span><span>0</span></div>
+          <div class="axis" aria-hidden="true"><span>@TOP@ s</span><span>@HIGH@</span><span>@LOW@</span><span>0</span></div>
           <div id="bars" role="group" aria-label="Elige un turno"></div>
         </div>
         <div id="detail" aria-live="polite"></div>
@@ -73,8 +72,7 @@
         <summary>Cómo se hizo la prueba</summary>
         <p>
           Hay tres conversaciones por variante y por motor de resumen. El chat utilizó Hermes con LCM-X en
-          perfiles temporales de Open WebUI. Cada prueba usó códigos generados en el momento. Dos sesiones con
-          el mismo número corresponden al mismo procedimiento y contienen valores distintos.
+          perfiles temporales de Open WebUI. Cada prueba usó códigos generados en el momento. Las sesiones con el mismo número siguen el mismo procedimiento y contienen valores distintos.
         </p>
         <p>
           Los botones 1, 2 y 3 cambian de sesión. Se midieron doce envíos, una confirmación tras recargar y
@@ -83,9 +81,7 @@
           aprobar se exigieron tres respuestas exactas y todas las esperas por debajo de 30 segundos.
         </p>
         <p>
-          La consulta solo reconoce solicitudes explícitas de referencias de catálogo en español. En cada
-          pregunta se registró el tiempo de la búsqueda local antes de que respondiera el modelo. El
-          complemento de prueba no se instala con el proyecto.
+          La consulta solo reconoce solicitudes explícitas de referencias de catálogo en español. En la segunda variante, el modelo recibe el código recuperado. En la tercera, si se pide solo el código sin herramientas y existe una única referencia vigente, Hermes devuelve el dato directamente. Se comprueba también el texto guardado y si se mantuvieron los contadores de ambos motores durante cada una de las tres consultas finales. Estos dos controles adicionales solo se aplicaron a la entrega directa. Los complementos de prueba se usaron en perfiles desechables.
         </p>
         <p>
           Las barras agrupan mediciones de prueba. No se conectan a equipos, registros ni chats. El estudio es
@@ -94,7 +90,7 @@
         </p>
         <p id="diagnostic"></p>
       </details>
-      <footer>Datos sintéticos · Mediciones reales de Qwen4 en dos DGX Spark · V53 y V59</footer>
+      <footer>Chats sintéticos · Mediciones en dos DGX Spark · V53, V59 y V61</footer>
     </main>
     <script type="application/json" id="data">
       @ROWS@

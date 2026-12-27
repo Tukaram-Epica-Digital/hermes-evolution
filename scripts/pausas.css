@@ -9,6 +9,7 @@
   --line: #294059;
   --control: #b6a2ff;
   --lookup: #66e8c1;
+  --literal: #9ccfff;
   --warm: #ffba7d;
   color-scheme: dark;
   font:
@@ -132,10 +133,26 @@ summary:focus-visible {
 .lookup {
   color: var(--lookup);
 }
+.literal {
+  color: var(--literal);
+}
+.proof {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.proof span:first-child,
+.proof span:nth-child(2) {
+  color: var(--literal);
+}
 .summaries,
 #answers {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
 }
 .summaries article,
@@ -269,15 +286,16 @@ footer {
     gap: 8px;
   }
   .summaries {
+    grid-template-columns: 1fr;
     gap: 7px;
   }
   .summaries article {
     padding: 12px;
   }
   .summaries .caption {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
   }
   .summaries .caption span,
   .summaries p,

@@ -11,9 +11,9 @@ from scripts import recall_chart as chart
 class TestDialogues(unittest.TestCase):
     def test_numeric(self):
         rows = chart.current()
-        self.assertEqual(len(rows), 13)
+        self.assertEqual(len(rows), 20)
         self.assertEqual(sum(r["phase"] == "lookup" for r in rows), 6)
-        self.assertEqual(sum(len(r["lookup_ms"]) for r in rows if r["phase"] != "diagnostic"), 18)
+        self.assertEqual(sum(len(r["lookup_ms"]) for r in rows if r["phase"] == "lookup"), 18)
         for k, r in enumerate(rows):
             for bad in [
                 {"prompt": "text"},
@@ -33,6 +33,45 @@ class TestDialogues(unittest.TestCase):
             chart.validate([*rows[:-1], rows[0]])
         with self.assertRaises(ValueError):
             chart.validate(rows[:-1])
+
+    def test_delivery(self):
+        rows = chart.current()
+        direct = [r for r in rows if r["phase"] == "literal"]
+        self.assertEqual(len(direct), 6)
+        for i, row in enumerate(rows):
+            if row["phase"] not in ("literal", "diagnostic_local"):
+                self.assertNotIn("stored", row)
+                continue
+            for key in ["stable", "stored"]:
+                for faulty in [0, None, [0], [1] * 4, [1, True, 1], [0.0, 1.0, 1.0], [1, 1, -1]]:
+                    with self.assertRaises(ValueError):
+                        chart.validate([*rows[:i], {**row, key: faulty}, *rows[i + 1 :]])
+        for item in (s for s in chart.stats(rows) if s["phase"] == "literal"):
+            group = [r for r in direct if r["route"] == item["route"]]
+            self.assertEqual(
+                item["median_query_s"], sorted(t for r in group for t in r["seconds"][13:])[4]
+            )
+            for k in ["stable", "stored"]:
+                self.assertEqual(sum(sum(r[k]) for r in group), item[k])
+
+    def test_measured_delivery(self):
+        rows = chart.current()
+        phases = {x["phase"] for x in rows if x["phase"] not in chart.CHECKS}
+        self.assertEqual(phases, {"control", "lookup", "literal"})
+        self.assertEqual(
+            [sum(sum(r["exact"]) for r in rows if r["phase"] == label) for label in chart.PHASES],
+            [13, 17, 18],
+        )
+        direct = {s["route"]: s for s in chart.stats(rows) if s["phase"] == "literal"}
+        self.assertEqual(set(direct), {"wide", "widepeer"})
+        for route, duration, search in [("wide", 0.973, 3.44), ("widepeer", 1.36, 3.013)]:
+            group = direct[route]
+            self.assertEqual(group["median_query_s"], duration)
+            self.assertEqual(group["median_lookup_ms"], search)
+            self.assertEqual([group[f] for f in ("stored", "stable", "recalled")], [9, 9, 9])
+            self.assertEqual(
+                [group[f] for f in ("absent", "recalled_absent", "accepted")], [3, 3, 3]
+            )
 
     def test_controls(self):
         original = (chart.DATA.parent / "memoria.csv").read_text()
@@ -68,7 +107,7 @@ class TestDialogues(unittest.TestCase):
 
     def test_diagnostic_separate(self):
         measures = chart.stats(chart.current())
-        self.assertEqual(len(measures), 5)
+        self.assertEqual(len(measures), 8)
         (check,) = [s for s in measures if s["phase"] == "diagnostic"]
         self.assertEqual(check["sessions"], 1)
         self.assertEqual(check["questions"], 3)

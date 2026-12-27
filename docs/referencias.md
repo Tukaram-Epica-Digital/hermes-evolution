@@ -1,10 +1,23 @@
 # Preguntar por un código que guardaste en el chat
 
-[Explorar las pausas de cada turno](pausas.html) · [Mediciones](../data/referencias.json) · [Ensayo anterior](memoria.md) · [Reconocedor](../lab/references.py) · [Pruebas](../tests/test_recall.py)
+[Explorar las pausas de cada turno](pausas.html) · [Primeras mediciones](../data/referencias.json) · [Entrega literal](../data/referencias-locales.json) · [Ensayo anterior](memoria.md) · [Reconocedor](../lab/references.py) · [Pruebas](../tests/test_recall.py)
 
 Cuando un identificador tiene que ser exacto, se puede conservar su fuente y buscarlo al preguntar. El ensayo comprueba una idea concreta en español. Si pediste guardar el folio de un expediente, la aplicación puede localizar la línea de origen y pasarle al modelo solo el código de catálogo validado para esa pregunta.
 
-## Resultado en dos Spark
+## Qué cambió al entregar el código directamente
+
+En el perfil temporal de Hermes, **18 de 18 códigos** llegaron exactos a Open WebUI y quedaron guardados en el historial. En seis casos el código faltaba en el resumen. El lector lo recuperó del mensaje original. Al pedirle al modelo que copiara el dato encontrado se habían obtenido 17 aciertos. Con el contexto y el resumen se habían logrado 13.
+
+| Quién resumió | Códigos correctos | Consultas sin tráfico adicional a los motores | Mediana de la consulta local | Mediana en pantalla | Mayor espera de toda la sesión |
+|---|---:|---:|---:|---:|---:|
+| Principal | 9/9 | 9/9 | 3,440 ms | 0,973 s | 23,721 s |
+| Réplica | 9/9 | 9/9 | 3,013 ms | 1,360 s | 21,635 s |
+
+Cada fila abarca tres conversaciones nuevas. Las 18 preguntas pedían solo el identificador de un objeto de catálogo. Los contadores se comprobaron antes y después de cada una. En los otros turnos hubo una lectura y una operación autorizada por sesión, sin acciones adicionales. Las seis sesiones cumplieron todos los controles. Esta prueba evalúa la devolución de datos literales en un formato conocido. Para textos libres o varias referencias en conflicto haría falta una evaluación distinta.
+
+En [la gráfica](pausas.html) puedes comparar los 288 tiempos observados en el navegador, incluida la demora durante el resumen, que sigue siendo la parte más lenta en las sesiones nuevas.
+
+## Primer ensayo de búsqueda en dos Spark
 
 La búsqueda local resolvió las 18 consultas. Hermes entregó el código exacto en **17 de 18 respuestas**, frente a **13 de 18** en la serie anterior. El único fallo con búsqueda se produjo en la tercera conversación del motor principal. Se pidió el código del turno 3. Figuraba en el resumen y se encontró en la fuente, pero la respuesta no lo contenía. Resolver la referencia y entregarla correctamente son dos comprobaciones distintas.
 
@@ -47,9 +60,19 @@ La salida `{"codigo": "DOC-91", "linea": 3}` identifica la corrección. Si en lu
 
 ## Qué se comprobó en Hermes
 
-Se conservaron las dos variantes de [la comparación anterior](memoria.md#tres-datos-más-en-la-misma-conversación) con bloques de 18.000. En el control el agente usaba lo que quedaba en contexto y su resumen. En la nueva condición se añadió la consulta de la fuente dentro de un perfil temporal. Se repitieron tres conversaciones por ruta de resumen, con códigos generados en el momento. Las tres preguntas pedían responder con el código literal. Se comparan doce conversaciones completas. Los valores aleatorios son distintos en cada una.
+Se conservaron las dos variantes de [la comparación anterior](memoria.md#tres-datos-más-en-la-misma-conversación) con bloques de 18.000. En el control el agente usaba lo que quedaba en contexto y su resumen. En la nueva condición se añadió la consulta de la fuente dentro de un perfil temporal. Se repitieron tres conversaciones por ruta de resumen, con códigos generados en el momento. Las tres preguntas pedían responder con el código literal. Las dos primeras condiciones comparan doce conversaciones completas. Los valores aleatorios son distintos en cada una.
 
 En los perfiles de prueba se consultó en modo de solo lectura el historial de mensajes del usuario de **esa sesión**. El complemento verificó la sesión y la coherencia de los identificadores de origen, limitó la búsqueda y usó la primera línea de cada mensaje como espacio de notas. Solo añadió el código validado a la solicitud dirigida al modelo. El instalador conserva su funcionamiento habitual y el ejemplo público empieza con las notas que le proporciones.
+
+### Entrega literal en una sesión de prueba
+
+Había una diferencia entre encontrar un código y entregarlo bien. En la tercera condición, una respuesta local devuelve el identificador comprobado cuando el usuario pide únicamente ese dato. Se utilizó el mismo índice de mensajes de la sesión y la misma forma de hacer las preguntas. Se excluyeron los mensajes de otros participantes, las referencias ambiguas, los turnos posteriores a una llamada de herramienta y las solicitudes con otros controladores de ejecución. Las demás preguntas continuaban por la ruta habitual.
+
+Para cada una de las seis sesiones nuevas se abrió una instancia temporal con 13 turnos. El navegador comprobó la lectura, la recarga de la página, la recuperación del diálogo de permiso y una única ejecución después de aprobar. En las preguntas A, B y C se comparó la referencia original con dos resultados independientes, el texto mostrado y la respuesta registrada en el historial. También se leyeron los contadores de ambas rutas inmediatamente antes y después de cada pregunta. La consulta del catálogo se cronometró aparte del tiempo que tardó la respuesta en llegar a la pantalla.
+
+Los [datos de entrega](../data/referencias-locales.json) contienen solo categorías, tiempos y resultados de las comprobaciones. En cada fila, `exact` representa los tres aciertos visibles, `stored` los tres cotejos del historial y `stable` la ausencia de incrementos en los contadores de las dos rutas, incluidos errores y reintentos. Los aciertos en los resúmenes se miden por separado. El resto de la conversación sí usa los motores.
+
+El [lector de notas](../lab/recall.py) demuestra el reconocimiento y la devolución del código sin abrir bases de datos del usuario. La prueba en el Gateway se limitó al entorno temporal. Ningún cambio en el instalador activa esta ruta.
 
 ## Verificar la gráfica
 
@@ -60,6 +83,6 @@ python3 scripts/recall_chart.py
 python3 scripts/recall_chart.py --json
 ```
 
-La primera orden verifica las huellas y compara la página con lo que se generaría desde los datos. La segunda calcula los aciertos y las esperas por condición. Un diagnóstico inicial se conserva aparte. Las pruebas comparan también las seis sesiones de control con el [registro anterior](../data/memoria.csv).
+La primera orden verifica las huellas y compara la página con lo que se generaría desde los datos. La segunda calcula los aciertos y las esperas por condición. Se comparan 18 conversaciones, seis por condición. Dos diagnósticos iniciales se conservan aparte. Las pruebas comparan también las seis sesiones de control con el [registro anterior](../data/memoria.csv).
 
 Este ensayo se limita a referencias de catálogo con instrucciones explícitas. Las preguntas tienen estructura conocida. Una conversación con varias personas, órdenes de olvido en lenguaje libre, citas de terceros o correcciones fuera del formato exige controles adicionales antes de integrar la búsqueda. Nunca se debe interpretar el código hallado como permiso para ejecutar una acción.

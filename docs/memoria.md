@@ -2,6 +2,8 @@
 
 En tres sesiones normales, la espera más larga por sesión pasó de **61,85 a 20,87 segundos de mediana** al usar bloques mayores, una guía breve y la réplica para resumir. Al pedirle después tres referencias adicionales por conversación, esa variante recuperó **7 de 9**. La pérdida de dos códigos impide recomendar el ajuste para el servicio habitual.
 
+En el [ensayo de entrega literal](referencias.md#qué-cambió-al-entregar-el-código-directamente), los 18 códigos solicitados coincidieron en la pantalla y el historial. Las seis conversaciones nuevas se comparan con los ensayos anteriores en la [gráfica por turno](pausas.html).
+
 Una [prueba posterior con consulta al mensaje original](referencias.md) elevó el resultado de la réplica de 7/9 a 9/9. Con el principal pasó de 6/9 a 8/9. Abre [el informe de pausas y recuerdo](pausas.html) para examinar los 16 tiempos de cada sesión.
 
 Se pueden revisar los datos sin descargar modelos, ejecutar agentes ni acceder a conversaciones. Desde la raíz del clon ejecuta cualquiera de estos comandos.

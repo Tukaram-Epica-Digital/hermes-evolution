@@ -2,11 +2,15 @@
 ;(() => {
   const $ = (id) => document.getElementById(id)
   const rows = JSON.parse($('data').textContent)
-  const phases = ['control', 'lookup']
-  const titles = ['Sin consulta', 'Con consulta']
+  const phases = ['control', 'lookup', 'literal']
+  const titles = ['Resumen', 'Consulta y modelo', 'Entrega directa']
   const codes = ['A', 'B', 'C']
   const f = (n, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })
   const sum = (a) => a.reduce((b, c) => b + c, 0)
+  const median = (values) => {
+    const sorted = values.slice().sort((a, b) => a - b)
+    return sorted[Math.floor(values.length / 2)]
+  }
   const words = (i) =>
     i === 12 ? 'Confirmación' : i >= 13 ? 'Consulta ' + codes[i - 13] : 'Turno ' + (i + 1)
   let route = 'widepeer',
@@ -61,15 +65,21 @@
       append(counts, 'strong', sum(batch.flatMap((r) => r.exact)) + ' / ' + 3 * batch.length)
       append(counts, 'span', 'códigos correctos')
       const peak = Math.max(...batch.flatMap((t) => t.seconds))
+      append(
+        card,
+        'p',
+        f(median(batch.flatMap((r) => r.seconds.slice(13))), 3) + ' s de mediana al pedir el código',
+      )
       append(card, 'p', f(peak) + ' s de espera máxima')
       append(card, 'p', batch.filter((t) => t.ok).length + ' de ' + batch.length + ' sesiones cumplen todo')
     })
-    const upper = Math.max(30, ...rows.flatMap((r) => r.seconds))
+    const upper =
+      30 * Math.ceil(Math.max(...rows.filter((r) => phases.includes(r.phase)).flatMap((r) => r.seconds)) / 30)
     for (const [i, b] of bars.entries()) {
       const values = both.map((t) => t.seconds[i])
       b.setAttribute(
         'aria-label',
-        words(i) + '. Sin consulta ' + f(values[0], 3) + ' s. Con consulta ' + f(values[1], 3) + ' s.',
+        [words(i), ...values.map((v, k) => titles[k] + ' ' + f(v, 3) + ' s')].join('. ') + '.',
       )
       b.title = b.getAttribute('aria-label')
       const rects = b.querySelectorAll('rect')
@@ -91,7 +101,12 @@
         append(button, 'b', titles[j] + ' · ' + (correct ? 'Acierto' : 'Fallo'), correct ? phases[j] : 'miss')
         append(button, 'small', r.summary[i] ? 'Constaba en el resumen' : 'Ausente del resumen')
       })
-      append(button, 'small', 'Búsqueda local · ' + f(both[1].lookup_ms[i], 3) + ' ms')
+      const flags = both[2]
+      const proof = append(button, 'div', '', 'proof')
+      append(proof, 'span', flags.stored[i] ? 'Código guardado' : 'Revisar el historial')
+      append(proof, 'span', flags.stable[i] ? 'Sin nuevas peticiones a los motores' : 'Cambió el tráfico')
+      append(proof, 'span', 'Consulta y modelo · ' + f(both[1].lookup_ms[i], 3) + ' ms de búsqueda')
+      append(proof, 'span', 'Entrega directa · ' + f(flags.lookup_ms[i], 3) + ' ms de procesamiento local')
     }
     const extra = both.map(
       (r, j) =>
@@ -115,10 +130,10 @@
     svg.setAttribute('preserveAspectRatio', 'none')
     svg.setAttribute('aria-hidden', 'true')
     btn.append(svg)
-    for (const j of [0, 1]) {
+    for (const j of phases.keys()) {
       const rec = document.createElementNS(ns, 'rect')
-      rec.setAttribute('x', j ? 16 : 3)
-      rec.setAttribute('width', 11)
+      rec.setAttribute('x', 1 + j * 10)
+      rec.setAttribute('width', 8)
       rec.setAttribute('class', phases[j])
       svg.append(rec)
     }
@@ -149,12 +164,18 @@
   }
   set('routes', 'route', (v) => (route = v))
   set('series', 'run', (v) => (run = Number(v)))
-  const diag = rows.find((r) => r.phase === 'diagnostic')
+  const diagnostics = ['diagnostic', 'diagnostic_local'].map((phase, i) => {
+    const diag = rows.find((r) => r.phase === phase)
+    return (
+      titles[i + 1] +
+      ' · ' +
+      sum(diag.exact) +
+      ' de 3 códigos correctos, con una espera máxima de ' +
+      f(Math.max(...diag.seconds), 3) +
+      ' s.'
+    )
+  })
   $('diagnostic').textContent =
-    'El diagnóstico inicial de integración se midió por separado y queda fuera de las doce sesiones comparadas. Hubo ' +
-    sum(diag.exact) +
-    ' de 3 respuestas exactas y una espera máxima de ' +
-    f(Math.max(...diag.seconds), 3) +
-    ' s.'
+    'Los dos diagnósticos de integración quedan fuera de las 18 sesiones comparadas. ' + diagnostics.join(' ')
   refresh()
 })()

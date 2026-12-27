@@ -4,12 +4,17 @@ import argparse
 import base64
 import hashlib
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/referencias.json"
+DIRECT = ROOT / "data/referencias-locales.json"
+LITERAL = "c7a4cd0413d82b7b655a6388dd373b58fec46251ac10d54504e8e6c2d5507fb2"
+PHASES = ("control", "lookup", "literal")
+CHECKS = ("diagnostic", "diagnostic_local")
 PAGE = ROOT / "docs/pausas.html"
 PARSER = "577e8dacec8b2d51a38dc905e38e88da094c8dc8fd941958475a704960e6e30f"
 TRIAL = "7cd91669f598201d792bd3dc542035fb76f8771a5dc486757a2ae4d7bb05648a"
@@ -26,16 +31,23 @@ def sha(data):
 
 
 def validate(rows):
-    require(type(rows) is list and len(rows) == 13)
+    require(type(rows) is list and len(rows) == 20)
     expected = {
-        (phase, route, i)
-        for phase in ("control", "lookup")
-        for route in ("widepeer", "wide")
-        for i in range(1, 4)
+        (phase, route, i) for phase in PHASES for route in ("widepeer", "wide") for i in range(1, 4)
     }
     expected.add(("diagnostic", "widepeer", 1))
+    expected.add(("diagnostic_local", "wide", 1))
     for row in rows:
-        require(isinstance(row, dict) and set(row) == set(FIELDS))
+        require(isinstance(row, dict))
+        direct = row.get("phase") in ("literal", "diagnostic_local")
+        require(set(row) == set(FIELDS) | ({"stable", "stored"} if direct else set()))
+        if direct:
+            for field in ("stable", "stored"):
+                require(
+                    type(row[field]) is list
+                    and len(row[field]) == 3
+                    and all(type(n) is int and n in (0, 1) for n in row[field])
+                )
         require(all(type(row[k]) is str for k in ("route", "phase")))
         require(
             all(type(row[k]) is int and 0 <= row[k] <= 100 for k in ("run", "calls", "other_tools"))
@@ -58,7 +70,12 @@ def validate(rows):
         require(row["calls"] >= 1)
         require(
             row["ok"]
-            is (max(row["seconds"]) < 30 and all(row["exact"]) and row["other_tools"] == 0)
+            is (
+                max(row["seconds"]) < 30
+                and all(row["exact"])
+                and row["other_tools"] == 0
+                and (not direct or all(row["stored"] + row["stable"]))
+            )
         )
     require(not expected)
     return rows
@@ -67,7 +84,7 @@ def validate(rows):
 def stats(rows):
     report = []
     for route in ("widepeer", "wide"):
-        for phase in ("control", "lookup", "diagnostic"):
+        for phase in (*PHASES, *CHECKS):
             batch = [r for r in rows if r["route"] == route and r["phase"] == phase]
             if not batch:
                 continue
@@ -89,6 +106,9 @@ def stats(rows):
                     recalled=sum(sum(r["exact"]) for r in batch),
                     absent=len(absent),
                     recalled_absent=sum(absent),
+                    median_query_s=statistics.median(t for r in batch for t in r["seconds"][13:]),
+                    stable=sum(sum(r["stable"]) for r in batch) if "stable" in batch[0] else None,
+                    stored=sum(sum(r["stored"]) for r in batch) if "stored" in batch[0] else None,
                     peak_s=max(waits),
                     median_peak_s=statistics.median(waits),
                     median_lookup_ms=statistics.median(db) if db else None,
@@ -104,8 +124,10 @@ def integrity(raw):
 
 def render(rows):
     validate(rows)
-    # Reject stale captions or an insufficient chart scale.
-    require(max(max(r["seconds"]) for r in rows) <= 30)
+    # Let the published evidence determine the y axis, including waits over 30 s.
+    peak = max(max(r["seconds"]) for r in rows if r["phase"] in PHASES)
+    upper = 30 * math.ceil(peak / 30)
+    total = sum(sum(r["exact"]) for r in rows if r["phase"] == "literal")
     require(
         [
             sum(sum(r["exact"]) for r in rows if r["phase"] == phase)
@@ -121,6 +143,10 @@ def render(rows):
     require("<" not in data and ">" not in data)
     require("</script" not in js.lower() and "</style" not in style.lower())
     for name, value in (
+        ("@DIRECT@", str(total)),
+        ("@TOP@", str(upper)),
+        ("@HIGH@", str(upper * 2 // 3)),
+        ("@LOW@", str(upper // 3)),
         ("@CSS_SHA@", integrity(style)),
         ("@JS_SHA@", integrity(js)),
         ("@CSS@", style),
@@ -136,11 +162,15 @@ def current():
     require(sha((ROOT / "lab/references.py").read_bytes()) == PARSER)
     raw = DATA.read_bytes()
     require(sha(raw) == TRIAL)
-    return validate(json.loads(raw))
+    more = DIRECT.read_bytes()
+    require(sha(more) == LITERAL)
+    return validate(json.loads(raw) + json.loads(more))
 
 
 def main(args=None):
-    cli = argparse.ArgumentParser(description="Verificar los trece diálogos y el informe portátil.")
+    cli = argparse.ArgumentParser(
+        description="Verificar los veinte diálogos y el informe portátil."
+    )
     opts = cli.add_mutually_exclusive_group()
     opts.add_argument("--json", action="store_true", help="Recalcular las cifras por perfil")
     opts.add_argument("--write", action="store_true", help="Reconstruir docs/pausas.html")
