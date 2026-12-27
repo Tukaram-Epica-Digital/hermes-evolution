@@ -63,6 +63,10 @@ El proceso mantiene hasta 64 entradas durante cinco minutos. Admite repetir resp
 
 Para distinguir una propuesta nativa de una llamada escrita como texto entre el motor y el agente, consulta el [lector local de respuestas](llamadas.md). Sirve para examinar una respuesta completa sin ejecutar ninguna operación. En el [ensayo de 280 respuestas](llamadas.md#resultados-de-v67) fue frecuente recibir una propuesta con texto adicional. Esa combinación por sí sola no demuestra un error del Pipe. Si tienes una respuesta de prueba recibida por fragmentos, el [lector de SSE](llamadas.md#cuando-la-respuesta-llega-por-fragmentos) permite distinguir texto, razonamiento y llamadas sin publicar los mensajes.
 
+## Comprobar la respuesta guardada
+
+Si el chat se queda en pausa o al recargar aparece otro texto, [comprueba el turno guardado](turno-guardado.md) con una pregunta de prueba. El verificador local contrasta el identificador de la pregunta, el estado de finalización y la respuesta. También permite comparar la pantalla y una lectura posterior.
+
 ## Probar y retirar
 
 ```bash
