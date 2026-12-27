@@ -28,6 +28,8 @@ Se reciben 234 piezas. Al sumar las 96 iniciales y restar las 39 devueltas queda
 
 ## Interpretación opcional
 
+> El [ensayo con dos motores](#qué-ocurrió-en-las-472-solicitudes) detectó errores frecuentes al pedir el orden al modelo. Comprueba los campos o usa el orden explícito antes de confiar en un resultado.
+
 Si has iniciado el [motor local](instalacion.md) puedes pedirle que proponga la medida y la función de A, B y C.
 
 ```bash
@@ -55,3 +57,40 @@ python3 -m lab.stock_trial --ports 18231 --model evolution-4b --limit 2
 ```
 
 Para comparar dos motores que anuncien el mismo modelo, indica dos puertos locales tras `--ports`. La comparación completa emite 472 registros tras la cabecera. La salida contiene números y categorías, sin transcribir el parte ni la respuesta. Esta prueba específica se mantiene fuera de los porcentajes de las diez familias de V29.
+
+## Qué ocurrió en las 472 solicitudes
+
+**Usa el orden explícito si lo conoces.** Para el modelo del ensayo, convertir el problema en clasificar tres huecos dio peores resultados. En las 48 preguntas nuevas, elegir cifras acertó **46/48 en cada motor**. Con posiciones fueron **13/48 y 18/48**. Un tiempo de respuesta ligeramente menor en algunos casos no compensó el coste de los fallos.
+
+[Revisión que fijó el ensayo](https://github.com/Tukaram-Epica-Digital/hermes-evolution/tree/f0de80d8fb00de559875d464d84840bdb90f5bd5) · [Datos completos](../data/inventario.jsonl) · [Lector](../lab/stock_report.py) · [Comprobaciones](../tests/test_stock_report.py)
+
+| Motor | Casos | Elección | Aciertos | Solo cifra | Mediana | p95 | Segundos por acierto |
+|---|---|---|---:|---:|---:|---:|---:|
+| A | Previos | Cifras | 67/70 | 0 | 1,091 | 1,266 | 1,131 |
+| A | Previos | Posiciones | 30/70 | 6 | 1,044 | 1,259 | 2,463 |
+| B | Previos | Cifras | 64/70 | 0 | 0,728 | 0,800 | 0,771 |
+| B | Previos | Posiciones | 40/70 | 5 | 0,690 | 0,733 | 1,192 |
+| A | Nuevos | Cifras | 46/48 | 0 | 1,082 | 1,249 | 1,120 |
+| A | Nuevos | Posiciones | 13/48 | 3 | 1,019 | 1,162 | 3,794 |
+| B | Nuevos | Cifras | 46/48 | 0 | 0,685 | 0,817 | 0,729 |
+| B | Nuevos | Posiciones | 18/48 | 2 | 0,703 | 0,746 | 1,842 |
+
+A es el motor repartido entre dos Spark y B la réplica en la segunda. Ambas rutas usaron Qwen4 y recibieron los mismos partes en orden alterno. Mediana y p95 se expresan en segundos. El tiempo por acierto divide el tiempo de todas las solicitudes, incluidos fallos, entre el número de aciertos estrictos. Se excluye la espera para reservar el motor y la auditoría posterior de campos. No hubo errores de transporte. La columna «Solo cifra» cuenta coincidencias con el resultado esperado en las que los campos o la medida eran incorrectos. Estas 16 respuestas se cuentan como fallos.
+
+| Al cambiar a posiciones | A mejora | A empeora | B mejora | B empeora |
+|---|---:|---:|---:|---:|
+| Casos previos | 0 | 37 | 6 | 30 |
+| Casos nuevos | 2 | 35 | 2 | 30 |
+
+En los casos nuevos, el control falló una vez por reutilizar una cantidad y otra al elegir la medida en cada motor. Al ocultar los números, 35 fallos correspondieron a la asignación de las cantidades, 29 a la validación de los campos y uno a la decisión. Estos conteos identifican el paso donde se detectó el fallo. Las preguntas conocidas reutilizan más plantillas que las nuevas. Las conclusiones se limitan a estos textos y modelos.
+
+Para recomendar seguir con posiciones se exigían al menos 46/48 aciertos por motor en las preguntas nuevas, igualar o superar al control y evitar coincidencias accidentales y errores de transporte. Queda descartado ese ajuste para inventario. La operación local con orden indicado por la persona sigue disponible.
+
+### Recalcular los resultados sin motor
+
+```bash
+python3 -m lab.stock_report
+python3 -m lab.stock_report --json
+```
+
+Para comprobar otra ejecución completa, guarda la salida de `python3 -m lab.stock_trial` con dos puertos locales y un modelo activo. Pasa el archivo a `python3 -m lab.stock_report archivo.jsonl`. El lector comprueba huella del plan, número y orden de las solicitudes, tipos, tiempos y consistencia de los indicadores. No reconstruye la decisión original del modelo, que queda fuera de este archivo.
