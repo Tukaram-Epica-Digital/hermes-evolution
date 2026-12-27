@@ -81,3 +81,18 @@ class Tables(unittest.TestCase):
             self.assertEqual(sum(r[0] >= 94 for r in arm), passing)
         self.assertEqual(rows["v25", "A", "intent"][:2], (100, 10))
         self.assertEqual(rows["E", "B", "intent"][:2], (91, 10))
+
+    def test_v52_complete_pairs(self):
+        from lab import positions as exercise
+
+        with (results.DATA / "v52.csv").open() as source:
+            rows = results.quality(source, exercise.BANKS, exercise.MODES)
+        self.assertEqual(len(rows), 40)
+        self.assertEqual(len(list(exercise.schedule())), 100 * len(rows))
+        self.assertEqual(
+            {k: r[1] for k, r in rows.items() if r[1] != 10},
+            {("J", "A", tag): 9 for tag in exercise.MODES},
+        )
+        self.assertEqual(sum(r[1] for r in rows.values()), 398)
+        self.assertEqual(sum(r[3] for r in rows.values()), 0)
+        self.assertEqual(sum(r[2] for r in rows.values()), 4000)

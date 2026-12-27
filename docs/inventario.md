@@ -94,3 +94,5 @@ python3 -m lab.stock_report --json
 ```
 
 Para comprobar otra ejecución completa, guarda la salida de `python3 -m lab.stock_trial` con dos puertos locales y un modelo activo. Pasa el archivo a `python3 -m lab.stock_report archivo.jsonl`. El lector comprueba huella del plan, número y orden de las solicitudes, tipos, tiempos y consistencia de los indicadores. No reconstruye la decisión original del modelo, que queda fuera de este archivo.
+
+En una [segunda comparación con diez series](lecturas.md#resultados-de-v52) hubo 171 aciertos de inventario sobre 180 con Consulta y 76 con Posiciones. También se detectaron 13 coincidencias accidentales en la cifra final con Posiciones. Las series comparten plantillas con estudios anteriores y se presentan por separado.

@@ -6,7 +6,9 @@
 
 La [comparación de cronología V29](cronologia.md#resultados-de-v29) corrigió 17 errores de 160 consultas temporales sin perder otros aciertos. La nueva serie E quedó en 92 y 91 por motor, por debajo de los 94 exigidos. Los fallos de esa serie proceden de las preguntas de NVMe. Los mismos 37 errores de inventario, prioridad y lecturas de disco aparecen en ambos métodos. Se conserva el selector explícito para las consultas con estado y orden ya conocidos. No se cambia el perfil general del agente.
 
-La [prueba específica de inventario V44](inventario.md#qué-ocurrió-en-las-472-solicitudes) descarta el clasificador de posiciones para esa tarea. El control de cifras acertó 46 de los 48 partes nuevos en cada motor. Al ocultarlas quedaron 13 y 18 aciertos. El plan de [V52](lecturas.md) se fijó antes de conocer estos resultados y se conserva para medir las tres familias por separado.
+La [prueba específica de inventario V44](inventario.md#qué-ocurrió-en-las-472-solicitudes) descarta el clasificador de posiciones para esa tarea. El control de cifras acertó 46 de los 48 partes nuevos en cada motor. Al ocultarlas quedaron 13 y 18 aciertos. El plan de V52 ya estaba fijado al terminar V44.
+
+En [V52](lecturas.md#resultados-de-v52), Consulta acertó **1.954 de 2.000** y Posiciones 1.779. Las dos series nuevas dieron 390 y 328 aciertos sobre 400 respectivamente. Se descarta el clasificador de posiciones. Consulta cumple en 17 de 20 condiciones. En una petición con dos justificantes, el motor A falló la etapa de herramienta y evitó leer el saldo de prueba. Queda por resolver ese caso además de las lecturas de disco de E. El [lector de partes](partes.md) tiene su propia prueba con entradas nuevas.
 
 La [comprobación de capacidad](capacidad.md) ya se ha medido en dos equipos físicos con una réplica de referencia. El [panel 3D](panel.md) ayuda a distinguir ubicación del proceso, consumo y tráfico de cada ruta.
 

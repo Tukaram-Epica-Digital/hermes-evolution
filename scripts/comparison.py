@@ -55,11 +55,19 @@ TRIALS = (
         ("evidence", "intent"),
         "E y F incorporan nuevas preguntas. Consulta envía solo la pregunta al modelo en los registros. La aplicación filtra y ordena los eventos. Las otras nueve familias usan el mismo método en ambos perfiles.",
     ),
+    Trial(
+        "v52",
+        "¿Ayuda ocultar las cifras al modelo?",
+        ("v4", "v25", "A", "B", "C", "D", "E", "F", "I", "J"),
+        ("intent", "positions"),
+        "I y J añaden dos bancos. Posiciones oculta las cifras de carga e inventario y pide su función. En partes con separadores, recibe solo la pregunta de prioridad. En V52 se exigen los campos correctos en ambos perfiles, incluso si un error da el mismo resultado final.",
+    ),
 )
 METHODS = {
     "control": ("Control", "Petición de referencia."),
     "precision": ("Precisión", "Instrucciones adicionales para la respuesta."),
     "contracts": ("Campos", "Validación y cálculo de la aplicación."),
+    "positions": ("Posiciones", "Orden de los campos y búsqueda de prioridad."),
     "intent": ("Consulta", "Categoría y orden a partir de la pregunta."),
     "evidence": ("Selección", "Elección entre los datos presentes en el texto."),
 }

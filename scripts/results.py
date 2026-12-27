@@ -77,3 +77,6 @@ if __name__ == "__main__":
     print_quality("v26.csv", ("v4", "v25", "A", "B"), ("control", "precision", "contracts"))
     print_quality("v27.csv", ("v4", "v25", "A", "B", "C", "D"), ("contracts", "evidence"))
     print_quality("v29.csv", ("v4", "v25", "A", "B", "C", "D", "E", "F"), ("evidence", "intent"))
+    print_quality(
+        "v52.csv", ("v4", "v25", "A", "B", "C", "D", "E", "F", "I", "J"), ("intent", "positions")
+    )

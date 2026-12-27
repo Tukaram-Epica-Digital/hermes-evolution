@@ -44,3 +44,49 @@ python3 -m lab.positions --ports 18231 --model evolution-4b --banks I J --limit 
 Con dos puertos locales de prueba y los diez bancos son 4.000 tareas. Los dos perfiles alternan posición dentro de cada bloque. Ambos reciben la familia de tarea conocida. El control de las primeras respuestas se endurece para las dos rutas. Acertar la cantidad final con una asignación incorrecta de los campos o con otra medida cuenta como fallo. Un intercambio de dos cantidades idénticas es indistinguible si se conservan todos los valores por campo. Una consulta de herramienta debe pedir el identificador correcto con una sola lectura. Los saldos de prueba de I y J reutilizan la serie fija de B, con otros identificadores. No se conectan herramientas externas.
 
 La prueba no modifica el agente activo. Para aprobar una condición se mantienen 94 aciertos de 100, diez lecturas correctas de diez y cero errores de transporte. La nota de cada banco y cada motor se examina por separado. La versión del evaluador y las claves quedan identificadas por la huella reproducible que muestra el comando sin puertos.
+
+## Resultados de V52
+
+**Consulta ganó en exactitud y en tiempo por acierto.** Al pedir posiciones en lugar de cifras, la mediana de la espera cayó de 0,705 a 0,679 s. Las respuestas incorrectas aumentaron de 46 a 221. Al incluir esos intentos en el coste, cada acierto pasó de 0,791 a 0,842 s. Descartamos el cambio.
+
+El 27 de diciembre de 2026 se ejecutó el [protocolo previo](https://github.com/Tukaram-Epica-Digital/hermes-evolution/tree/1df62f0881f4ba5c662cbf9ebb5ffec77d4f878b) en dos DGX Spark. Cada una de las 1.000 preguntas se evaluó por las dos vías en los dos motores. Las 4.000 peticiones finalizaron sin errores de transporte. La prueba guardó el primer resultado, también cuando era incorrecto.
+
+| Muestra | Pares | Consulta | Posiciones | Ambos | Gana | Pierde | Fallan |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Total | 2.000 | 1.954 | 1.779 | 1.746 | 33 | 208 | 13 |
+| I y J | 400 | 390 | 328 | 328 | 0 | 62 | 10 |
+| NVMe | 180 | 162 | 85 | 68 | 17 | 94 | 1 |
+| Inventario | 180 | 171 | 76 | 70 | 6 | 101 | 3 |
+| Prioridad con tabla | 80 | 66 | 63 | 53 | 10 | 13 | 4 |
+
+«Gana» indica que solo acertó Posiciones. «Pierde» indica que solo acertó Consulta. La fila I y J se solapa con las tres familias desglosadas. En esas dos series nuevas, Posiciones perdió 62 aciertos y no corrigió ningún fallo. En los 1.560 pares donde ambos perfiles procesaron la entrada del mismo modo, coincidieron los 1.555 aciertos y los cinco fallos.
+
+### Qué ocurrió con las cantidades
+
+En inventario, Posiciones llegó a la cifra esperada en 89 ocasiones. Solo **76** tenían también los datos de origen correctos. Las 13 coincidencias accidentales, incluidas dos en las series nuevas, constan como errores. En NVMe hubo 85 resultados correctos con Posiciones, frente a los 162 de Consulta. Este resultado corresponde a la asignación automática de las etiquetas. La calculadora del principio recibe los datos ya identificados.
+
+### Qué falló con las herramientas
+
+| Motor | Perfil | Aciertos | I y J, sobre 100 | Herramientas | Mediana | p95 | Tiempo por acierto |
+|---|---|---:|---|---:|---:|---:|---:|
+| A | Consulta | 977/1.000 | 96 y 96 | 99/100 | 0,881 s | 1,707 s | 0,932 s |
+| B | Consulta | 977/1.000 | 99 y 99 | 100/100 | 0,615 s | 1,255 s | 0,651 s |
+| A | Posiciones | 876/1.000 | 79 y 77 | 99/100 | 0,820 s | 1,689 s | 1,014 s |
+| B | Posiciones | 903/1.000 | 87 y 85 | 100/100 | 0,548 s | 1,230 s | 0,675 s |
+
+**El motor A acertó 96 de las 100 preguntas de J con Consulta y quedó fuera del objetivo.** El séptimo ejercicio de herramienta pedía leer el saldo del justificante vigente junto a otro anulado. Los dos perfiles fallaron en la etapa de herramienta y se registraron cero lecturas en ambos intentos. El diario permite localizar el fallo, pero no conserva los argumentos propuestos por el modelo. B completó las diez lecturas en ese banco.
+
+Consulta cumplió las tres condiciones en 17 de las 20 combinaciones de banco y motor. Falló en E con ambos motores y en J con A. Posiciones solo cumplió en cinco. Sigue abierta la revisión de las peticiones con varias referencias. El [comparador](comparacion.html) permite abrir cada banco y ver el balance por familia.
+
+### Recalcular las cifras desde el clon
+
+```bash
+python3 -m lab.field_report
+python3 -m lab.field_report --json
+python3 scripts/comparison.py --pairs v52
+python3 scripts/comparison.py --check
+```
+
+El [diario de las primeras respuestas](../data/v52-turnos.csv) contiene el paso, el acierto, la lectura de prueba, el acierto en la cifra cuando procede, el tipo de error y la duración en microsegundos. El [verificador](../lab/field_report.py) enlaza cada paso con el orden fijado en el [protocolo](../lab/positions.py). Contrasta los tiempos y los resultados con las [cifras por condición](../data/v52.csv) y los [pares por familia](../data/v52-pairs.csv). La huella identifica el diario original. Las comprobaciones reproducen los recuentos, sin generar otra respuesta ni publicar los textos del motor.
+
+Las cifras corresponden a Qwen4 en dos DGX Spark. El principal usa ambos equipos y la réplica se ejecuta en el segundo. La familia de la tarea ya se conoce. Los tiempos se miden en el cliente e incluyen las respuestas erróneas. La repetición de plantillas y la caché del motor pueden influir en la duración.

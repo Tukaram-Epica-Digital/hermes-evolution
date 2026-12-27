@@ -6,9 +6,11 @@
 
 **[Instalación paso a paso](docs/instalacion.md) · [Instrucciones para Codex y Claude Code](AGENTS.md) · [Modelos](docs/modelos.md) · [Arquitectura](docs/arquitectura.md) · [Resultados](docs/evaluacion.md) · [Fuentes](docs/fuentes.md)**
 
-**[Panel 3D](docs/panel.md) · [Consulta de registros](docs/cronologia.md#resultados-de-v29) · [Plan maestro](docs/plan-maestro.md) · [Comparador sin conexión](docs/comparacion.html) · [Mediciones descargables](data/v29.csv)**
+**[Panel 3D](docs/panel.md) · [Consulta de registros](docs/cronologia.md#resultados-de-v29) · [Plan maestro](docs/plan-maestro.md) · [Comparador sin conexión](docs/comparacion.html) · [Mediciones descargables](data/v52.csv)**
 
 En dos DGX Spark, Qwen4 pasó de 143 a **160 aciertos en 160 consultas de registros** cuando recibió solo la pregunta y la aplicación ordenó los eventos. Frente al [método de V27](docs/ensayo-v27.md), la comparación completa pasó de 1.546 a 1.563 aciertos de 1.600. Ambos métodos siguieron por debajo del objetivo en las nuevas preguntas de lectura de disco. El [plan maestro](docs/plan-maestro.md) explica qué se mantiene en servicio.
+
+En la [prueba de 4.000 respuestas](docs/lecturas.md#resultados-de-v52), el método de consulta obtuvo **1.954 de 2.000 aciertos**. Pedir al modelo que eligiera posiciones redujo los aciertos a 1.779. Se descarta esa variante. Una de las condiciones con 96 aciertos quedó fuera del objetivo por una lectura de herramienta fallida.
 
 Para explorar la comparación sin conexión, abre `docs/comparacion.html` en el navegador desde el clon. Puedes alternar entre aciertos, herramientas, p95 y segundos por acierto. «Ver cifras» muestra las ganancias y las pérdidas por familia.
 
