@@ -20,6 +20,16 @@ Cada caso pide una sola palabra y admite 24 tokens de salida. Hay doce casos de 
 
 En la copia de prueba del enrutador, las 16 consultas también llegaron una sola vez al motor de 32.768 con los mismos recuentos. Ante una suma superior al límite por una posición, el intermediario rechazó la petición con HTTP 413 antes de generar. El enrutador privado queda fuera del instalador público.
 
+## Ver cómo se llenó el contexto
+
+Abre [Visión a 256k](carga-256k.html) en un navegador desde el clon. El HTML funciona sin red, sin modelos instalados y sin un servidor. El cursor se abre en una muestra al 88 %. Elige **Entrada larga** y **Reproducir** para ver el recorrido, o usa las flechas de muestra para avanzar paso a paso. Puedes girar el mapa arrastrándolo o con el teclado. El botón **Supera 32k** salta a la primera muestra de la entrada larga por encima del límite anterior.
+
+La [captura numérica](../data/vision-load.csv) contiene 962 muestras en unos ocho minutos. Las 256 celdas representan la capacidad lógica de la secuencia, a razón de 1.024 posiciones por celda. La memoria que el sistema atribuye al proceso en la GPU se mantuvo en 24.788 MiB durante la captura, con el modelo ya en marcha. El cambio de ocupación se observa dentro de esa reserva.
+
+Al segundo 380,201 el motor mostraba **230.684 posiciones ocupadas**. Indicaba también 17.692 tokens reutilizados y 210.944 ya procesados. Las otras 2.048 posiciones aún no estaban en esos contadores. El intervalo más reciente dio 4.118,68 tok/s de entrada. La media de los últimos 11,5 s rondaba los 534 tok/s. Las actualizaciones por bloques explican que el contador a veces se quede quieto mientras la GPU sigue ocupada.
+
+El CSV usa microsegundos desde la primera muestra. `active` y `changed` indican actividad y cambio de petición. `reading` es la señal de lectura del muestreador. `n` y `tps` miden salida visible durante esa sesión y `prefill` registra la tasa instantánea de entrada. Cuando coinciden las señales de lectura y generación en un mismo intervalo, el visor muestra la salida si `n` es positivo. Las tasas ausentes se conservan vacías. Usa `python3 scripts/vision_load.py` para comprobar que la vista corresponde a la captura.
+
 ## Comprobar tu motor
 
 El generador incorpora únicamente datos sintéticos y crea los PNG en memoria. Desde la raíz del clon, puedes consultar el diseño de ambas pruebas sin abrir conexiones ni descargar modelos.
